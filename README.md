@@ -71,3 +71,6 @@ A branch `production/phase-1-foundation` contém a fundação jogável da Fase 1
 A fundação usa formas temporárias para validar o loop e a escala. Sprites finais e animações entram na etapa de arte/polimento, mantendo a direção pixel art HD do GDD.
 
 Consulte [Fase 1 — implementação](docs/FASE-1-IMPLEMENTACAO.md) e [Catálogo de conteúdo](docs/CATALOGO-DE-CONTEUDO.md).
+
+
+CI: validação automática de tipos e build na branch de produção.
