@@ -19,9 +19,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - uses: actions/upload-artifact@v4
-        continue-on-error: true
         with:
           name: aposentadoria-armada-web
           path: dist/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
