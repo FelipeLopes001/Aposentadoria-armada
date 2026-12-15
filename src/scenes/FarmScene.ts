@@ -26,6 +26,7 @@ export class FarmScene extends Phaser.Scene {
   private hintText!: Phaser.GameObjects.Text;
   private quickbar!: Phaser.GameObjects.DOMElement;
   private lastSave = 0;
+  private moveTarget: { x: number; y: number } | null = null;
 
   constructor() { super('FarmScene'); }
 
@@ -43,7 +44,10 @@ export class FarmScene extends Phaser.Scene {
       this.cameras.main.setZoom(Math.min(1.35, Math.max(0.85, size.width / 1050)));
     });
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (pointer.wasTouch) this.handleWorldAction(pointer.worldX, pointer.worldY);
+      if (!pointer.wasTouch) return;
+      const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, pointer.worldX, pointer.worldY);
+      if (distance <= 100) this.handleWorldAction(pointer.worldX, pointer.worldY);
+      else this.moveTarget = { x: pointer.worldX, y: pointer.worldY };
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.saveGame());
     this.showHint('Bem-vindo à sua nova vida. Use WASD ou as setas para andar.');
@@ -171,6 +175,20 @@ export class FarmScene extends Phaser.Scene {
     if (this.cursors.up.isDown || this.keys.W?.isDown) y--;
     if (this.cursors.down.isDown || this.keys.S?.isDown) y++;
     if (x && y) { x *= 0.7071; y *= 0.7071; }
+    if (x === 0 && y === 0 && this.moveTarget) {
+      const dx = this.moveTarget.x - this.player.x;
+      const dy = this.moveTarget.y - this.player.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 8) {
+        this.moveTarget = null;
+        body.setVelocity(0, 0);
+      } else {
+        x = dx / distance;
+        y = dy / distance;
+      }
+    } else if (x !== 0 || y !== 0) {
+      this.moveTarget = null;
+    }
     body.setVelocity(x*speed, y*speed);
     if (x < 0) this.facing = 'left'; else if (x > 0) this.facing = 'right';
     else if (y < 0) this.facing = 'up'; else if (y > 0) this.facing = 'down';
