@@ -37,3 +37,37 @@ O protagonista conserva experiência e memória de combate, mas começa como apr
 ## Estado do projeto
 
 GDD v1.0 consolidado. A documentação define a base de design; balanceamento, valores numéricos e escopo final de conteúdo serão validados por protótipos. O código do jogo ainda não foi iniciado.
+
+
+## Como executar a versão de desenvolvimento
+
+Requisitos: Node.js 22 ou superior e npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Para validar a versão de produção:
+
+```bash
+npm run typecheck
+npm run build
+npm run preview
+```
+
+## Estado da produção
+
+A branch `production/phase-1-foundation` contém a fundação jogável da Fase 1:
+- Phaser 4 + TypeScript + Vite.
+- Fazenda inicial com cabana, cercado, porteira e caminhonete.
+- Movimento por teclado, câmera e HUD.
+- Barra de ferramentas scrollável e seleção por teclado/toque.
+- Primeiras interações com enxada e regador.
+- Salvamento local automático e manual.
+- Esquemas de dados para mobs, plantas, raridade, passivas e infusão mágica.
+- GitHub Actions para typecheck e build.
+
+A fundação usa formas temporárias para validar o loop e a escala. Sprites finais e animações entram na etapa de arte/polimento, mantendo a direção pixel art HD do GDD.
+
+Consulte [Fase 1 — implementação](docs/FASE-1-IMPLEMENTACAO.md) e [Catálogo de conteúdo](docs/CATALOGO-DE-CONTEUDO.md).
