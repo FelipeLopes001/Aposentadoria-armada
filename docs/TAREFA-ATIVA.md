@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** Planos 0.1 e 0.2 concluídos. Engine CI Miniquad e workflows legados Build HTML5/Deploy Pages passaram; próxima tarefa é 0.3.1 — contratos do core.
+**Status:** Planos 0.1 e 0.2 concluídos; tarefa 0.3.1 concluída com CI verde. Próxima tarefa: 0.3.2 — relógio de simulação e passo fixo.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -20,24 +20,26 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.3.1 — Contratos de configuração, estado, erros e ciclo de vida no core.**
+**0.3.2 — Relógio de simulação e passo fixo, sem wall clock no core.**
 
 O Engine CI [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), SHA `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, concluiu com sucesso em todos os gates: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, pacote HTML, smoke Chromium via HTTP e upload de artefato. O artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado. Macroquad foi suspenso por RUSTSEC-2025-0035, sem supressão; Miniquad 0.4.11 é aprovado para continuar a prototipagem, ainda sem renderer 2D completo ou teste físico.
 
 Build HTML5 legado [#49924353914](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353914) e Deploy Pages [#49924353874](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353874) passaram no head `0cdbb0c292b9c206466ba1e507ffd09c81054e4a`. O Engine CI foi executado em commit ancestral de código; comparação Git confirmou que commits posteriores até o head validado alteraram apenas documentação. `main`, GDD, saves, assets-fonte e pipeline Sprite Studio/SpriteKiln permanecem preservados.
 
-**Subtarefas da tarefa ativa 0.3.1:**
-- [ ] 0.3.1.1 Inventariar tipos existentes e confirmar fronteiras headless do core.
-- [ ] 0.3.1.2 Especificar e implementar EngineState e transições válidas/inválidas como lógica pura.
-- [ ] 0.3.1.3 Especificar EngineError tipado, sem tipos de backend ou logging obrigatório.
-- [ ] 0.3.1.4 Definir EngineConfig sem defaults arbitrários; tick/catch-up ficam para 0.3.2/0.3.3.
-- [ ] 0.3.1.5 Testar estado inicial, transições, transições inválidas e erros/configuração.
-- [ ] 0.3.1.6 Rodar fmt, Clippy, testes e build WASM; registrar evidências.
-- [ ] 0.3.1.7 Revisar API pública e fechar checklist.
+**Tarefa 0.3.1 concluída:** `aa_engine_core/src/lib.rs` agora define `EngineConfig` extensível, `EngineState`, `EngineError` e `EngineLifecycle` com transições explícitas e tratamento de falha/encerramento. Cinco testes específicos cobrem estado inicial, sequência normal, transição inválida, limpeza após falha e estado terminal. [CI #49925082593](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49925082593), SHA `adaec845b055b4e6ca2956e3786358e625120985`, passou em todos os gates; smoke WASM HTTP 200, viewport 960×540 redimensionado para 640×720, sem erros JS; artefato de 254.756 bytes.
 
-**Arquivos previstos:** `engine/crates/aa_engine_core/src/lib.rs` (módulos internos apenas se necessário), Plano 0 e esta tarefa ativa.
+**Subtarefas da tarefa ativa 0.3.2:**
+- [ ] 0.3.2.1 Definir tipo Tick e semântica do contador independente de FPS.
+- [ ] 0.3.2.2 Definir taxa configurável e validação, sem frequência padrão arbitrária.
+- [ ] 0.3.2.3 Implementar acumulador com duração injetada; sem consultar wall clock.
+- [ ] 0.3.2.4 Calcular ticks devidos sem drift cumulativo de arredondamento.
+- [ ] 0.3.2.5 Testar fronteiras, frações, múltiplos ticks e sequências equivalentes.
+- [ ] 0.3.2.6 Rodar fmt, Clippy, testes, build nativo e WASM.
+- [ ] 0.3.2.7 Revisar API e manter limite de catch-up separado (0.3.3).
 
-**Aceite:** contratos sem dependências de plataforma; transições cobertas por testes reais; sem política de tick/catch-up prematura; CI verde.
+**Arquivos previstos:** módulos de tempo em `engine/crates/aa_engine_core/src/`, testes, Plano 0 e Tarefa ativa.
+
+**Aceite:** relógio puro e determinístico, sem sleep/clock de SO; ticks inteiros e sem drift acumulado relevante.
 
 ## Histórico e aceite da etapa 0.1
 - [x] 0.1.5.1 Registrar fronteiras de crates e dependências permitidas.
