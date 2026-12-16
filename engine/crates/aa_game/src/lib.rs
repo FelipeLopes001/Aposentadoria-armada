@@ -19,13 +19,19 @@ pub enum GameRuntimeError {
 }
 
 impl From<EngineError> for GameRuntimeError {
-    fn from(error: EngineError) -> Self { Self::Engine(error) }
+    fn from(error: EngineError) -> Self {
+        Self::Engine(error)
+    }
 }
 impl From<ClockError> for GameRuntimeError {
-    fn from(error: ClockError) -> Self { Self::Clock(error) }
+    fn from(error: ClockError) -> Self {
+        Self::Clock(error)
+    }
 }
 impl From<FrameRunnerError> for GameRuntimeError {
-    fn from(error: FrameRunnerError) -> Self { Self::Frame(error) }
+    fn from(error: FrameRunnerError) -> Self {
+        Self::Frame(error)
+    }
 }
 
 /// Composição compartilhada entre os hosts desktop e web. Não possui relógio:
@@ -51,25 +57,36 @@ impl GameRuntime {
     }
 
     /// Planeja a simulação para o delta monotônico fornecido pelo host.
-    pub fn run_frame(&mut self, elapsed: Duration) -> Result<aa_engine_core::FramePlan, GameRuntimeError> {
+    pub fn run_frame(
+        &mut self,
+        elapsed: Duration,
+    ) -> Result<aa_engine_core::FramePlan, GameRuntimeError> {
         Ok(self.frames.run_frame(&self.lifecycle, elapsed)?)
     }
 
     #[must_use]
-    pub const fn state(&self) -> EngineState { self.lifecycle.state() }
+    pub const fn state(&self) -> EngineState {
+        self.lifecycle.state()
+    }
     #[must_use]
-    pub const fn current_tick(&self) -> Tick { self.frames.current_tick() }
+    pub const fn current_tick(&self) -> Tick {
+        self.frames.current_tick()
+    }
     #[must_use]
-    pub const fn pending_ticks(&self) -> u64 { self.frames.pending_ticks() }
+    pub const fn pending_ticks(&self) -> u64 {
+        self.frames.pending_ticks()
+    }
 }
 
 /// Mantido para verificar a ligação da composição inicial.
 #[must_use]
-pub const fn initialize() -> &'static str { aa_engine_core::ENGINE_NAME }
+pub const fn initialize() -> &'static str {
+    aa_engine_core::ENGINE_NAME
+}
 
 #[cfg(test)]
 mod tests {
-    use super::{GameRuntime, DEFAULT_CATCH_UP_LIMIT, DEFAULT_TICK_RATE};
+    use super::{DEFAULT_CATCH_UP_LIMIT, DEFAULT_TICK_RATE, GameRuntime};
     use aa_engine_core::EngineState;
     use core::time::Duration;
 

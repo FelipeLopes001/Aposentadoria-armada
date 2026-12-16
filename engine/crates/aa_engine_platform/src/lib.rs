@@ -13,11 +13,15 @@ pub struct FrameTiming {
 
 impl FrameTiming {
     #[must_use]
-    pub const fn elapsed(self) -> Duration { self.elapsed }
+    pub const fn elapsed(self) -> Duration {
+        self.elapsed
+    }
 
     /// Indica que o host observou um intervalo grande demais para ser tempo ativo.
     #[must_use]
-    pub const fn resumed_after_gap(self) -> bool { self.resumed_after_gap }
+    pub const fn resumed_after_gap(self) -> bool {
+        self.resumed_after_gap
+    }
 }
 
 /// Converte timestamps monotônicos fornecidos pelo host em deltas seguros.
@@ -32,24 +36,38 @@ pub struct FrameTimeTracker {
 impl FrameTimeTracker {
     #[must_use]
     pub const fn new(suspend_gap: Duration) -> Self {
-        Self { previous: None, suspend_gap }
+        Self {
+            previous: None,
+            suspend_gap,
+        }
     }
 
     /// Recebe o timestamp monotônico atual do host. A primeira amostra é delta zero.
     pub fn sample(&mut self, now: Duration) -> FrameTiming {
         let Some(previous) = self.previous.replace(now) else {
-            return FrameTiming { elapsed: Duration::ZERO, resumed_after_gap: false };
+            return FrameTiming {
+                elapsed: Duration::ZERO,
+                resumed_after_gap: false,
+            };
         };
         let elapsed = now.saturating_sub(previous);
         if elapsed >= self.suspend_gap {
-            FrameTiming { elapsed: Duration::ZERO, resumed_after_gap: true }
+            FrameTiming {
+                elapsed: Duration::ZERO,
+                resumed_after_gap: true,
+            }
         } else {
-            FrameTiming { elapsed, resumed_after_gap: false }
+            FrameTiming {
+                elapsed,
+                resumed_after_gap: false,
+            }
         }
     }
 
     /// Descarta o baseline; a próxima amostra não injeta tempo.
-    pub fn reset(&mut self) { self.previous = None; }
+    pub fn reset(&mut self) {
+        self.previous = None;
+    }
 }
 
 #[cfg(test)]
