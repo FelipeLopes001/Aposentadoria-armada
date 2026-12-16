@@ -185,6 +185,34 @@ Aceite: experiência integrada executável, não mock isolado.
 - 0.10.6 Documentar execução local, CI, arquitetura e limitações.
 Aceite: checklist completo, evidências anexadas e nenhuma falha crítica conhecida sem decisão registrada.
 
+
+
+### Resultado da subtarefa 0.1.1 — inventário do GDD (16/12/2026)
+
+Fonte lida: `docs/GDD-APOSENTADORIA-ARMADA.md`, versão 1.0.
+
+Requisitos confirmados para a engine:
+- Plataforma e formato: PC e mobile via navegador HTML5; single-player; 2D; pixel art HD.
+- Mundo: mapas desenhados manualmente para fazenda, vila, floresta, minas, pântano, montanhas e ruínas; tilemaps, objetos fora da grade, regiões e carregamento por área.
+- Renderização: sprites e atlas; personagens grandes (referência inicial 48x64 a 64x80), tiles de referência 32x32; cenário com água, vegetação e clima animados; profundidade/oclusão coerente.
+- Câmera e viewport: acompanhar protagonista, enquadrar regiões e UI responsiva a desktop/mobile.
+- Animação: movimento, ferramentas, combate, interação, criaturas, animais, efeitos ambientais e chefes; clips com nomes e metadados.
+- Simulação: dia/noite, quatro estações, clima, crescimento e rotinas; atualização desacoplada do frame de renderização.
+- Entidades: protagonista, NPCs com rotinas, animais domésticos, criaturas domesticáveis, espíritos, monstros, objetos, cultivos, construções, efeitos e projéteis.
+- Colisão e consultas: obstáculos, cercas/portões, sensores/proximidade, áreas de interação, movimento em tempo real e defesa/invasões.
+- Input: teclado/mouse no PC e toque em mobile; alvos grandes e barra rápida de nove posições.
+- UI: HUD, inventário, menus contextuais e interfaces específicas de estações, sem necessidade de editor visual da engine.
+- Áudio: música e efeitos por ambiente, clima, combate e eventos; precisa funcionar com fallback em navegador sem áudio.
+- Persistência: múltiplos slots, autosave, backup, exportação/importação, validação/versionamento e resistência a fechamento inesperado.
+- Desempenho: estabilidade em celulares médios e desktop; carregamento por região, atlas, pooling e limites de partículas/entidades.
+- Testabilidade: reproduzir estados de simulação, validar save/load, movimento, colisões, rotinas e sistemas conectados sem exigir renderização.
+
+Fora do requisito: 3D, multiplayer, editor de fases, editor de animação e engine genérica para outros jogos.
+
+**Conflito documental registrado:** a seção 18 do GDD ainda cita Phaser 4 + TypeScript + Vite. A decisão posterior do usuário em 16/12/2026 substitui essa stack para a nova execução: engine própria em Rust. O GDD continua sendo fonte de requisitos de gameplay/conteúdo; a seção tecnológica deve ser tratada como histórico até receber adendo formal, sem alterar silenciosamente o GDD original.
+
+**Aceite 0.1.1:** requisitos extraídos e mapeados acima. Nenhuma implementação de engine foi marcada como concluída.
+
 ## 5. Critérios gerais de qualidade
 
 - Simulação com passo fixo e teto de catch-up; sem loops de verificação infinitos.
@@ -210,5 +238,5 @@ Aceite: checklist completo, evidências anexadas e nenhuma falha crítica conhec
 ## 7. Estado e próxima tarefa
 
 **Tarefa ativa:** 0.1 — Pesquisa, requisitos e decisões arquiteturais.
-**Subtarefa ativa:** 0.1.1 — Inventário dos requisitos de engine no GDD.
+**Subtarefa ativa:** 0.1.2 — Comparação técnica aprofundada dos backends e dependências.
 **Estado:** planejamento registrado; nenhuma subtarefa de implementação marcada como concluída.
