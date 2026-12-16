@@ -1,0 +1,13 @@
+{
+ "errors": [],
+ "warnings": [],
+ "info": {
+  "colors_used": 4,
+  "palette_size": 4,
+  "boil": {
+   "idle/s": 0.0
+  },
+  "idle_area_ratio_min_max": 1.0
+ },
+ "ok": true
+}
