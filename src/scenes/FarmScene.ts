@@ -351,12 +351,14 @@ export class FarmScene extends Phaser.Scene {
     else if (x > 0) this.facing = 'right';
     else if (y < 0) this.facing = 'up';
     else if (y > 0) this.facing = 'down';
-    this.player.setFrame('hero-' + this.facing);
+    this.player.setFrame(this.isDriving ? 'truck' : 'hero-' + this.facing);
     const doorDistance = Phaser.Math.Distance.Between(
       this.player.x, this.player.y, CABIN.doorX * TILE, CABIN.doorY * TILE + 8
     );
     if (this.player.y > (FARM.bottom + 1) * TILE && this.player.x > FARM.gateLeft * TILE && this.player.x < FARM.gateRight * TILE) {
       this.player.setVelocity(0, 0);
+      this.player.setPosition(this.player.x, (FARM.bottom - 1) * TILE);
+      this.saveGame();
       this.scene.pause();
       this.scene.launch('ForestScene');
       return;
