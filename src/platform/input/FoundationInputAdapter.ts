@@ -25,7 +25,7 @@ export class FoundationInputAdapter {
     scene.input.on('pointerdown', this.handlePointer, this);
   }
 
-  readFrame(): FoundationInputFrame {
+  readFrame(playerX: number, playerY: number): FoundationInputFrame {
     const x =
       (this.cursors?.left.isDown || this.keys.A?.isDown ? -1 : 0) +
       (this.cursors?.right.isDown || this.keys.D?.isDown ? 1 : 0);
@@ -38,8 +38,8 @@ export class FoundationInputAdapter {
     if (moveX !== 0 || moveY !== 0) {
       this.moveTarget = null;
     } else if (this.moveTarget) {
-      const dx = this.moveTarget.x - this.scene.input.activePointer.worldX;
-      const dy = this.moveTarget.y - this.scene.input.activePointer.worldY;
+      const dx = this.moveTarget.x - playerX;
+      const dy = this.moveTarget.y - playerY;
       const distance = Math.hypot(dx, dy);
       if (distance < 8) this.moveTarget = null;
       else {
