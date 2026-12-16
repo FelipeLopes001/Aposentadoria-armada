@@ -170,12 +170,108 @@ pub struct TickAdvance {
     pub current_tick: Tick,
 }
 
+/// Fração normalizada do próximo tick, usada somente na apresentação.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct InterpolationAlpha(f64);
+
+impl InterpolationAlpha {
+    #[must_use]
+    pub const fn get(self) -> f64 {
+        self.0
+    }
+}
+
 /// Resultado do consumo de ticks dentro do orçamento do frame.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TickConsumption {
     pub ticks_processed: u32,
     pub pending_ticks: u64,
     pub current_tick: Tick,
+    pub interpolation_alpha: InterpolationAlpha,
+}
+
+/// Plano imutável das fases de um frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FramePlan {
+    fixed_updates: u32,
+    pending_ticks: u64,
+    current_tick: Tick,
+    interpolation_alpha: InterpolationAlpha,
+}
+
+impl FramePlan {
+    #[must_use]
+    pub const fn from_consumption(consumption: TickConsumption) -> Self {
+        Self {
+            fixed_updates: consumption.ticks_processed,
+            pending_ticks: consumption.pending_ticks,
+            current_tick: consumption.current_tick,
+            interpolation_alpha: consumption.interpolation_alpha,
+        }
+    }
+
+    #[must_use]
+    pub const fn fixed_updates(self) -> u32 {
+        self.fixed_updates
+    }
+
+    #[must_use]
+    pub const fn pending_ticks(self) -> u64 {
+        self.pending_ticks
+    }
+
+    #[must_use]
+    pub const fn current_tick(self) -> Tick {
+        self.current_tick
+    }
+
+    #[must_use]
+    pub const fn interpolation_alpha(self) -> InterpolationAlpha {
+        self.interpolation_alpha
+    }
+
+    /// Fases em ordem: cada FixedUpdate devido, um Update e um Render.
+    #[must_use]
+    pub const fn phases(self) -> FramePhaseIter {
+        FramePhaseIter {
+            fixed_updates_remaining: self.fixed_updates,
+            next_non_fixed_phase: 0,
+        }
+    }
+}
+
+/// Fase de execução de um frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FramePhase {
+    FixedUpdate,
+    Update,
+    Render,
+}
+
+/// Iterador da ordem de fases de um frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FramePhaseIter {
+    fixed_updates_remaining: u32,
+    next_non_fixed_phase: u8,
+}
+
+impl Iterator for FramePhaseIter {
+    type Item = FramePhase;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.fixed_updates_remaining > 0 {
+            self.fixed_updates_remaining -= 1;
+            return Some(FramePhase::FixedUpdate);
+        }
+
+        let phase = match self.next_non_fixed_phase {
+            0 => FramePhase::Update,
+            1 => FramePhase::Render,
+            _ => return None,
+        };
+        self.next_non_fixed_phase += 1;
+        Some(phase)
+    }
 }
 
 /// Relógio headless que recebe tempo decorrido do chamador.
@@ -215,6 +311,12 @@ impl SimulationClock {
     #[must_use]
     pub const fn rate(&self) -> TickRate {
         self.rate
+    }
+
+    /// Fração de tick acumulada, sempre no intervalo [0, 1).
+    #[must_use]
+    pub fn interpolation_alpha(&self) -> InterpolationAlpha {
+        InterpolationAlpha(self.accumulated_units as f64 / 1_000_000_000.0)
     }
 
     /// Injeta duração e acumula os ticks que ficaram devidos.
@@ -264,6 +366,7 @@ impl SimulationClock {
             ticks_processed: processed,
             pending_ticks: self.pending_ticks,
             current_tick: self.tick,
+            interpolation_alpha: self.interpolation_alpha(),
         })
     }
 }
@@ -272,7 +375,7 @@ impl SimulationClock {
 mod tests {
     use super::{
         CatchUpLimit, ClockError, EngineConfig, EngineError, EngineLifecycle, EngineState,
-        FrameBudget, SimulationClock, Tick, TickRate,
+        FrameBudget, FramePhase, FramePlan, SimulationClock, Tick, TickRate,
     };
     use core::time::Duration;
 
@@ -411,6 +514,69 @@ mod tests {
         split_deltas.consume(&mut split_budget).unwrap();
 
         assert_eq!(one_delta, split_deltas);
+    }
+
+
+    #[test]
+    fn frame_plan_orders_fixed_updates_before_update_and_render() {
+        let mut clock = SimulationClock::new(TickRate::new(10).unwrap());
+        clock.advance(Duration::from_millis(250)).unwrap();
+        let mut budget = FrameBudget::new(CatchUpLimit::new(2).unwrap());
+        let consumption = clock.consume(&mut budget).unwrap();
+        let plan = FramePlan::from_consumption(consumption);
+
+        assert_eq!(
+            plan.phases().collect::<Vec<_>>(),
+            vec![
+                FramePhase::FixedUpdate,
+                FramePhase::FixedUpdate,
+                FramePhase::Update,
+                FramePhase::Render,
+            ]
+        );
+        assert_eq!(plan.fixed_updates(), 2);
+        assert_eq!(plan.pending_ticks(), 0);
+        assert_eq!(plan.current_tick(), Tick(2));
+    }
+
+    #[test]
+    fn frame_plan_keeps_update_and_render_when_no_fixed_tick_is_due() {
+        let mut clock = SimulationClock::new(TickRate::new(60).unwrap());
+        clock.advance(Duration::from_millis(5)).unwrap();
+        let mut budget = FrameBudget::new(CatchUpLimit::new(4).unwrap());
+        let plan = FramePlan::from_consumption(clock.consume(&mut budget).unwrap());
+
+        assert_eq!(
+            plan.phases().collect::<Vec<_>>(),
+            vec![FramePhase::Update, FramePhase::Render]
+        );
+        assert_eq!(plan.interpolation_alpha().get(), 0.3);
+        assert_eq!(plan.current_tick(), Tick(0));
+    }
+
+    #[test]
+    fn interpolation_alpha_stays_below_one_and_does_not_change_tick() {
+        let mut clock = SimulationClock::new(TickRate::new(10).unwrap());
+        clock.advance(Duration::from_millis(150)).unwrap();
+        let mut budget = FrameBudget::new(CatchUpLimit::new(1).unwrap());
+        let plan = FramePlan::from_consumption(clock.consume(&mut budget).unwrap());
+
+        assert_eq!(plan.current_tick(), Tick(1));
+        assert_eq!(plan.pending_ticks(), 0);
+        assert_eq!(plan.interpolation_alpha().get(), 0.5);
+    }
+
+    #[test]
+    fn frame_plan_preserves_backlog_without_changing_authoritative_tick() {
+        let mut clock = SimulationClock::new(TickRate::new(10).unwrap());
+        clock.advance(Duration::from_secs(1)).unwrap();
+        let mut budget = FrameBudget::new(CatchUpLimit::new(2).unwrap());
+        let plan = FramePlan::from_consumption(clock.consume(&mut budget).unwrap());
+
+        assert_eq!(plan.fixed_updates(), 2);
+        assert_eq!(plan.pending_ticks(), 8);
+        assert_eq!(plan.current_tick(), Tick(2));
+        assert_eq!(clock.current_tick(), Tick(2));
     }
 
     #[test]
