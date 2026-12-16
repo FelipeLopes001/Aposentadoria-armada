@@ -3,6 +3,7 @@ spritekiln: 1
 name: cabin_roof
 kind: prop
 view: topdown
+shadow: null # Telhado não projeta elipse própria; a sombra de contato pertence à cabana.
 size: 128
 directions: 1
 camera: {pitch: 38, scale: 0.05, center: [0, 2.0, 0]}
