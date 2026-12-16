@@ -8,7 +8,7 @@
 
 ## Fase 0 — Auditoria, arquitetura e integridade
 - [~] Auditar a fundação atual e identificar placeholders, dados não persistidos e interações falsas.
-- [ ] Corrigir salvamento: inventário/dinheiro/ferramenta/veículo/fazenda/casa/habilidades/animais/criaturas/espíritos realmente persistidos (o código atual ainda sobrescreve inventário e dinheiro com valores fixos).
+- [~] Corrigir salvamento: FarmScene agora preserva inventário e dinheiro em vez de sobrescrever valores fixos; migração IndexedDB e validação de todos os sistemas pendentes.
 - [ ] Migrar salvamento para IndexedDB, manter migração e recuperação de saves antigos.
 - [ ] Múltiplos slots, autosave confiável, backup, exportação/importação e indicação do último salvamento.
 - [ ] Testes automatizados de regras centrais, migração, inventário, receitas, economia e tempo.
@@ -18,20 +18,20 @@
 - [ ] Validar que todo material recorrente de receita/construção tenha uma fonte de compra.
 
 ## Fase 1 — Casa funcional, fabricação e culinária (PRÓXIMA ETAPA)
-- [ ] Casa inicial com interior legível, colisões, portas e pontos de interação reais.
+- [~] Casa inicial com interior legível, colisões, portas e pontos de interação reais (estações adicionadas; teste jogável pendente).
 - [ ] Cama: dormir, avançar o tempo corretamente, recuperar saúde/vigor e processar o novo dia uma única vez.
-- [ ] Livro na cabeceira: consultar receitas, projetos, descobertas, técnicas e requisitos.
-- [ ] Bancada de crafting visível e interativa (não apenas mesa decorativa).
-- [ ] Interface de crafting com grade 3×3, receitas conhecidas, materiais necessários, quantidade, resultado e botão fabricar.
-- [ ] Receitas iniciais de fabricação: tábua, cerca/portão básico, baú e ferramenta simples; dados separados da lógica.
-- [ ] Validação de materiais e proficiência; consumo atômico (ou não consome nada se falhar).
-- [ ] Itens fabricados entram no inventário e podem ser usados/colocados; persistência após recarregar.
-- [ ] Fogão funcional e visualmente identificável como estação de cozinha.
+- [~] Livro na cabeceira: consultar receitas e projetos iniciais; descobertas/técnicas/requisitos dinâmicos ainda pendentes.
+- [~] Bancada de crafting visível e interativa, com receitas iniciais; teste de uso/persistência pendente.
+- [~] Interface de crafting com grade 3×3, receitas conhecidas, materiais necessários, resultado e ação fabricar; quantidade/preview completo pendentes.
+- [~] Receitas iniciais de fabricação: tábua, peça de cerca e baú; ferramenta simples e validação de uso/colocação pendentes.
+- [~] Validação de materiais e consumo somente após validação; integração de proficiência ainda pendente.
+- [~] Itens fabricados entram no inventário e são salvos; uso/colocação no mundo e teste após recarregar pendentes.
+- [~] Fogão funcional e visualmente identificável, com painel de receitas inicial; teste jogável pendente.
 - [ ] Interface de cozinha com caldeirão/panela/frigideira como utensílios/estações conforme desbloqueios.
-- [ ] Receitas culinárias iniciais, ingredientes, tempo de preparo se aplicável, qualidade e resultado.
-- [ ] Comida pode ser consumida e aplica recuperação/bônus; menus não avançam o relógio indevidamente.
+- [~] Receitas culinárias iniciais, ingredientes e resultados implementados; tempo/qualidade ainda pendentes.
+- [~] Comida pode ser consumida e recupera saúde/vigor; bônus temporários e teste de pausa do relógio pendentes.
 - [ ] Forno como melhoria futura da cozinha.
-- [ ] Cozinha e crafting acessíveis por toque e teclado, sem clique acidental que saia da casa.
+- [~] Cozinha e crafting acessíveis por interação/toque e tecla E; teste em dispositivos reais pendente.
 - [ ] Teste completo: entrar → usar livro → fabricar → cozinhar → consumir → dormir → sair → recarregar.
 
 ## Fase 2 — Loop de vida rural e agricultura
