@@ -1,9 +1,9 @@
 # Tarefa ativa — Plano 1: núcleo de estado e salvamento
 
-**Status:** planejamento aprovado; 1.7 e 1.8 implementadas inicialmente, validação automatizada pendente.  
+**Status:** Plano 1 em implementação; 1.7–1.12 implementadas com CI aprovado; 1.13–1.14 em validação; 1.15 pendente.  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
-**Checklist detalhado:** [PLANO-1.md](PLANO-1-01.md)  
+**Checklist detalhado:** [PLANO-1.md](PLANO-1.md)  
 **Regra:** uma subetapa por vez; marcar concluída somente após implementação e validação com evidência.
 
 ## Checklist atual

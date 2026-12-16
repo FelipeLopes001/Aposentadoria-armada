@@ -1,7 +1,7 @@
 # Plano 1 — Auditoria do núcleo de estado e salvamento
 
 **Branch de trabalho:** refatoramento  
-**Estado:** planejamento aprovado; subetapa 1.7 em implementação, aguardando execução automatizada dos testes  
+**Estado:** implementação em andamento; núcleo e migração implementados; adaptação das cenas e validação E2E em curso  
 **Fonte de comportamento:** GDD v1.0, especialmente seções 16, 18, 19 e 21  
 **Regra:** não modificar `main`; não apagar nem sobrescrever saves legados.
 
