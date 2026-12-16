@@ -1,0 +1,93 @@
+name: Rust Engine — Native and Web
+on:
+  push:
+    branches: ["refatoramento"]
+    paths: ["engine/**", "rust-toolchain.toml", ".cargo/**", "deny.toml", ".github/workflows/engine.yml"]
+  pull_request:
+    branches: ["refatoramento"]
+    paths: ["engine/**", "rust-toolchain.toml", ".cargo/**", "deny.toml", ".github/workflows/engine.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rust-engine-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust toolchain and WASM target
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine -> target
+      - name: Verify formatting
+        run: cargo fmt --manifest-path engine/Cargo.toml --all -- --check
+      - name: Run Clippy
+        run: cargo clippy --manifest-path engine/Cargo.toml --workspace --all-targets -- -D warnings
+      - name: Run workspace tests
+        run: cargo test --manifest-path engine/Cargo.toml --workspace
+      - name: Build native workspace
+        run: cargo build --manifest-path engine/Cargo.toml --workspace --release
+      - name: Inspect dependency graph
+        run: |
+          cargo tree --manifest-path engine/Cargo.toml --workspace -e features
+          cargo metadata --manifest-path engine/Cargo.toml --format-version 1 --no-deps > engine/metadata.json
+          python3 -c "import json; d=json.load(open('engine/metadata.json')); assert len(d['workspace_members']) == 8; print('workspace members:', len(d['workspace_members']))"
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --version 0.22.3 --locked
+      - name: Audit licenses, advisories, bans and sources
+        run: cargo deny --manifest-path engine/Cargo.toml check
+      - name: Build browser WebAssembly
+        run: cargo build --manifest-path engine/Cargo.toml -p aa_web --release --target wasm32-unknown-unknown
+      - name: Prepare HTML5 package
+        run: |
+          cp engine/target/wasm32-unknown-unknown/release/aa_web.wasm engine/web/aa_web.wasm
+          curl --fail --location --retry 3 https://not-fl3.github.io/miniquad-samples/mq_js_bundle.js -o engine/web/mq_js_bundle.js
+          test -s engine/web/aa_web.wasm
+          test -s engine/web/mq_js_bundle.js
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install browser test dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Serve package over HTTP
+        run: |
+          python3 -m http.server 4174 --directory engine/web > /tmp/aa-engine-http.log 2>&1 &
+          echo $! > /tmp/aa-engine-http.pid
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4174/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/aa-engine-http.log
+          exit 1
+      - name: Run Chromium WASM smoke
+        run: node engine/web/smoke.mjs
+      - name: Stop HTTP server
+        if: always()
+        run: |
+          if [ -f /tmp/aa-engine-http.pid ]; then kill "$(cat /tmp/aa-engine-http.pid)" || true; fi
+      - name: Upload native and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aa-engine-0.2-${{ github.sha }}
+          path: |
+            engine/target/release/aa_desktop
+            engine/target/wasm32-unknown-unknown/release/aa_web.wasm
+            engine/Cargo.lock
+            engine/engine-browser-smoke.png
+            /tmp/aa-engine-http.log
+          if-no-files-found: warn
+          retention-days: 14

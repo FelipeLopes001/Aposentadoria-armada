@@ -1,0 +1,4 @@
+[alias]
+check-native = "check --workspace"
+test-all = "test --workspace"
+build-web = "build -p aa_web --release --target wasm32-unknown-unknown"

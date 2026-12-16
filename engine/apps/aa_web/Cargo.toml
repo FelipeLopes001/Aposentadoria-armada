@@ -1,0 +1,9 @@
+[package]
+name = "aa_web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+[dependencies]
+aa_game = { path = "../../crates/aa_game" }
+macroquad = "=0.4.16"

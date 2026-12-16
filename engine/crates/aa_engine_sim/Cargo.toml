@@ -1,0 +1,12 @@
+[package]
+name = "aa_engine_sim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+aa_engine_core = { path = "../aa_engine_core" }
+
+[lib]
+path = "src/lib.rs"

@@ -3,7 +3,12 @@ dist
 .vite
 *.log
 .DS_Store
-# Rust engine spike outputs
+# Rust engine workspace outputs
+engine/target/
+engine/web/*.wasm
+engine/web/mq_js_bundle.js
+engine/engine-browser-smoke.png
+# Historical isolated spike outputs
 **/target/
 engine-spike/web/*.wasm
 engine-spike/web/mq_js_bundle.js

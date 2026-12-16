@@ -149,12 +149,13 @@ Subtarefas:
 Aceite: decisões documentadas e spike que compile/execute nas plataformas-alvo, ou bloqueios explicitamente documentados.
 
 ### 0.2 — Workspace e CI
-- 0.2.1 Criar workspace Cargo e estrutura mínima das crates.
-- 0.2.2 Fixar toolchain, versões e features por target.
-- 0.2.3 Configurar fmt, clippy, testes e auditoria de dependências.
-- 0.2.4 Configurar build nativo no GitHub Actions.
-- 0.2.5 Configurar target wasm32-unknown-unknown, wasm-bindgen/bundler e publicação de pacote HTML.
-- 0.2.6 Gerar artefatos nomeados e reter logs/capturas úteis.
+- 0.2.1 Inventariar o repositório e criar workspace Cargo isolado com seis crates e dois executáveis.
+- 0.2.2 Fixar toolchain Rust, dependências e features por target.
+- 0.2.3 Configurar fmt, clippy, testes de composição e auditoria de dependências.
+- 0.2.4 Configurar build nativo e cache no GitHub Actions.
+- 0.2.5 Configurar WASM/HTML5 com loader, smoke Chromium e pacote web.
+- 0.2.6 Gerar artefatos nomeados, reter logs/capturas e documentar reprodução.
+- 0.2.7 Revisar gates, proteger workflows legados e fechar aceite.
 Aceite: pipeline reproduzível com builds e testes verdes; nenhum passo depende de máquina local não documentada.
 
 ### 0.3 — Núcleo e runtime
@@ -696,3 +697,35 @@ Antes de marcar 0.1.5 como concluída:
 - [x] registrar ADRs aprovados e decisões adiadas.
 - [x] obter aprovação técnica do usuário em 16/12/2026.
 
+
+
+### Detalhamento operacional da etapa 0.2
+
+#### 0.2.1 — Inventário e workspace isolado
+- [x] 0.2.1.1 Inspecionar árvore Git e identificar app web, Android, assets, specs, ferramentas, testes e workflows.
+- [x] 0.2.1.2 Definir diretório novo `engine/` sem colisão com o legado.
+- [x] 0.2.1.3 Registrar matriz de dependências entre seis crates e dois executáveis.
+- [x] 0.2.1.4 Criar manifests, bibliotecas-base e entradas desktop/web mínimas.
+- [x] 0.2.1.5 Registrar inventário e limites de preservação.
+Evidência: `docs/INVENTARIO-ENGINE-LEGADO.md`. Os executáveis são cascas técnicas, sem gameplay; loop temporário será substituído em 0.3.
+
+#### 0.2.2 — Toolchain e dependências
+- [x] 0.2.2.1 Fixar Rust 1.100.1 e target wasm32-unknown-unknown.
+- [x] 0.2.2.2 Fixar edição 2024 e resolver Cargo v3.
+- [x] 0.2.2.3 Fixar Macroquad 0.4.16 nos pontos de entrada; ECS concreta permanece adiada para 0.6.
+- [ ] 0.2.2.4 Gerar Cargo.lock com CI e validar compatibilidade nativa/WASM.
+
+#### 0.2.3 — Qualidade e auditoria
+- [x] 0.2.3.1 Configurar cargo fmt.
+- [x] 0.2.3.2 Configurar Clippy com warnings como erro.
+- [x] 0.2.3.3 Criar teste de composição das unidades do workspace.
+- [x] 0.2.3.4 Configurar cargo-deny 0.22.3 e política inicial de licenças/advisories/bans/sources.
+- [ ] 0.2.3.5 Executar e ajustar gates com evidência real.
+
+#### 0.2.4–0.2.7 — CI, WASM, artefatos e aceite
+- [x] 0.2.4.1 Criar workflow isolado de build nativo.
+- [x] 0.2.5.1 Criar pacote HTML e smoke Playwright WASM/Chromium.
+- [x] 0.2.6.1 Configurar artefatos por commit e retenção de 14 dias.
+- [ ] 0.2.7.1 Validar jobs e corrigir falhas (máximo 20 tentativas por ciclo).
+- [ ] 0.2.7.2 Confirmar que build HTML5, deploy Pages e geração de sprites não foram alterados.
+- [ ] 0.2.7.3 Fechar aceite com links, SHA e logs.

@@ -9,7 +9,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 
 ## Checklist do Plano 0
 - [x] 0.1 — Pesquisa, requisitos e decisões arquiteturais (0.1.1–0.1.6 concluídas).
-- [ ] 0.2 — Workspace Rust e pipeline de compilação.
+- [~] 0.2 — Workspace Rust e pipeline de compilação (estrutura criada; CI em validação).
 - [ ] 0.3 — Núcleo, runtime e relógio.
 - [ ] 0.4 — Renderização 2D e câmera.
 - [ ] 0.5 — Mundo tilemap e recursos.
@@ -20,7 +20,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.2.1 — Inventariar o repositório e definir a estrutura isolada do workspace Rust.**
+**0.2.2.4 — Gerar Cargo.lock com CI e validar compatibilidade nativa/WASM.**
 
 O spike Macroquad foi aprovado no workflow #49903784449. A comparação ECS foi aprovada no workflow #49907358545, com 3 testes unitários, workload nativo, check WASM e smoke Chromium aprovados. Evidências e limitações estão registradas em `docs/PLANO-0-ENGINE-RUST.md`.
 
@@ -37,7 +37,7 @@ O spike Macroquad foi aprovado no workflow #49903784449. A comparação ECS foi 
 - [x] 0.1.6.5 Decisões adiadas e proteção do legado.
 - [x] 0.1.6.6 Revisão final da etapa 0.1.
 
-A arquitetura-base foi aprovada pelo usuário em 16/12/2026 e os ADRs 001–010 foram registrados em `docs/PLANO-0-ENGINE-RUST.md`. Permanecem adiadas as escolhas concretas de ECS, áudio, formatos finais de assets/mapas/saves e detalhes de plataforma. O gate da etapa 0.1 foi concluído. O próximo trabalho é 0.2.1: inventariar a árvore atual e definir a estrutura isolada do workspace Rust antes de criar arquivos ou alterar workflows. O jogo legado, seus saves, assets-fonte, deploy e a branch main permanecem protegidos.
+A arquitetura-base foi aprovada pelo usuário em 16/12/2026 e os ADRs 001–010 foram registrados em `docs/PLANO-0-ENGINE-RUST.md`. Permanecem adiadas as escolhas concretas de ECS, áudio, formatos finais de assets/mapas/saves e detalhes de plataforma. O inventário foi concluído e o workspace isolado foi criado em `engine/`. O próximo gate é gerar Cargo.lock e executar fmt, clippy, testes, build nativo, build WASM e smoke Chromium. Nenhum gameplay foi implementado. O jogo legado, saves, assets-fonte, deploy, pipeline Sprite Studio/SpriteKiln e a branch main permanecem protegidos.
 
 ## Regras operacionais
 - Limite de 20 tentativas por ciclo de verificação/correção.
