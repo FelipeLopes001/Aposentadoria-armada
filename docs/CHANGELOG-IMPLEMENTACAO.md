@@ -17,7 +17,7 @@
 - Playwright desktop: bootstrap, movimento por teclado, seleção numérica, resposta de interação, salvar, recarregar e carregar snapshot.
 - Playwright mobile emulado: HUD dentro do viewport, movimento por toque, seleção de ferramenta, resize e orientação retrato/paisagem.
 - GitHub Actions run `49703306972` no commit `1245c4075b36ec0dff9d93c2a3075cc735f2a08c`: typecheck, testes unitários, build e smoke desktop/mobile aprovados; smoke também valida colisão estática e tecla E.
-- GitHub Pages run `49702943721`: build, testes e upload do artefato aprovados; job separado de deploy falhou antes de executar etapas. Workflow foi atualizado com `configure-pages@v5` e `upload-pages-artifact@v4`; novo resultado ainda pendente.
+- GitHub Pages run `49703613722`: configuração, build, testes e upload do artefato aprovados; job separado de deploy falhou antes de executar etapas. A hipótese mais provável é restrição de branch no ambiente `github-pages`.
 
 ### Limitações e pendências
 - O teste mobile foi emulado em Chromium; aparelho físico ainda não testado.
