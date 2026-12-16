@@ -1,0 +1,31 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: dirt_path
+kind: prop
+view: topdown
+size: 32
+directions: 1
+camera: {pitch: 38, scale: 0.05, center: [0, 0.12, 0]}
+shadow: null
+brief:
+  summary: "Tile de terra batida clara para caminho rural, com bordas orgânicas e sem contorno duro."
+  must_keep: ["ocre e marrom quente", "textura contida", "sem pedras grandes", "mesma escala de 32px da grama"]
+materials:
+  dirt: {ramp: ["#4c3525", "#765033", "#986b43", "#b88b5b", "#d0aa78"], finish: matte}
+  stone: {ramp: ["#625747", "#8b7c66", "#b3a58c"], finish: matte}
+parts:
+  ground:
+    material: dirt
+    prims:
+      - box: {c: [0, 0.025, 0], half: [0.80, 0.025, 0.80], round: 0.02}
+  worn_center:
+    material: dirt
+    prims:
+      - ellipsoid: {c: [0.05, 0.052, 0.02], r: [0.59, 0.008, 0.48]}
+  pebble:
+    material: stone
+    prims:
+      - ellipsoid: {c: [-0.40, 0.055, 0.29], r: [0.055, 0.012, 0.035]}
+review:
+  keep:
+    path_tile: {materials: [dirt], parts: [ground, worn_center]}
