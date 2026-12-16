@@ -20,9 +20,11 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.2.3.5.1 — Selecionar backend gráfico após advisory RUSTSEC-2025-0035.**
+**0.2.3.5.2 — Validar protótipo Miniquad direto e auditar dependências.**
 
 O spike Macroquad foi aprovado no workflow #49903784449. A comparação ECS foi aprovada no workflow #49907358545, com 3 testes unitários, workload nativo, check WASM e smoke Chromium aprovados. Evidências e limitações estão registradas em `docs/PLANO-0-ENGINE-RUST.md`.
+
+O protótipo Miniquad 0.4.11 foi iniciado nos executáveis desktop e web, removendo Macroquad desses dois manifests. O ponto de entrada usa EventHandler/GlContext e ainda é somente uma tela de cor sólida. A alteração está sem validação CI; não marcar como concluída até fmt, Clippy, testes, build nativo, WASM, cargo-deny e smoke Chromium passarem. O conector GitHub disponível nesta sessão permite ler/escrever arquivos e consultar execuções, mas não oferece disparo manual de workflow; commits via API não produziram execução consultável. É necessário obter uma execução real do workflow `Rust Engine — Native and Web` antes de aceitar o backend. Detalhes em `DECISAO-BACKEND-GRAFICO.md`.
 
 ## Histórico e aceite da etapa 0.1
 - [x] 0.1.5.1 Registrar fronteiras de crates e dependências permitidas.
