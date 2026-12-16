@@ -29,9 +29,9 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - [x] **2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.** Inventário documentado acima.
 - [x] **2.2 — Projeto de integração da cena jogável.** Arquitetura nova aprovada e registrada em `docs/ARQUITETURA-PLANO-2.md`; limites de responsabilidade, política de reaproveitamento, fluxo de estado e estratégia de migração definidos.
 - [x] **2.3 — Arte original do protagonista.** Geração final SpriteKiln aprovada visualmente pelo usuário em 16/12/2026; QA sem erros; arte aceita para integração.
-- [~] **2.4 — Controlador e animações do personagem.** 2.4.1 aprovada no CI; atlas aprovado publicado; PlayerView, 16 animações e PlayerController integrados. Sincronização SaveService implementada com autosave de 30 s e gatilho de ação; falta validar E2E/build final.
+- [x] **2.4 — Controlador e animações do personagem.** Atlas publicado; 16 animações e PlayerController integrados; E2E confirmou idle/walk cardinal/diagonal e persistência de posição/ferramenta após recarga.
 - [x] **2.5 — Controles desktop e touch.** Teclado, clique/toque, E/I, teclas numéricas e scroll integrados; E2E aprovado.
-- [~] **2.6 — Câmera e limites do mundo.** Bounds baseados em FarmMap (52×36 tiles), follow e zoom responsivo implementados; validação de viewport pendente.
+- [~] **2.6 — Câmera e limites do mundo.** Bounds baseados em FarmMap, follow e zoom responsivo implementados; teste específico de limite da câmera está em execução.
 - [x] **2.7 — Colisões do mundo.** Camada independente integrada; E2E confirmou passagem pelo portão e bloqueio pela cerca leste.
 - [~] **2.8 — Interação contextual.** Contrato puro de registro/seleção por proximidade e testes unitários criados. Não há alvo/ação funcional especificado pelo GDD que pertença ao Plano 2; não serão inventadas ações de cabana, bancada, veículo ou correio.
 - [x] **2.9 — HUD principal.** Dados do GameState e status de salvamento apresentados; E2E validou os dados do HUD.
@@ -76,6 +76,7 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 
 ### Evidência E2E aprovada — 16/12/2026
 - Workflow [49726917853](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726917853) terminou com sucesso: typecheck, testes unitários/persistência, build de produção e **10/10 testes E2E**.
+- Workflow [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951) também terminou com sucesso após adicionar persistência de posição após reload e carregar atlas por caminho relativo ao deployment base.
 - Coberturas: harness FoundationScene, persistência do Plano 1, movimento e animações cardinal/diagonal, portão e cerca, HUD, inventário, bloqueio de atalhos com campo de texto focado, seleção/persistência da ferramenta e viewport retrato/paisagem com toque.
 - Workflow posterior [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951) está em validação para incluir teste adicional de posição do jogador persistida após recarga e caminho relativo do atlas para deploy em subpath.
 - A evidência 10/10 não fecha o Plano 2: interação sem alvo de gameplay definido, comparação de atributos sem catálogo, arte final do ambiente e validação final continuam pendentes.
