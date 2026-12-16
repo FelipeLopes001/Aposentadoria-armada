@@ -16,6 +16,15 @@ on:
           - s,e,n,w
           - e,w
         default: all
+  push:
+    branches:
+      - refatoramento
+    paths:
+      - "spritekiln.toml"
+      - "requirements-sprites.txt"
+      - "tools/sprite-studio/**"
+      - "art/specs/characters/protagonist/**"
+      - ".github/workflows/generate-sprites.yml"
 
 permissions:
   contents: read
@@ -36,8 +45,8 @@ jobs:
       - name: Validate and generate sprites
         run: >-
           python tools/sprite-studio/generate.py
-          "${{ inputs.spec_path }}"
-          --dirs "${{ inputs.directions }}"
+          "${{ inputs.spec_path || 'art/specs/characters/protagonist/protagonist.yaml' }}"
+          --dirs "${{ inputs.directions || 'all' }}"
       - name: Upload generated sprite sheets and previews
         uses: actions/upload-artifact@v4
         with:
@@ -45,5 +54,6 @@ jobs:
           path: |
             art/specs/**/out/**/*.png
             art/specs/**/out/**/*.json
+            art/specs/**/out/**/*.gif
           if-no-files-found: error
           retention-days: 7
