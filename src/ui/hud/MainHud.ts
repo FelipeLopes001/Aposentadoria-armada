@@ -13,7 +13,7 @@ export class MainHud {
   private readonly staminaText: Phaser.GameObjects.Text;
   private readonly moneyText: Phaser.GameObjects.Text;
 
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene) {
     this.panel = scene.add.rectangle(12, 12, 248, 116, 0x1b2a20, 0.96)
       .setOrigin(0).setStrokeStyle(2, 0xd5b77d).setScrollFactor(0).setDepth(1000);
     this.dateText = scene.add.text(24, 22, '', { fontFamily: 'system-ui', fontSize: '15px', color: '#fff0c9', fontStyle: 'bold' }).setScrollFactor(0).setDepth(1001);
