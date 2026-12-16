@@ -28,7 +28,7 @@ A fonte de verdade espacial é `src/world/FarmMap.ts`:
 - **Árvores:** silhuetas distintas por espécie já registrada, copa em clusters, tronco/pivô no ponto de contato e sombra projetada consistente.
 - **Objetos:** poço, caixa de correio, bancada e caminhonete devem ser props independentes, com dimensões e pivôs definidos. Não incluir texto decorativo ilegível.
 
-## Escala, camadas e pivôs
+## Relevo, distribuição e leitura do terreno\n\n- O terreno é composto por uma base contínua, não por um mosaico de quadrados visualmente óbvios.\n- Elevações suaves devem ter topo iluminado, encosta em sombra e transição orgânica na base; evitar montes com formato de caixa.\n- Pedras aparecem em pequenos grupos irregulares, parcialmente assentadas no chão, com tamanhos variados e sombra de contato.\n- Tufos de capim e manchas de solo quebram áreas vazias, com densidade maior junto a cercas, árvores e bordas; manter livres caminho, entrada da cabana e pontos de interação.\n- A altura é visual nesta etapa. Não simular salto, velocidade diferente, bloqueio ou navegação em altura sem especificação de gameplay e colisões correspondentes.\n- Evitar distribuição em grade ou repetição matemática perceptível; usar posições autorais estáveis e inspecionadas.\n\n## Escala, camadas e pivôs
 
 - Tiles base: 32×32 px.
 - Props pequenos: 32×32 ou 64×64 px conforme silhueta.
