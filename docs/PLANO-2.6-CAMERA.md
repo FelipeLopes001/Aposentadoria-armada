@@ -10,8 +10,8 @@
 ## Subtarefas
 - [x] 2.6.1 — Consolidar dimensões do mapa a partir da definição existente.
 - [x] 2.6.2 — Configurar follow, bounds e zoom responsivo.
-- [~] 2.6.3 — Limites X/Y testados por E2E desktop; rodada ampliada para os dois eixos em desktop e layouts mobile em andamento.
-- [~] 2.6.4 — HUD permanece em scroll factor zero; E2E verifica barra inferior sem sobrepor o HUD em retrato/paisagem; rodada ampliada em andamento.
+- [x] 2.6.3 — Limites X/Y validados por E2E desktop.
+- [x] 2.6.4 — HUD em scroll factor zero; E2E confirma barra inferior sem sobrepor o HUD em retrato/paisagem.
 
 ## Critério de aceite
 Câmera segue o jogador sem tremer, não ultrapassa o mundo, mantém a área jogável visível em três formatos e mantém UI fixa no viewport.
@@ -20,4 +20,4 @@ Câmera segue o jogador sem tremer, não ultrapassa o mundo, mantém a área jog
 ## Evidências
 
 - Teste de câmera inicial passou no workflow [49727406800](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49727406800).
-- Nova rodada com checagem de limite X/Y e separação HUD/barra: [49812069955](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49812069955).
+- E2E final [49812069955](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49812069955): typecheck, unitários, build e 11 testes E2E aprovados, incluindo limites X/Y e separação HUD/barra em retrato/paisagem.
