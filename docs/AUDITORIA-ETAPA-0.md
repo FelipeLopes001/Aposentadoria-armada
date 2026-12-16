@@ -129,3 +129,36 @@ Não iniciar a reestruturação do bootstrap, inclusão de dependências, escolh
 - O CI anterior confirma typecheck/build web naquele commit anterior específico; não confirma o comportamento visual ou interação.
 - Esta auditoria é estática. Nenhum navegador real, dispositivo móvel, teste automatizado web ou build novo foi executado nesta rodada.
 - Não houve alteração em código de jogo, dependências, assets ou branch `main`.
+
+
+## 9. Resultado da implementação após aprovação
+
+Após a aprovação do pacote técnico pelo usuário, a fundação foi implementada na branch `refatoramento`:
+
+- Bootstrap e composição em `src/core/GameApplication.ts` e `src/core/gameConfig.ts`.
+- `src/main.ts` gerencia o ciclo pagehide/pageshow; `BootScene` direciona para `FoundationScene`.
+- `FoundationScene` é um ambiente técnico temporário para validar movimento, colisão, interação, seleção de ferramenta e persistência. Não é a implementação de gameplay da fazenda.
+- Input extraído para `src/platform/input/FoundationInputAdapter.ts`.
+- Contrato de snapshot e serviço de aplicação em `src/application/foundation/`.
+- Repositório IndexedDB em `src/infrastructure/persistence/IndexedDbFoundationSaveRepository.ts`.
+- Testes unitários Vitest e smoke Playwright desktop/mobile emulado.
+- Workflows de build e Pages executam npm ci, typecheck, unitários, smoke de navegador e build; Pages tenta publicar somente depois dessas etapas.
+
+### Resultado de validação
+
+No commit `862deb0f4d9841ced9f2b367666caf922456fad3`, GitHub Actions run `49702943716` concluiu com sucesso:
+- instalação com lockfile;
+- typecheck;
+- testes unitários;
+- build de produção;
+- smoke em Chromium desktop;
+- smoke em viewport mobile com touch e resize/orientação emulada.
+
+O run Pages `49702943721` passou por build, testes e upload do artefato, mas o job separado `deploy` falhou sem iniciar etapas. O log de job não expôs a causa; a publicação do site não pode ser declarada como concluída.
+
+### Limitações de aceite
+
+- Nenhum aparelho físico foi testado; mobile foi emulado.
+- A migração dos saves completos de localStorage para IndexedDB não foi executada. O sistema antigo e seus dados foram preservados, e a migração completa permanece na etapa de núcleo/saves.
+- A divergência entre `ROADMAP-MESTRA.md` e `PLANO-REINICIO.md` continua registrada, sem alteração não autorizada.
+- A Etapa 0 está implementada e validada automaticamente; o aceite final permanece parcial até resolver/aceitar as limitações externas.
