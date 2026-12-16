@@ -69,7 +69,7 @@ test('persists the selected quickbar tool through SaveService and restores it on
   await page.goto('/');
   await page.locator('[data-tool="axe"]').click();
   await expect(page.locator('[data-tool="axe"]')).toHaveClass(/active/);
-  await expect(page.getByText(/Salvo às/)).toBeVisible({ timeout: 5000 });
+  await expect.poll(async () => canvas.getAttribute('data-save-status')).toContain('Salvo às');
   await page.reload();
   await expect(page.locator('.game-toolbar')).toBeVisible();
   await expect(page.locator('[data-tool="axe"]')).toHaveClass(/active/);
