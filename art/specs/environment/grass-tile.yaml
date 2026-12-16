@@ -8,6 +8,10 @@ directions: 1
 palette: [gothic]
 camera: {pitch: 38, scale: 0.05, center: [0, 0.12, 0]}
 shadow: null
+animations:
+  idle:
+    frames: 1
+    ms: 100
 brief:
   summary: "Tile-base de grama rural natural, discreta e sem padrão de tabuleiro; deve repetir sem costuras."
   must_keep: ["verde natural em rampa curta", "variação orgânica muito sutil", "silhueta quadrada de tile", "sem flores grandes nem objetos que interfiram na leitura"]
