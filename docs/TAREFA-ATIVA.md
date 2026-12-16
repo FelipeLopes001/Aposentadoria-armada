@@ -20,7 +20,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.4.1 — Definição do contrato RenderBackend e comandos de desenho.**
+**0.4.1.2 — Proposta do contrato RenderBackend e comandos de desenho (aguardando aprovação).**
 
 O Engine CI [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), SHA `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, concluiu com sucesso em todos os gates: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, pacote HTML, smoke Chromium via HTTP e upload de artefato. O artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado. Macroquad foi suspenso por RUSTSEC-2025-0035, sem supressão; Miniquad 0.4.11 é aprovado para continuar a prototipagem, ainda sem renderer 2D completo ou teste físico.
 
@@ -39,12 +39,12 @@ Limite: FrameRunner produz plano e aplica lifecycle/orçamento; GameRuntime agor
 **Limites:** o FramePlan ainda não executa callbacks de gameplay; não há renderer 2D final. O Chromium smoke valida inicialização do WASM e resize, não gameplay nem teste físico. Nenhum arquivo de `main`, GDD, saves ou assets legados foi alterado.
 
 **Subtarefas da tarefa ativa 0.4.1:**
-- [ ] 0.4.1.1 Inspecionar `aa_engine_render`, GDD e fronteiras atuais dos hosts.
-- [ ] 0.4.1.2 Definir tipos de coordenadas, cores, pivôs e identificadores de recurso sem expor Miniquad.
-- [ ] 0.4.1.3 Projetar trait `RenderBackend` e comandos mínimos para limpar, viewport e desenho 2D.
+- [x] 0.4.1.1 Inspecionar `aa_engine_render`, GDD e fronteiras atuais dos hosts.
+- [~] 0.4.1.2 Propor tipos de coordenadas, cores, pivôs, handles e contrato sem expor Miniquad; aguardando aprovação.
+- [ ] 0.4.1.3 Projetar/implementar trait `RenderBackend` e comandos mínimos para limpar, viewport e desenho 2D.
 - [ ] 0.4.1.4 Definir ciclo de vida e propriedade dos recursos gráficos no backend.
 - [ ] 0.4.1.5 Criar backend fake/headless e testes de contrato/ordem.
-- [ ] 0.4.1.6 Validar implementação Miniquad em desktop/WASM sem acoplar `aa_game` ao backend concreto.
+- [ ] 0.4.1.6 Implementar adaptador Miniquad em desktop/WASM sem acoplar `aa_game` ao backend concreto.
 - [ ] 0.4.1.7 Rodar fmt, Clippy, testes, cargo-deny, builds e Chromium.
 - [ ] 0.4.1.8 Registrar ADR/limitações e fechar a subtarefa.
 

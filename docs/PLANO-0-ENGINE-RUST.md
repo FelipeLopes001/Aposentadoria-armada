@@ -899,3 +899,16 @@ Subtarefas:
 **Contrato de tempo dos hosts:** desktop usa `std::time::Instant`; o host WASM usa `miniquad::date::now()`, cujo import JS é ajustado no pacote para `performance.now()` monotônico. A etapa de empacotamento verifica que há exatamente uma expressão `Date.now()` esperada antes de substituí-la. O `FrameTimeTracker` descarta o delta quando detecta intervalo igual ou superior a 1 segundo, reestabelecendo o baseline para evitar catch-up após suspensão. Esse limiar é uma heurística configurável do adaptador, não uma regra de gameplay. O núcleo não consulta relógio e não depende de Miniquad.
 
 **Limites preservados:** o host entrega `FramePlan`; callbacks/sistemas de gameplay ainda não existem. `draw` apenas limpa a tela de teste e não avança simulação. O smoke Chromium prova inicialização e resize, não valida gameplay, renderização 2D final, input funcional ou aparelho físico. Essas etapas continuam no plano 0.4 em diante.
+
+
+### 0.4.1.1 — Inventário do GDD e inspeção do backend (concluída)
+
+**Requisitos confirmados no GDD:** pixel art HD; mapas desenhados manualmente; tiles de referência 32×32; protagonista/NPCs de referência 48×64 a 64×80; sprites animados para movimento, ferramentas, combate e interação; água, vegetação e clima animados; UI com leitura em telas pequenas; câmera e efeitos próprios para batalhas especiais. O GDD ainda contém Phaser 4/TypeScript como stack histórica; essa seção está superada pela decisão da engine Rust e não será usada para importar APIs Phaser.
+
+**Estado do código:** `aa_engine_render` ainda contém apenas o marcador do crate. `aa_engine_core` já fornece ciclo de vida, relógio e FramePlan, mas ainda não oferece tipos de vetor/retângulo/cor. Os hosts desktop/web usam Miniquad apenas para limpar a tela; nenhum pipeline, textura, sprite, atlas ou câmera foi implementado.
+
+**Miniquad 0.4.11 inspecionado:** `RenderingBackend` expõe shaders, texturas, buffers, pipelines, bindings, passes, viewport/scissor e draw; esses tipos são concretos e devem permanecer dentro do adaptador. `TextureParams::default()` usa filtro linear, então o adaptador de pixel art precisa escolher explicitamente `Nearest` por padrão. A API permite GLSL e MSL conforme o backend, e o exemplo oficial de quad mostra buffers, textura, shader, pipeline e draw. Instancing não pode ser requisito inicial, pois o próprio contrato documenta limitações em GL2.1/GLES2.
+
+Fontes técnicas inspecionadas: [Miniquad RenderingBackend](https://github.com/not-fl3/miniquad/blob/39c928fb7e09fd44e45f37fe9a98503968bca412/src/graphics.rs), [exemplo oficial de quad](https://github.com/not-fl3/miniquad/blob/39c928fb7e09fd44e45f37fe9a98503968bca412/examples/quad.rs), [GDD — Direção visual e tecnologia](GDD-APOSENTADORIA-ARMADA.md#17-direção-visual-e-áudio).
+
+**Resultado:** inspeção concluída; contrato de alto nível será proposto em `docs/PROPOSTA-RENDERBACKEND-0.4.1.md`. Nenhum código de renderização foi escrito nesta subtarefa.
