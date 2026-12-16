@@ -563,6 +563,31 @@ Uma dependência não será substituída por preferência pessoal, novidade ou m
 6. Se nenhuma alternativa satisfizer os critérios, manter a opção atual e registrar a limitação.
 
 - [ ] **0.1.6.3 — Matriz de targets/features:** documentar o que compila em nativo e WASM, recursos condicionais e APIs proibidas no core/sim.
+#### 0.1.6.3 — Matriz de targets, features e limites de plataforma
+
+| Área | Nativo desktop | Browser/WASM | Regra arquitetural |
+|---|---|---|---|
+| aa_engine_core | Obrigatório | Obrigatório | Somente Rust portátil e dependências portáveis; sem filesystem, DOM, janela, GPU, relógio de parede ou APIs de SO. |
+| aa_engine_sim | Obrigatório | Obrigatório | Headless nos dois targets; sem renderer, input físico, áudio ou storage concreto. |
+| aa_engine_render | Backend gráfico nativo encapsulado | Backend gráfico web encapsulado | API pública não expõe tipos Macroquad/Miniquad; comandos e dados de apresentação independentes. |
+| aa_engine_assets | Leitura/carregamento via adaptador nativo | Fetch/carregamento via adaptador web | Catálogo e validação comuns; caminhos físicos/URLs são responsabilidade do adaptador. |
+| aa_engine_platform | Janela, relógio, input, áudio e filesystem conforme feature | Eventos browser, input web, áudio permitido pelo browser e storage web | Implementações condicionais; contratos comuns, sem chamadas diretas do sim. |
+| aa_game | Composição comum | Composição comum | Regras e dados do jogo não usam APIs de plataforma nem tipos do backend gráfico. |
+| aa_desktop | Ponto de entrada nativo | Não compila para WASM | Único lugar que seleciona composição/adaptadores desktop. |
+| aa_web | Não compila como executável desktop | Ponto de entrada browser/WASM | Único lugar que seleciona composição/adaptadores web. |
+
+**Política de features:**
+- Features de backend devem ser explícitas e mutuamente coerentes; evitar ativar simultaneamente adaptadores incompatíveis.
+- Core e sim não devem precisar de feature de plataforma para compilar/testar.
+- Dependências que usam filesystem, threads, sockets ou APIs de SO devem ficar atrás de adaptadores e ser desabilitadas no target web quando incompatíveis.
+- O WASM inicial será single-threaded; shared memory/threads não serão habilitados sem requisito medido e configuração de hospedagem documentada.
+- A ausência de áudio ou armazenamento específico não pode impedir testes headless; oferecer implementação nula/fake em testes.
+- Browser em celular é target web responsivo, não uma promessa de build Android nativo nesta etapa.
+- Assets e saves não podem depender de caminhos absolutos; recursos são resolvidos pelo catálogo/adaptador.
+- Código compartilhado deve compilar em ambos os targets; diferenças ficam em módulos/implementações condicionais, não em ramificações espalhadas pela lógica do jogo.
+
+**Limite de validação:** esta matriz define a intenção arquitetural. A compatibilidade real de cada dependência será comprovada por cargo check/build e smoke tests na etapa 0.2 e pelas integrações posteriores; não é uma declaração de que todos os adaptadores já existem.
+
 - [ ] **0.1.6.4 — Gates de CI e qualidade:** especificar critérios mínimos para fmt, clippy, testes, builds nativo/WASM, browser smoke, dependências, licenças e artefatos.
 - [ ] **0.1.6.5 — Decisões adiadas e proteção de legado:** consolidar o que está fora do escopo de 0.2 e como preservar jogo legado, saves e pipeline de assets.
 - [ ] **0.1.6.6 — Revisão final da etapa 0.1:** conferir consistência entre GDD, ADRs, riscos, targets e checklist; publicar o gate de entrada para 0.2.
