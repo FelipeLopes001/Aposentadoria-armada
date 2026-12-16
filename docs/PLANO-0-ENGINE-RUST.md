@@ -773,14 +773,34 @@ A branch `refatoramento` avançou dois commits de documentação após o SHA tes
 **Objetivo:** estabelecer contratos portáveis no `aa_engine_core`, sem I/O, sem janela e sem escolher políticas de frequência/catch-up antes da tarefa de relógio.
 
 Subtarefas:
-- [ ] 0.3.1.1 Inventariar tipos já existentes e confirmar fronteiras: core não importa crates de plataforma, Miniquad, DOM ou filesystem.
-- [ ] 0.3.1.2 Especificar e implementar `EngineState` e transições válidas/ inválidas de ciclo de vida como lógica pura.
-- [ ] 0.3.1.3 Especificar `EngineError` tipado, sem armazenar tipos de backend nem exigir dependência de logging.
-- [ ] 0.3.1.4 Definir `EngineConfig` somente com opções globais justificadas; frequência de tick e limite de catch-up ficam para 0.3.2/0.3.3, sem defaults arbitrários.
-- [ ] 0.3.1.5 Adicionar testes unitários para estado inicial, transições válidas, transições inválidas e erros/configuração.
-- [ ] 0.3.1.6 Rodar fmt, Clippy, testes core/workspace e build WASM; registrar logs e SHA.
-- [ ] 0.3.1.7 Revisar API pública e confirmar que a simulação continua headless; atualizar checklist após evidência.
+- [x] 0.3.1.1 Inventariar tipos já existentes e confirmar fronteiras: core não importa crates de plataforma, Miniquad, DOM ou filesystem.
+- [x] 0.3.1.2 Especificar e implementar `EngineState` e transições válidas/inválidas de ciclo de vida como lógica pura.
+- [x] 0.3.1.3 Especificar `EngineError` tipado, sem armazenar tipos de backend nem exigir dependência de logging.
+- [x] 0.3.1.4 Definir `EngineConfig` extensível sem opções arbitrárias; frequência de tick e limite de catch-up ficam para 0.3.2/0.3.3.
+- [x] 0.3.1.5 Adicionar testes unitários para estado inicial, transições válidas, transições inválidas e configuração.
+- [x] 0.3.1.6 Rodar fmt, Clippy, testes core/workspace e build WASM; registrar logs e SHA.
+- [x] 0.3.1.7 Revisar API pública e confirmar que a simulação continua headless; atualizar checklist após evidência.
 
 **Arquivos previstos:** `engine/crates/aa_engine_core/src/lib.rs` e módulos internos dedicados se o tamanho justificar; `docs/PLANO-0-ENGINE-RUST.md`; `docs/TAREFA-ATIVA.md`.
 
 **Critério de aceite:** contratos sem dependências de plataforma; transições cobertas por testes reais; nenhuma política de tick/catch-up definida prematuramente; gates CI verdes. Nenhuma mecânica do jogo será adicionada.
+
+
+**Evidência 0.3.1:** [Engine CI #49925082593](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49925082593), commit `adaec845b055b4e6ca2956e3786358e625120985`, conclusão `success`. Cinco testes específicos de lifecycle/config passaram; o teste de composição do jogo também passou. Fmt, Clippy, testes workspace, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, Chromium smoke e upload de artefato passaram. O smoke reportou WASM HTTP 200, viewport inicial 960×540, resize 640×720 e zero erros JS. Artefato `aa-engine-0.2-adaec845b055b4e6ca2956e3786358e625120985`, 254.756 bytes.
+
+### 0.3.2 — Relógio de simulação e passo fixo
+
+**Objetivo:** criar o relógio lógico headless e independente de wall clock, com ticks inteiros e avanço determinístico; a política de catch-up/limite por frame fica em 0.3.3.
+
+Subtarefas:
+- [ ] 0.3.2.1 Definir tipo Tick e unidade/semântica do contador sem depender de FPS/renderização.
+- [ ] 0.3.2.2 Definir taxa de simulação configurável e validação de valores inválidos, sem impor frequência padrão sem aprovação/evidência.
+- [ ] 0.3.2.3 Implementar acumulador de tempo decorrido injetado pelo chamador; core não consulta relógio do SO.
+- [ ] 0.3.2.4 Calcular quantidade de ticks devidos sem perda cumulativa por arredondamento de duração fracionária.
+- [ ] 0.3.2.5 Testar limites exatos, frações de tick, múltiplos ticks e avanço em sequências equivalentes.
+- [ ] 0.3.2.6 Rodar fmt, Clippy, testes, build nativo e WASM; registrar SHA e logs.
+- [ ] 0.3.2.7 Revisar API e garantir que limite de catch-up não seja confundido com a geração de ticks (reservado a 0.3.3).
+
+**Arquivos previstos:** módulos de tempo em `engine/crates/aa_engine_core/src/`; testes unitários; Plano 0 e Tarefa ativa.
+
+**Aceite:** relógio puro, testável sem dormir/consultar tempo real; ticks inteiros; nenhuma dependência de renderer/plataforma; testes demonstram ausência de drift acumulado relevante.
