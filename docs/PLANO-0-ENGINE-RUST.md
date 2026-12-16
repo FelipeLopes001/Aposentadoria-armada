@@ -1,6 +1,6 @@
 # Plano 0 — Engine própria em Rust para Aposentadoria Armada
 
-**Estado:** implementação em andamento; etapas 0.1 e 0.2 concluídas. Miniquad 0.4.11 passou nos gates automatizados nativo/WASM/Chromium; validação física permanece como teste complementar.
+**Estado:** etapas 0.1, 0.2 e 0.3 concluídas com CI verde; etapa 0.4 ativa. Miniquad 0.4.11 validado em build nativo, WASM e Chromium; teste físico complementar permanece pendente.
 **Branch de trabalho:** `refatoramento`
 **Branch preservada:** `main` (não modificar).
 **Produto:** engine 2D exclusiva para Aposentadoria Armada; sem editor visual ou interface de criação genérica.
@@ -77,7 +77,7 @@ Nenhuma dependência candidata é considerada aprovada antes da subtarefa de spi
 |---|---|---|
 | [x] | 0.1 — Pesquisa, requisitos e decisões arquiteturais | ADRs, matriz de dependências, riscos e prova de backend nativo/WASM. |
 | [x] | 0.2 — Workspace Rust e pipeline de compilação | Workspace limpo, lint, testes, builds desktop e wasm no CI. |
-| [ ] | 0.3 — Núcleo, runtime e relógio | App loop, ciclo de vida, fixed timestep, interpolação e modo headless. |
+| [x] | 0.3 — Núcleo, runtime e relógio | App loop, ciclo de vida, fixed timestep, interpolação e modo headless. |
 | [ ] | 0.4 — Renderização 2D e câmera | Sprites, atlas, pivôs, camadas, ordenação, câmera e resize. |
 | [ ] | 0.5 — Mundo tilemap e recursos | Tilemaps em camadas/chunks, objetos, catálogo e carregador de assets. |
 | [ ] | 0.6 — Entidades, animação e input | ECS/entidades, clips, controles abstratos e integração de personagem. |
@@ -156,14 +156,14 @@ Aceite: decisões documentadas e spike que compile/execute nas plataformas-alvo,
 - 0.2.7 Revisar gates, proteger workflows legados e fechar aceite.
 Aceite: pipeline reproduzível com builds e testes verdes; nenhum passo depende de máquina local não documentada.
 
-### 0.3 — Núcleo e runtime
-- 0.3.1 Definir EngineConfig, EngineState, erro e ciclo de vida.
-- 0.3.2 Implementar relógio monotônico e acumulador de passo fixo.
-- 0.3.3 Limitar passos de catch-up para evitar espiral de morte.
-- 0.3.4 Separar FixedUpdate, Update e Render; interpolar somente apresentação.
-- 0.3.5 Implementar pausa, foco perdido, resize e aba inativa.
-- 0.3.6 Criar modo headless com relógio e seed controláveis.
-Aceite: testes de relógio independentes de FPS, sem loop infinito, com teto explícito de iterações por frame.
+### 0.3 — Núcleo e runtime <badge>concluído</badge>
+- 0.3.1 Contratos de configuração, erros e ciclo de vida.
+- 0.3.2 Relógio lógico e acumulador de passo fixo.
+- 0.3.3 Orçamento limitado de catch-up e backlog observável.
+- 0.3.4 Fases FixedUpdate, Update e Render; interpolação somente de apresentação.
+- 0.3.5 Runtime headless integrado ao ciclo de vida.
+- 0.3.6 Integração do loop com hosts desktop e web, com tempo monotônico injetado.
+Aceite: core/sim headless; limite por frame respeitado; hosts nativo/web usam o mesmo contrato; suspensão não injeta tempo inativo; draw não avança a simulação.
 
 ### 0.4 — Renderização 2D e câmera
 - 0.4.1 Definir RenderBackend e comandos de desenho independentes da biblioteca escolhida.
@@ -285,9 +285,9 @@ Fora do requisito: 3D, multiplayer, editor de fases, editor de animação e engi
 
 ## 7. Estado e próxima tarefa
 
-**Tarefa ativa:** 0.1 — Pesquisa, requisitos e decisões arquiteturais.
-**Subtarefa ativa:** 0.1.2 — Comparação técnica aprofundada dos backends e dependências.
-**Estado:** planejamento registrado; nenhuma subtarefa de implementação marcada como concluída.
+**Tarefa ativa:** 0.4 — Renderização 2D e câmera.
+**Subtarefa ativa:** 0.4.1 — Definir RenderBackend e comandos de desenho independentes do backend.
+**Estado:** etapas 0.1–0.3 concluídas com evidências; nenhuma renderização 2D completa ou gameplay foi iniciada.
 
 
 ## 8. Resultado da pesquisa técnica — subtarefa 0.1.2 (16/12/2026)
@@ -880,15 +880,22 @@ Subtarefas:
 **Objetivo:** conectar o contrato headless ao loop real de eventos dos executáveis, mantendo relógio e simulação fora de Miniquad e sem adicionar gameplay.
 
 Subtarefas:
-- [ ] 0.3.6.1 Inspecionar entrypoints desktop/web e APIs Miniquad de update, draw, foco, resize e tempo monotônico.
-- [ ] 0.3.6.2 Definir interface de aplicação/host em `aa_game` ou `aa_engine_platform`, sem vazar tipos Miniquad para core/sim.
-- [ ] 0.3.6.3 Adaptar o host para injetar delta monotônico no FrameRunner, sem wall clock no core.
-- [ ] 0.3.6.4 Conectar lifecycle Running/Paused a eventos de foco/aba quando disponíveis; ao retomar, reiniciar baseline temporal.
-- [ ] 0.3.6.5 Manter draw/render fora da simulação autoritativa e usar FramePlan como contrato de execução.
-- [ ] 0.3.6.6 Criar testes headless do adaptador de host e validar desktop/WASM.
-- [ ] 0.3.6.7 Rodar fmt, Clippy, testes, build nativo, WASM e Chromium; registrar evidências.
-- [ ] 0.3.6.8 Confirmar workflows legados e fechar a integração.
+- [x] 0.3.6.1 Inspecionar entrypoints desktop/web e APIs Miniquad de update, draw, foco, resize e tempo monotônico.
+- [x] 0.3.6.2 Definir interface de aplicação/host em `aa_game` ou `aa_engine_platform`, sem vazar tipos Miniquad para core/sim.
+- [x] 0.3.6.3 Adaptar o host para injetar delta monotônico no FrameRunner, sem wall clock no core.
+- [x] 0.3.6.4 Conectar lifecycle Running/Paused a eventos de foco/aba quando disponíveis; ao retomar, reiniciar baseline temporal.
+- [x] 0.3.6.5 Manter draw/render fora da simulação autoritativa e usar FramePlan como contrato de execução.
+- [x] 0.3.6.6 Criar testes headless do adaptador de host e validar desktop/WASM.
+- [x] 0.3.6.7 Rodar fmt, Clippy, testes, build nativo, WASM e Chromium; registrar evidências.
+- [x] 0.3.6.8 Confirmar workflows legados e fechar a integração.
 
 **Arquivos previstos:** `engine/apps/aa_desktop/src/main.rs`, `engine/apps/aa_web/src/main.rs`, `engine/crates/aa_game/src/lib.rs`, adaptadores em `aa_engine_platform` e testes.
 
 **Aceite:** ambos hosts usam o mesmo contrato de frame; core/sim não dependem de Miniquad; pausa/foco não geram catch-up artificial; draw não avança simulação.
+
+
+**Evidência 0.3.6:** [Engine CI #49934498037](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49934498037), SHA `bc3945b2a37170392080f0705365ce6c00781c4a`, conclusão `success`. Trinta testes passaram (16 core, 5 simulação, 5 plataforma e 4 composição do jogo). Fmt, Clippy, build nativo, cargo-deny, WASM, pacote web, patch do relógio do loader e smoke Chromium passaram. O smoke confirmou WASM HTTP 200, canvas 960×540, resize 640×720 e zero erros JS. Build HTML5 [#49934498032](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49934498032) e Deploy Pages [#49934498060](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49934498060) também passaram no mesmo SHA.
+
+**Contrato de tempo dos hosts:** desktop usa `std::time::Instant`; o host WASM usa `miniquad::date::now()`, cujo import JS é ajustado no pacote para `performance.now()` monotônico. A etapa de empacotamento verifica que há exatamente uma expressão `Date.now()` esperada antes de substituí-la. O `FrameTimeTracker` descarta o delta quando detecta intervalo igual ou superior a 1 segundo, reestabelecendo o baseline para evitar catch-up após suspensão. Esse limiar é uma heurística configurável do adaptador, não uma regra de gameplay. O núcleo não consulta relógio e não depende de Miniquad.
+
+**Limites preservados:** o host entrega `FramePlan`; callbacks/sistemas de gameplay ainda não existem. `draw` apenas limpa a tela de teste e não avança simulação. O smoke Chromium prova inicialização e resize, não valida gameplay, renderização 2D final, input funcional ou aparelho físico. Essas etapas continuam no plano 0.4 em diante.

@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** Planos 0.1 e 0.2 concluídos; tarefas 0.3.1–0.3.5 concluídas com CI verde. Próxima tarefa: 0.3.6 — integração do loop nos hosts desktop/web.
+**Status:** etapas 0.1, 0.2 e 0.3 concluídas com CI verde. Próxima tarefa: 0.4.1 — contrato de renderização independente do backend.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -10,7 +10,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 ## Checklist do Plano 0
 - [x] 0.1 — Pesquisa, requisitos e decisões arquiteturais (0.1.1–0.1.6 concluídas).
 - [x] 0.2 — Workspace Rust e pipeline de compilação (Engine CI #49922710119; Build HTML5 #49924353914; Deploy Pages #49924353874, todos success).
-- [ ] 0.3 — Núcleo, runtime e relógio.
+- [x] 0.3 — Núcleo, runtime e relógio (0.3.1–0.3.6 concluídas).
 - [ ] 0.4 — Renderização 2D e câmera.
 - [ ] 0.5 — Mundo tilemap e recursos.
 - [ ] 0.6 — Entidades, animação e input.
@@ -20,7 +20,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.3.6 — Integração do loop de aplicação com os hosts desktop/web.**
+**0.4.1 — Definição do contrato RenderBackend e comandos de desenho.**
 
 O Engine CI [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), SHA `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, concluiu com sucesso em todos os gates: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, pacote HTML, smoke Chromium via HTTP e upload de artefato. O artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado. Macroquad foi suspenso por RUSTSEC-2025-0035, sem supressão; Miniquad 0.4.11 é aprovado para continuar a prototipagem, ainda sem renderer 2D completo ou teste físico.
 
@@ -32,19 +32,25 @@ Build HTML5 legado [#49924353914](https://github.com/FelipeLopes001/Aposentadori
 
 Limite: FrameRunner produz plano e aplica lifecycle/orçamento, mas não executa callbacks de gameplay e ainda não está ligado aos EventHandlers desktop/web. Renderer e gameplay não foram implementados.
 
-**Subtarefas da tarefa ativa 0.3.6:**
-- [ ] 0.3.6.1 Inspecionar entrypoints e APIs Miniquad para update/draw/foco/resize/tempo.
-- [ ] 0.3.6.2 Definir interface de host/app sem expor Miniquad ao core/sim.
-- [ ] 0.3.6.3 Injetar delta monotônico no FrameRunner somente pelo adaptador.
-- [ ] 0.3.6.4 Conectar lifecycle a foco/aba e reiniciar baseline ao retomar.
-- [ ] 0.3.6.5 Manter render separado da simulação autoritativa.
-- [ ] 0.3.6.6 Testar adaptador headless e targets desktop/WASM.
-- [ ] 0.3.6.7 Rodar fmt, Clippy, testes, builds e Chromium.
-- [ ] 0.3.6.8 Confirmar workflows legados e fechar integração.
+**Tarefa 0.3.6 concluída:** desktop e web usam `GameRuntime` compartilhado; os hosts injetam delta monotônico; o core/sim não importam Miniquad; `draw` não avança simulação. O [Engine CI #49934498037](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49934498037), SHA `bc3945b2a37170392080f0705365ce6c00781c4a`, passou com 30 testes, fmt, Clippy, build nativo, cargo-deny, WASM e Chromium. O smoke reportou HTTP 200, canvas 960×540 → 640×720 e zero erros JS. Build HTML5 #49934498032 e Deploy Pages #49934498060 passaram no mesmo SHA.
 
-**Arquivos previstos:** entrypoints desktop/web, aa_game, adaptadores aa_engine_platform e testes.
+**Relógio:** desktop usa `std::time::Instant`; WASM usa `miniquad::date::now()` com o import do loader alterado no empacotamento para `performance.now()`. `FrameTimeTracker` descarta deltas ≥1s e reestabelece baseline para não simular o tempo de suspensão. É heurística do host, pois o EventHandler utilizado não fornece uma notificação de foco/visibilidade uniforme para todas as plataformas.
 
-**Aceite:** desktop e web usam o mesmo contrato; core/sim sem Miniquad; pausa não causa catch-up artificial; draw não avança simulação.
+**Limites:** o FramePlan ainda não executa callbacks de gameplay; não há renderer 2D final. O Chromium smoke valida inicialização do WASM e resize, não gameplay nem teste físico. Nenhum arquivo de `main`, GDD, saves ou assets legados foi alterado.
+
+**Subtarefas da tarefa ativa 0.4.1:**
+- [ ] 0.4.1.1 Inspecionar `aa_engine_render`, GDD e fronteiras atuais dos hosts.
+- [ ] 0.4.1.2 Definir tipos de coordenadas, cores, pivôs e identificadores de recurso sem expor Miniquad.
+- [ ] 0.4.1.3 Projetar trait `RenderBackend` e comandos mínimos para limpar, viewport e desenho 2D.
+- [ ] 0.4.1.4 Definir ciclo de vida e propriedade dos recursos gráficos no backend.
+- [ ] 0.4.1.5 Criar backend fake/headless e testes de contrato/ordem.
+- [ ] 0.4.1.6 Validar implementação Miniquad em desktop/WASM sem acoplar `aa_game` ao backend concreto.
+- [ ] 0.4.1.7 Rodar fmt, Clippy, testes, cargo-deny, builds e Chromium.
+- [ ] 0.4.1.8 Registrar ADR/limitações e fechar a subtarefa.
+
+**Arquivos previstos:** `engine/crates/aa_engine_render/src/lib.rs` e módulos; adaptador privado Miniquad; testes e documentação.
+
+**Aceite:** contrato de renderização testável headless, sem tipos Miniquad vazando para `aa_game`/simulação, com backend real selecionável somente na composição do host.
 
 ## Histórico e aceite da etapa 0.1
 - [x] 0.1.5.1 Registrar fronteiras de crates e dependências permitidas.
@@ -72,5 +78,5 @@ A arquitetura-base foi aprovada pelo usuário em 16/12/2026 e os ADRs 001–010 
 A decisão de 16/12/2026 reiniciou os checklists dos planos anteriores para não iniciados. Os documentos antigos foram preservados como referência histórica, mas suas entregas não contam como concluídas na nova execução. Ver [Índice e renumeração](INDICE-PLANOS.md).
 
 
-## Estado atual — backend gráfico
-Macroquad está suspenso após RUSTSEC-2025-0035, sem supressão. Miniquad 0.4.11 passou no CI completo #49922710119 (fmt, Clippy, testes, build nativo, cargo-deny, WASM, Chromium e artefato). Ver [análise e evidências](DECISAO-BACKEND-GRAFICO.md). O próximo passo é implementar 0.3.1 — contratos do core. Teste nativo com display e teste físico em aparelho permanecem limitações registradas.
+## Estado atual — backend gráfico e runtime
+Macroquad permanece suspenso por RUSTSEC-2025-0035, sem supressão. Miniquad 0.4.11 passou no CI completo #49934498037, incluindo WASM/Chromium e patch de relógio monotônico; Build HTML5 e Deploy Pages passaram no mesmo SHA. O próximo passo é 0.4.1 — contrato RenderBackend. O renderer 2D final, execução nativa com display e teste físico em aparelho permanecem pendentes. Ver [análise e evidências](DECISAO-BACKEND-GRAFICO.md).

@@ -22,4 +22,4 @@
 - A engine deve estar aprovada e funcional antes de iniciar a reexecução do Plano 1.
 
 ## Estado
-Plano 0 ativo. Próxima subtarefa: 0.1.1 — inventário dos requisitos do GDD.
+Plano 0 ativo. Etapas 0.1, 0.2 e 0.3 concluídas. Próxima subtarefa: 0.4.1 — contrato de renderização independente do backend.
