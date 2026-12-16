@@ -70,6 +70,7 @@ export class WorldScene extends Phaser.Scene {
   update(): void {
     this.game.canvas.dataset.playerX = this.playerView.sprite.x.toFixed(1);
     this.game.canvas.dataset.playerY = this.playerView.sprite.y.toFixed(1);
+    this.game.canvas.dataset.playerAnimation = this.playerView.sprite.anims.currentAnim?.key ?? 'none';
     this.game.canvas.dataset.worldDay = String(this.state.world.day);
     this.game.canvas.dataset.worldSeason = this.state.world.season;
     this.game.canvas.dataset.worldTime = String(this.state.world.hour).padStart(2, '0') + ':' + String(this.state.world.minute).padStart(2, '0');
