@@ -200,7 +200,9 @@ export class FarmScene extends Phaser.Scene {
         const frame = this.watered.has(key) ? 'watered' : this.tilled.has(key) ? 'tilled' : 'dirt';
         this.add.image((x + 1) * TILE, (y + 0.5) * TILE, 'farm-atlas-image', frame)
           .setDisplaySize(2 * TILE - 2, TILE - 2).setDepth(3);
-        if (!this.tilled.has(key)) {
+        if (this.crops[key]) {
+          this.add.image((x + 1) * TILE, (y + 0.5) * TILE, 'farm-atlas-image', this.crops[key]!.growth >= 3 ? 'wheat' : 'sprouts').setDisplaySize(26, 26).setDepth(6);
+        } else if (!this.tilled.has(key)) {
           this.add.image((x + 1) * TILE, (y + 0.5) * TILE, 'farm-atlas-image', 'sprouts')
             .setDisplaySize(24, 24).setAlpha(0.55).setDepth(4);
         }
@@ -293,9 +295,9 @@ export class FarmScene extends Phaser.Scene {
   private setupInput(): void {
     if (!this.input.keyboard) return;
     this.cursors = this.input.keyboard.createCursorKeys();
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,E,ONE,TWO,THREE,FOUR,FIVE,SIX') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,E,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN') as Record<string, Phaser.Input.Keyboard.Key>;
     this.input.keyboard.on('keydown-E', () => this.interact());
-    ['ONE','TWO','THREE','FOUR','FIVE','SIX'].forEach((key, index) => {
+    ['ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN'].forEach((key, index) => {
       this.input.keyboard?.on('keydown-' + key, () => this.selectTool(TOOLS[index]!.id));
     });
     this.input.keyboard.on('keydown-F5', () => this.saveGame());
@@ -389,6 +391,27 @@ export class FarmScene extends Phaser.Scene {
       this.add.image((tx + 0.5) * TILE, (ty + 0.5) * TILE, 'farm-atlas-image', 'tilled')
         .setDisplaySize(TILE - 2, TILE - 2).setDepth(5);
       this.showHint('Terra preparada. Agora você pode regar.');
+      this.saveGame();
+      return;
+    }
+    if (this.selectedTool === 'seed-bag') {
+      if (!this.tilled.has(key)) { this.showHint('Prepare o solo com a enxada antes de plantar.'); return; }
+      if ((this.inventory.turnip_seed ?? 0) <= 0) { this.showHint('Você não tem sementes. Compre sementes na loja.'); return; }
+      if (this.crops[key]) { this.showHint('Este canteiro já tem uma planta.'); return; }
+      this.inventory.turnip_seed--;
+      this.crops[key] = { plantId: 'turnip', plantedDay: this.day, growth: 0 };
+      this.add.image((tx + 0.5) * TILE, (ty + 0.5) * TILE, 'farm-atlas-image', 'sprouts').setDisplaySize(24, 24).setDepth(7);
+      this.showHint('Semente plantada. Regue e durma para avançar o crescimento.');
+      this.saveGame();
+      return;
+    }
+    if (this.selectedTool === 'hand' && this.crops[key]) {
+      const crop = this.crops[key]!;
+      if (crop.growth < 3) { this.showHint('A planta ainda está crescendo.'); return; }
+      delete this.crops[key];
+      this.inventory.turnip = (this.inventory.turnip ?? 0) + 2;
+      this.add.image((tx + 0.5) * TILE, (ty + 0.5) * TILE, 'farm-atlas-image', 'tilled').setDisplaySize(TILE - 2, TILE - 2).setDepth(8);
+      this.showHint('Colheita realizada: +2 nabos.');
       this.saveGame();
       return;
     }
