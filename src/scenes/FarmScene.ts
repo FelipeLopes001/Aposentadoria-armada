@@ -447,7 +447,7 @@ export class FarmScene extends Phaser.Scene {
   private updateClock(): void {
     const hh = String(this.hour).padStart(2, '0');
     const mm = String(this.minute).padStart(2, '0');
-    this.clockText.setText('DIA ' + this.day + '  •  ' + hh + ':' + mm);
+    this.clockText.setText('DIA ' + this.day + '  •  ' + hh + ':' + mm + '\n' + this.money + ' moedas');
   }
 
   private showHint(message: string): void { this.hintText?.setText(message); }
