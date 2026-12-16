@@ -1,7 +1,7 @@
 # Plano 1.01 — Auditoria do núcleo de estado e salvamento
 
 **Branch de trabalho:** refatoramento  
-**Estado:** planejamento aprovado; implementação ainda não iniciada  
+**Estado:** planejamento aprovado; subetapa 1.01.7 em implementação, aguardando execução automatizada dos testes  
 **Fonte de comportamento:** GDD v1.0, especialmente seções 16, 18, 19 e 21  
 **Regra:** não modificar `main`; não apagar nem sobrescrever saves legados.
 
@@ -183,4 +183,4 @@ Cada subetapa será trabalhada separadamente. O checklist só será marcado apó
 
 ## Estado atual
 
-Planejamento 1.01 concluído e aprovado. Implementação ainda não iniciada. Próxima entrega é 1.01.7: contrato tipado e validação pura, sem tocar no IndexedDB, localStorage ou nas cenas.
+Planejamento 1.01 concluído e aprovado. A subetapa 1.01.7 foi iniciada: os tipos canônicos, constantes de versão, validador puro e testes unitários foram adicionados em `src/domain/save/` e `tests/unit/SaveEnvelopeValidator.test.ts`. A execução de typecheck/testes ainda não foi confirmada; por isso, a subtarefa permanece em andamento e não foi marcada como concluída. Nenhum storage, cena ou save existente foi alterado.
