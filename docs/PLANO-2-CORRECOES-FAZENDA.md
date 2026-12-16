@@ -20,13 +20,14 @@ Corrigir os defeitos observados na primeira validação visual da fazenda e melh
 ## Subtarefas e critérios de aceite
 
 ### 2.C1 — Corrigir composição e pivô da cabana
-**Implementação:** aplicada em `FarmEnvironmentView.drawCabin()` no commit `726482e`; validação visual automatizada ainda pendente.
+**Implementação inicial:** `FarmEnvironmentView.drawCabin()` no commit `726482e` não resolveu o defeito. A inspeção do artefato E2E identificou sombra oval separada no próprio PNG do telhado. Correção da spec enviada no commit `e13d0a6`; aguardando geração SpriteKiln, build, deploy e nova inspeção visual.
 - O corpo e o telhado agora são posicionados pelo pivô exportado no metadata SpriteKiln, através do helper `place()`.
 - O corpo mantém sua posição visual anterior; a cobertura recebeu ajuste vertical de 48 px de mundo para fechar o vão aparente, mantendo dimensões e footprint da cabana.
 - Não houve alteração nos PNGs, no mapa espacial nem nas colisões nesta subtarefa.
 - Auditar metadados e preview do corpo/telhado.
 - Conferir pivôs, escala, posição, profundidade e sobreposição na escala nativa e na escala de jogo.
 - Ajustar a composição sem alterar a footprint espacial aprovada da cabana.
+- Remover a sombra oval separada do sprite do telhado; preservar a sombra de contato do corpo.
 - Teste visual desktop e mobile; telhado deve parecer apoiado/encaixado e não flutuar.
 
 ### 2.C2 — Auditar colisões invisíveis e criar diagnóstico visual
