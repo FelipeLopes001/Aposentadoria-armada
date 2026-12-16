@@ -14,7 +14,7 @@ O SpriteKiln modela personagens e props por especificações declarativas, rende
 
 - `requirements-sprites.txt`: versão da ferramenta fixada para builds reproduzíveis.
 - `tools/sprite-studio/generate.py`: valida a especificação, gera pose de contato, renderiza animações e verifica que PNG e JSON foram produzidos.
-- `.github/workflows/generate-sprites.yml`: pipeline manual e automática por push das especificações do protagonista, isolada do build do jogo; publica os arquivos gerados como artefato.
+- `.github/workflows/generate-sprites.yml`: pipeline manual e automática por push das especificações do protagonista e do ambiente, isolada do build do jogo; gera specs do ambiente em lote, publica PNG/JSON/QA no runtime após geração e mantém artefato de previews.
 - `art/specs/`: especificações autorais, materiais, kits e paletas.
 - `art/generated/`: destino futuro dos assets aprovados para integração; arquivos brutos de trabalho permanecem nas pastas `out/` de cada especificação.
 
@@ -77,6 +77,10 @@ A especificação inicial do protagonista está em `art/specs/characters/protago
 - Não marcar uma arte como aprovada sem inspeção visual.
 - Não integrar diretamente os sprites recém-gerados ao jogo sem validar atlas, metadados e pivô.
 - O wrapper verifica presença de PNG e JSON; a revisão visual continua obrigatória.
+
+## Ambiente inicial da fazenda — direção aprovada em 16/12/2026
+
+O usuário aprovou [DIRETOR-FAZENDA-INICIAL.md](DIRETOR-FAZENDA-INICIAL.md). O primeiro lote possui 14 specs independentes em `art/specs/environment/`: grama base/variação, terra batida, cerca, portão, corpo/telhado da cabana, árvore comum, pinheiro, macieira, poço, caixa de correio, bancada e picape. A grade espacial permanece a de `src/world/FarmMap.ts`; os sprites são somente apresentação, sem adicionar mecânicas. A geração em lote está sendo validada no workflow [49808147075](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49808147075). A publicação não equivale a aprovação visual: inspecionar atlas, contato, transparência, pivôs, escala e QA antes de integrar à cena.
 
 ## Próximos assets após o protagonista
 
