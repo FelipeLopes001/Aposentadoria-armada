@@ -4,26 +4,24 @@ import type { GameState } from '../domain/save/GameState';
 import { createDefaultGameState } from '../domain/save/createDefaultGameState';
 import { PlayerController } from '../character/PlayerController';
 import { PlayerView } from '../character/PlayerView';
+import { PlayerInputAdapter } from '../platform/input/PlayerInputAdapter';
 
 export class WorldScene extends Phaser.Scene {
   private saveService!: SaveService;
   private state!: GameState;
   private playerView!: PlayerView;
   private controller!: PlayerController;
-  private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
-  private keys!: Record<string, Phaser.Input.Keyboard.Key>;
+  private playerInput!: PlayerInputAdapter;
   private saveEvent?: Phaser.Time.TimerEvent;
   private dirty = false;
   private saving: Promise<unknown> = Promise.resolve();
+  private selectedSlot = 1;
 
   constructor() { super('WorldScene'); }
 
   preload(): void {
-    this.load.atlas(
-      'protagonist',
-      '/assets/characters/protagonist/protagonist.png',
-      '/assets/characters/protagonist/protagonist.json'
-    );
+    this.load.atlas('protagonist', '/assets/characters/protagonist/protagonist.png',
+      '/assets/characters/protagonist/protagonist.json');
   }
 
   create(data: { state?: GameState } = {}): void {
@@ -32,29 +30,20 @@ export class WorldScene extends Phaser.Scene {
     this.createWorld();
     this.playerView = new PlayerView(this, this.state.player.x, this.state.player.y);
     this.controller = new PlayerController(
-      this.playerView,
-      this.playerView.sprite.body as Phaser.Physics.Arcade.Body,
-      this.state.player.facing
+      this.playerView, this.playerView.sprite.body as Phaser.Physics.Arcade.Body, this.state.player.facing
     );
     this.cameras.main.setBounds(0, 0, 2048, 1536);
     this.cameras.main.startFollow(this.playerView.sprite, true, 0.12, 0.12);
-    this.cameras.main.setZoom(1);
     this.physics.world.setBounds(0, 0, 2048, 1536);
-    const keyboard = this.input.keyboard;
-    if (!keyboard) throw new Error('Teclado não disponível.');
-    this.cursors = keyboard.createCursorKeys();
-    this.keys = keyboard.addKeys('W,A,S,D') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.playerInput = new PlayerInputAdapter(this);
     this.saveEvent = this.time.addEvent({ delay: 30_000, loop: true, callback: () => void this.persist() });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
     this.game.events.emit('world-ready');
   }
 
   update(): void {
-    const intent = {
-      x: Number(this.cursors.right.isDown || this.keys.D.isDown) - Number(this.cursors.left.isDown || this.keys.A.isDown),
-      y: Number(this.cursors.down.isDown || this.keys.S.isDown) - Number(this.cursors.up.isDown || this.keys.W.isDown)
-    };
-    const motion = this.controller.update(intent);
+    const frame = this.playerInput.readFrame(this.playerView.sprite.x, this.playerView.sprite.y);
+    const motion = this.controller.update(frame.movement);
     const body = this.playerView.sprite.body as Phaser.Physics.Arcade.Body;
     if (body.velocity.length() > 0) {
       this.state.player.x = this.playerView.sprite.x;
@@ -62,6 +51,8 @@ export class WorldScene extends Phaser.Scene {
       this.state.player.facing = motion.persistedFacing;
       this.dirty = true;
     }
+    if (frame.selectedSlot !== null && frame.selectedSlot > 0) this.selectedSlot = frame.selectedSlot;
+    if (frame.interactionPressed) this.game.events.emit('world-interaction-requested');
   }
 
   private createWorld(): void {
@@ -89,8 +80,8 @@ export class WorldScene extends Phaser.Scene {
   private shutdown(): void {
     this.saveEvent?.remove(false);
     this.controller?.stop();
+    this.playerInput?.destroy();
     this.playerView?.destroy();
     void this.persist();
-    this.input.keyboard?.removeAllKeys();
   }
 }
