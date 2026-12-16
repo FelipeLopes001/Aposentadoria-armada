@@ -39,6 +39,7 @@ export class FarmScene extends Phaser.Scene {
   private inventory: Record<string, number> = { turnip_seed: 8, turnip: 0, wood: 0, stone: 0, herb: 0, slime_gel: 0 };
   private money = 250;
   private clockText!: Phaser.GameObjects.Text;
+  private saveStatusText!: Phaser.GameObjects.Text;
   private autoEnterHouse = false;
   private hintText!: Phaser.GameObjects.Text;
   private quickbar!: Phaser.GameObjects.DOMElement;
@@ -265,6 +266,9 @@ export class FarmScene extends Phaser.Scene {
       .setOrigin(0).setStrokeStyle(2, 0xd5b77d).setScrollFactor(0).setDepth(1000);
     this.clockText = this.add.text(28, 23, '', {
       fontFamily: 'system-ui', fontSize: '17px', color: '#fff0c9', fontStyle: 'bold'
+    }).setScrollFactor(0).setDepth(1001);
+    this.saveStatusText = this.add.text(28, 68, 'Ainda não salvo', {
+      fontFamily: 'system-ui', fontSize: '9px', color: '#cbd5b0'
     }).setScrollFactor(0).setDepth(1001);
     this.hintText = this.add.text(14, 96, '', {
       fontFamily: 'system-ui', fontSize: '12px', color: '#fff4d8',
@@ -562,6 +566,13 @@ export class FarmScene extends Phaser.Scene {
 
   private showHint(message: string): void { this.hintText?.setText(message); }
 
+  private updateSaveStatus(updatedAt?: string): void {
+    if (!this.saveStatusText) return;
+    this.saveStatusText.setText(updatedAt
+      ? 'Salvo às ' + new Date(updatedAt).toLocaleTimeString()
+      : 'Ainda não salvo');
+  }
+
   private collectForestLoot(): void {
     const loot = this.registry.get('forestInventory') as Record<string, number> | undefined;
     if (!loot) return;
@@ -588,7 +599,10 @@ export class FarmScene extends Phaser.Scene {
           y: this.truck?.y ?? 11 * TILE, fuel: this.fuel
         }
       };
+    }).then(envelope => {
+      this.updateSaveStatus(envelope.updatedAt);
     }).catch(error => {
+      this.updateSaveStatus();
       this.showHint('Falha ao salvar: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
     });
   }
@@ -599,6 +613,7 @@ export class FarmScene extends Phaser.Scene {
       const data = envelope?.state;
       if (!data) {
         this.saveReady = true;
+        this.updateSaveStatus();
         this.drawGarden();
         this.showHint('Novo jogo. F5 salva seu progresso.');
         return;
@@ -619,6 +634,7 @@ export class FarmScene extends Phaser.Scene {
       this.fuel = data.vehicle.fuel;
       this.saveReady = true;
       this.updateClock();
+      this.updateSaveStatus(envelope.updatedAt);
       this.drawGarden();
       this.showHint('Seu progresso foi restaurado.');
     } catch (error) {

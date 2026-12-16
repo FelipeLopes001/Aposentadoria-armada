@@ -58,6 +58,31 @@ describe('IndexedDbSaveRepository', () => {
     await expect(repository.loadSlot(1)).resolves.toEqual(envelope('second', 99));
   });
 
+  it('keeps the previous slot and backup set unchanged when the write transaction aborts', async () => {
+    const repository = makeRepository();
+    await repository.saveSlot(1, envelope('before-abort'));
+    const prototype = IDBObjectStore.prototype as unknown as {
+      put: (this: IDBObjectStore, ...args: unknown[]) => IDBRequest;
+    };
+    const originalPut = prototype.put;
+    let putCount = 0;
+    prototype.put = function (this: IDBObjectStore, ...args: unknown[]) {
+      putCount++;
+      if (putCount === 2) {
+        this.transaction.abort();
+        throw new DOMException('Falha simulada de quota.', 'AbortError');
+      }
+      return originalPut.apply(this, args);
+    };
+    try {
+      await expect(repository.saveSlot(1, envelope('must-not-commit'))).rejects.toThrow();
+    } finally {
+      prototype.put = originalPut;
+    }
+    expect((await repository.loadSlot(1))?.saveId).toBe('before-abort');
+    expect(await repository.listBackups(1)).toHaveLength(0);
+  });
+
   it('creates manual backups and protects the current save during restore', async () => {
     const repository = makeRepository();
     await repository.saveSlot(1, envelope('first'));
