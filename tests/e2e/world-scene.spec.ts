@@ -55,3 +55,15 @@ test('supports portrait and landscape layouts without clipping primary UI', asyn
   expect(landscape!.x + landscape!.width).toBeLessThanOrEqual(844);
   await context.close();
 });
+
+
+test('persists the selected quickbar tool through SaveService and restores it on reload', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-tool="axe"]').click();
+  await expect(page.locator('[data-tool="axe"]')).toHaveClass(/active/);
+  await expect.poll(async () => {
+    await page.reload();
+    await page.waitForSelector('.game-toolbar');
+    return page.locator('[data-tool="axe"]').getAttribute('class');
+  }).toContain('active');
+});
