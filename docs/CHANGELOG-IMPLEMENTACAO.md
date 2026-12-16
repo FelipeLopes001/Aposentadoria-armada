@@ -178,3 +178,20 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - Inspeção: chapéu ajustado para revelar o rosto; olho esquerdo cego e cicatriz facial legíveis nas vistas frontais; marcas de antebraço mais contrastantes; gola quadriculada simplificada na base do pescoço. Cicatrizes de peito e costas continuam na camada corporal e ficam ocultas pela roupa.
 - Build 49722030569 passou TypeScript, testes unitários/persistência, build de produção e browser smoke test.
 - Não integrar nem marcar 2.3 como concluída antes da aprovação visual do usuário. Próxima subtarefa após o aceite: 2.4 — controlador e animações do personagem.
+
+
+## 16 de dezembro de 2026 — Aprovação visual do protagonista e início da 2.4
+
+### Decisão do usuário
+- O usuário aprovou a arte final do protagonista (quinta geração Sprite Studio/SpriteKiln, workflow 49722030520, artefato `sprite-output-11`). A aprovação fecha o gate visual da subtarefa 2.3.
+
+### Fechamento da 2.3
+- Atlas aprovado: PNG 512x1024 RGBA, JSON com 112 frames de 64x64, oito direções, idle (6 quadros/direção) e walk (8 quadros/direção), mapas auxiliares e previews.
+- QA do SpriteKiln: `ok=true`, zero erros e 29 avisos documentados. Build de runtime e browser smoke anterior passaram no workflow 49722030569.
+- A arte é aprovada como visual composto; camadas de equipamento ainda não são um sistema de runtime validado.
+
+### Planejamento da 2.4
+- Criado `docs/PLANO-2.4-CONTROLADOR.md` com escopo, dependências, riscos, subtarefas, critérios de aceite e testes.
+- A 2.4 separa regras puras de movimento, view Phaser, integração do atlas/animações e sincronização segura com o estado de jogo; não antecipa input de jogador, câmera, colisões, mundo ou UI das subtarefas seguintes.
+- Branch de trabalho permanece `refatoramento`; `main` preservada.
+- Workflows do commit documental anterior concluíram: build 49722396934 (typecheck, testes, build e browser smoke) e deploy 49722396976 (build e deploy Pages) com sucesso.
