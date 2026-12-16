@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 2: personagem, mundo e interface
 
-**Status:** 2.3 concluída; 2.4.1 implementada e validada no CI; 2.4.2 aguardando publicação automática do atlas para integração real.  
+**Status:** implementação integrada de 2.4–2.13 em validação no CI; nenhum bloco novo será fechado sem evidência E2E/build. O atlas já foi publicado com sucesso.  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
 **Plano detalhado:** [PLANO-2.md](PLANO-2.md)  
@@ -12,16 +12,25 @@
 - [x] 2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.
 - [x] 2.2 — Projeto de integração da cena jogável; arquitetura nova modular aprovada.
 - [x] 2.3 — Arte original do protagonista (aprovada visualmente; workflow 49722030520, QA ok=true, 0 erros e 29 avisos documentados).
-- [~] 2.4 — Controlador e animações do personagem (2.4.1 aprovada pelo CI; 2.4.2 em execução).
-- [ ] 2.5 — Controles desktop e touch.
-- [ ] 2.6 — Câmera e limites do mundo.
-- [ ] 2.7 — Colisões do mundo.
-- [ ] 2.8 — Interação contextual.
-- [ ] 2.9 — HUD principal.
-- [ ] 2.10 — Barra rápida de nove posições.
-- [ ] 2.11 — Interface de inventário.
-- [ ] 2.12 — Responsividade e navegação por toque.
-- [ ] 2.13 — Integração e validação final.
+- [~] 2.4 — Controlador e animações (atlas publicado; PlayerView/Controller integrados; sincronização e E2E pendentes).
+- [~] 2.5 — Controles desktop e touch (teclado, clique/toque, atalhos e scroll integrados; E2E pendente).
+- [~] 2.6 — Câmera e limites do mundo (FarmMap, follow e zoom responsivo integrados; E2E pendente).
+- [~] 2.7 — Colisões do mundo (perímetro, portão, cabana e obstáculos definidos integrados; testes pendentes).
+- [~] 2.8 — Interação contextual (sistema puro criado; sem ações de gameplay aprovadas no escopo atual).
+- [~] 2.9 — HUD principal (dados existentes apresentados; E2E pendente).
+- [~] 2.10 — Barra rápida de nove posições (7 ferramentas reais + 2 vazias; persistência integrada; E2E pendente).
+- [~] 2.11 — Interface de inventário (quantidades do GameState, busca/categorias/favoritos de sessão; E2E pendente).
+- [~] 2.12 — Responsividade e navegação por toque (resize e toque integrados; E2E pendente).
+- [~] 2.13 — Integração e validação final (testes E2E criados; CI pendente).
+
+## Implementação atual em validação
+
+- Workflow SpriteKiln [49724214854](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49724214854) concluiu com sucesso e publicou o atlas aprovado em `public/assets/characters/protagonist/`.
+- Criados PlayerView/PlayerController, PlayerInputAdapter, FarmCollisionLayer, MainHud, Quickbar, InventoryPanel e InteractionSystem.
+- Nova WorldScene é a experiência padrão; FoundationScene continua acessível em `?scene=foundation` para regressão.
+- Testes E2E criados para cena, movimento, seleção de ferramenta, inventário, persistência, responsividade e passagem pelo portão. Os workflows de código ainda precisam terminar verdes.
+- O cenário usa geometria temporária; arte final do ambiente ainda não foi gerada/aprovada.
+- O sistema contextual está pronto como contrato/testável, mas nenhuma ação específica de objeto foi inventada: cabana, veículo, poço, correio e bancada dependem de sistemas posteriores.
 
 ## Evidências e decisões
 
