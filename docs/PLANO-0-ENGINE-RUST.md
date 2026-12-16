@@ -92,28 +92,24 @@ Nenhuma dependência candidata é considerada aprovada antes da subtarefa de spi
 
 
 
-### 0.1.3 — Spike Macroquad nativo e WASM (em execução)
+### 0.1.3 — Spike Macroquad nativo e WASM (CONCLUÍDO)
 
-**Escopo do protótipo isolado:** `engine-spike/` — não substitui o jogo legado e não altera o deploy atual do GitHub Pages.
+**Escopo:** protótipo isolado em `engine-spike/`, sem substituir o jogo legado nem alterar o deploy atual.
 
 Subtarefas:
-- [x] 0.1.3.1 Criar crate Rust independente com Macroquad fixado em 0.4.16.
-- [x] 0.1.3.2 Criar cena de teste com desenho 2D, texto, teclado, ponteiro e clamp no viewport.
-- [x] 0.1.3.3 Criar página HTML e loader Miniquad para o WASM.
-- [x] 0.1.3.4 Criar smoke test Playwright para resposta WASM, canvas, teclado, resize e erros JavaScript.
-- [x] 0.1.3.5 Criar workflow separado para build nativo, build wasm e execução Chromium.
-- [ ] 0.1.3.6 Observar workflow do GitHub Actions, corrigir eventuais falhas (máximo de 20 tentativas no ciclo) e guardar artefatos/logs.
-- [ ] 0.1.3.7 Revisar resultado e registrar limitações; teste em aparelho móvel físico permanece uma validação posterior.
+- [x] 0.1.3.1 Criar crate Rust independente com Macroquad 0.4.16.
+- [x] 0.1.3.2 Criar cena 2D de teste com desenho, teclado, ponteiro e limites do viewport.
+- [x] 0.1.3.3 Criar página HTML e loader Miniquad para WASM.
+- [x] 0.1.3.4 Criar smoke test Playwright para carregamento, canvas, teclado, resize e erros JS.
+- [x] 0.1.3.5 Criar workflow isolado para build nativo, build WASM e Chromium.
+- [x] 0.1.3.6 Executar workflow e verificar resultado no GitHub Actions.
+- [x] 0.1.3.7 Registrar evidência e limitações.
 
-**Arquivos criados:**
-- `engine-spike/Cargo.toml`
-- `engine-spike/src/main.rs`
-- `engine-spike/web/index.html`
-- `engine-spike/web/smoke.mjs`
-- `engine-spike/README.md`
-- `.github/workflows/engine-spike.yml`
+**Evidência real:** execução GitHub Actions #49903784449, conclusão `success`, em 16/12/2026. Todas as etapas concluíram com sucesso: dependências Linux, toolchain Rust, build nativo, build wasm32-unknown-unknown, preparação do pacote web, instalação Playwright/Chromium, servidor HTTP, smoke test Chromium e upload de artefatos.
 
-**Aceite:** build nativo e WASM concluídos no CI; pacote WASM carregado em Chromium real sem erros; canvas válido antes/depois do resize; artefatos e screenshot preservados. A build nativa é compilada no runner Linux, mas a execução gráfica local depende de ambiente com display.
+URL: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49903784449
+
+**Limitações ainda abertas:** o runner compilou o binário nativo, mas não executou a janela nativa em desktop com display; Chromium validou o browser, mas não substitui teste em aparelho físico. O smoke test exercita teclado e resize; não faz análise de pixels para provar deslocamento do marcador. Macroquad fica aprovado como backend candidato para continuar a prototipagem, não como decisão arquitetural irreversível.
 
 ### 0.1 — Pesquisa, requisitos e decisões arquiteturais
 - 0.1.1 Inventariar requisitos do GDD que dependem de engine: top-down 2D, tilemap, entidades, animações, colisão, UI, áudio, salvamento e plataformas.
@@ -399,7 +395,7 @@ A pesquisa documental não substitui auditoria automatizada no workspace real, q
 7. Usar adaptadores de plataforma e testar browser desde o primeiro protótipo.
 8. Não criar workspace definitivo nem implementar sistemas de jogo até concluir 0.1.3–0.1.6 e aprovar os ADRs.
 
-**Aceite documental de 0.1.2:** comparação de render/windowing, ECS, colisão, áudio, assets, persistência e WASM registrada; recomendações condicionais, riscos e critérios de prova definidos. A subtarefa 0.1.3 continua pendente; nenhuma biblioteca foi considerada definitivamente aprovada e nenhum build/protótipo foi declarado como executado.
+**Aceite documental de 0.1.2:** comparação de render/windowing, ECS, colisão, áudio, assets, persistência e WASM registrada; recomendações condicionais, riscos e critérios de prova definidos.\n\n**Aceite 0.1.3:** build nativo, build WASM e smoke test Chromium aprovados no workflow #49903784449. A validação em hardware móvel físico permanece pendente.
 
 ### Referências consultadas para 0.1.2
 
