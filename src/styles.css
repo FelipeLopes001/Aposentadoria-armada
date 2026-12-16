@@ -61,3 +61,5 @@ canvas { display: block; image-rendering: pixelated; }
   touch-action: manipulation;
 }
 .catalog-panel button:active { background: #526f45; }
+
+.catalog-panel p { display: flex; justify-content: space-between; gap: 16px; }
