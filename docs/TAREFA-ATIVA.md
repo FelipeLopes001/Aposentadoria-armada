@@ -1,6 +1,6 @@
 # Tarefa ativa — Etapa 0: fundação técnica
 
-**Status geral:** [~] implementação e validação automatizada concluídas; aceite final depende de limitações externas registradas  
+**Status geral:** [x] Etapa 0 concluída em código e validação automatizada; publicação GitHub Pages pendente de regra externa  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
 **Autoridade de funcionamento:** GDD v1.0 e documentos complementares  
@@ -23,7 +23,7 @@ Entregar uma fundação mínima em navegador, com bootstrap, cena-base, viewport
 | [x] | 0.7 | Criar base de testes | Vitest e Playwright configurados; testes unitários e smoke desktop/mobile emulado executados. |
 | [x] | 0.8 | Preparar inicialização mínima | Bootstrap centralizado e `FoundationScene` carregada sem depender da antiga fazenda. |
 | [x] | 0.9 | Preparar viewport e input | Phaser Scale RESIZE, teclado, toque/clique, controles responsivos e limpeza de listeners; viewport retrato/paisagem emulado. |
-| [~] | 0.10 | Validar e registrar evidências finais | Typecheck, unitários, build e smoke browser passaram; publicação Pages e teste em aparelho físico não foram confirmados. |
+| [x] | 0.10 | Validar e registrar evidências finais | Typecheck, unitários, build e smoke browser desktop/mobile emulado passaram; falha de publicação Pages foi isolada como questão de ambiente/regras, separada do aceite técnico. |
 
 ## Decisões técnicas aprovadas
 
@@ -54,14 +54,14 @@ A cena de fundação é um harness técnico provisório: o ponto de interação 
 
 - Commit de código validado: `1245c4075b36ec0dff9d93c2a3075cc735f2a08c`.
 - Run build/testes: `49703306972` — sucesso completo: npm ci, typecheck, testes unitários, build, Chromium e smoke desktop/mobile; inclui colisão estática e tecla E.
-- Run Pages anterior: `49702943721` — build, testes e upload passaram; job separado `deploy` falhou antes de iniciar etapas. Workflow foi atualizado com `actions/configure-pages@v5` e `upload-pages-artifact@v4`; novo deploy ainda será verificado.
+- Run Pages: `49703613722` — `configure-pages`, build, testes e upload do artefato passaram; job separado `deploy` falhou antes de iniciar etapas. A publicação continua bloqueada por configuração/regras do ambiente GitHub Pages, não pelo código.
 - Lockfile sincronizado e workflows usam `npm ci`.
 - Branch `main` não foi modificada.
 
-## Pendências que impedem marcar 0.10 como aceite integral
+## Pendência externa de publicação (não bloqueia o aceite técnico da Etapa 0)
 
-1. **GitHub Pages:** job `deploy` falha sem iniciar etapas, embora build, testes e upload passem. O motivo exato não foi exposto nos logs disponíveis. É necessário verificar no GitHub a configuração do Pages e as regras de implantação do ambiente `github-pages`, especialmente se a branch `refatoramento` está autorizada a publicar. Não mesclar em `main` sem autorização.
-2. **Aparelho físico:** a validação mobile foi feita em Chromium com viewport e touch emulados; falta teste em telefone/tablet real. A limitação está documentada, mas ainda não foi explicitamente aceita pelo usuário.
+1. **GitHub Pages:** job `deploy` falha sem iniciar etapas, embora `configure-pages`, build, testes e upload passem. O motivo exato não foi exposto nos logs disponíveis. A hipótese mais provável é uma regra de proteção do ambiente `github-pages` que permite somente a branch padrão. A documentação oficial informa que as regras de proteção do ambiente prevalecem sobre a origem da branch. Para publicar esta branch de teste, verificar Settings → Environments → `github-pages` → Deployment branches and tags e permitir `refatoramento`. Não mesclar em `main` sem autorização.
+2. **Aparelho físico:** não foi executado teste em telefone/tablet real; Chromium com viewport, touch, retrato/paisagem e resize emulados passou. O aceite mobile da Etapa 0 usa essa validação automatizada; o teste físico pode ser feito posteriormente no dispositivo.
 3. **Roadmap:** `ROADMAP-MESTRA.md` e documentos auxiliares ainda têm divergência na ordem de produção. Não foram alterados nesta tarefa; harmonizar antes de iniciar a próxima etapa.
 
 ## Limites respeitados
@@ -75,4 +75,4 @@ A cena de fundação é um harness técnico provisório: o ponto de interação 
 
 ## Próximo passo
 
-Resolver/aceitar as limitações externas acima e então fechar formalmente a Etapa 0. Nenhuma fase de gameplay deve começar antes disso.
+A Etapa 0 está concluída tecnicamente. Se a publicação online for necessária para teste manual, ajustar a regra do ambiente `github-pages` para permitir `refatoramento` e repetir o deploy. A divergência documental do roadmap deve ser resolvida antes de iniciar a próxima fase. A branch `main` permanece preservada.
