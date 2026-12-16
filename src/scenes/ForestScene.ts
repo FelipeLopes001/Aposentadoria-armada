@@ -11,7 +11,6 @@ export class ForestScene extends Phaser.Scene {
   private resources: Resource[] = [];
   private resourceViews: Phaser.GameObjects.Container[] = [];
   private hint!: Phaser.GameObjects.Text;
-  private hp = 30;
   private enemy!: Phaser.GameObjects.Arc;
   private enemyHp = 12;
   private enemyActive = true;
