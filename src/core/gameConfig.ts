@@ -1,8 +1,12 @@
 import Phaser from 'phaser';
+import type { FoundationPersistenceService } from '../application/foundation/FoundationPersistenceService';
 import { BootScene } from '../scenes/BootScene';
 import { FoundationScene } from '../scenes/FoundationScene';
 
-export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameConfig {
+export function createGameConfig(
+  parent: HTMLElement,
+  persistence: FoundationPersistenceService
+): Phaser.Types.Core.GameConfig {
   return {
     type: Phaser.AUTO,
     parent,
@@ -10,6 +14,11 @@ export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameCon
     pixelArt: true,
     roundPixels: true,
     dom: { createContainer: true },
+    callbacks: {
+      preBoot: game => {
+        game.registry.set('foundationPersistence', persistence);
+      }
+    },
     scale: {
       mode: Phaser.Scale.RESIZE,
       autoCenter: Phaser.Scale.CENTER_BOTH,
