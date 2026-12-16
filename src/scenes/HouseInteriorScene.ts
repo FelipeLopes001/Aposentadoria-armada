@@ -1,0 +1,113 @@
+import Phaser from 'phaser';
+import { WorldCollisionSystem } from '../systems/WorldCollisionSystem';
+
+type Direction = 'up' | 'down' | 'left' | 'right';
+
+export class HouseInteriorScene extends Phaser.Scene {
+  private player!: Phaser.Physics.Arcade.Sprite;
+  private keys!: Record<string, Phaser.Input.Keyboard.Key>;
+  private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
+  private direction: Direction = 'down';
+  private moveTarget: { x: number; y: number } | null = null;
+  private hint!: Phaser.GameObjects.Text;
+
+  constructor() { super('HouseInteriorScene'); }
+
+  create(): void {
+    this.cameras.main.setBackgroundColor('#342b25');
+    this.add.rectangle(0, 0, 800, 600, 0x4a382b).setOrigin(0);
+    this.add.rectangle(32, 28, 736, 520, 0xd8bd91).setOrigin(0)
+      .setStrokeStyle(8, 0x67462f);
+    this.add.rectangle(400, 285, 710, 480, 0xc39a6a).setStrokeStyle(3, 0x9b744f);
+    for (let y = 54; y < 520; y += 32) {
+      for (let x = 54; x < 750; x += 32) {
+        if ((x / 32 + y / 32) % 2 === 0) {
+          this.add.rectangle(x, y, 30, 30, 0xd2aa78).setAlpha(0.38);
+        }
+      }
+    }
+
+    this.add.image(160, 145, 'farm-atlas', 'bed').setDisplaySize(150, 118);
+    this.add.image(625, 150, 'farm-atlas', 'stove').setDisplaySize(92, 110);
+    this.add.image(420, 245, 'farm-atlas', 'table').setDisplaySize(118, 86);
+    this.add.image(330, 245, 'farm-atlas', 'chair').setDisplaySize(54, 65);
+    this.add.image(520, 390, 'farm-atlas', 'shelf').setDisplaySize(90, 112);
+    this.add.image(400, 535, 'farm-atlas', 'interior-door').setDisplaySize(100, 64);
+
+    this.player = this.physics.add.sprite(400, 440, 'farm-atlas', 'hero-down')
+      .setDisplaySize(44, 48).setDepth(20);
+    this.player.setCollideWorldBounds(true);
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    body.setSize(20, 24).setOffset(22, 34);
+    this.physics.world.setBounds(32, 28, 736, 520);
+    this.cameras.main.setBounds(0, 0, 800, 600);
+    const collisions = new WorldCollisionSystem(this, this.player);
+    collisions.addHorizontalWall(32, 768, 28, 16);
+    collisions.addHorizontalWall(32, 350, 548, 16);
+    collisions.addHorizontalWall(450, 768, 548, 16);
+    collisions.addVerticalWall(32, 28, 548, 16);
+    collisions.addVerticalWall(768, 28, 548, 16);
+    collisions.addBlocker(160, 145, 122, 84);
+    collisions.addBlocker(625, 150, 78, 76);
+    collisions.addBlocker(420, 245, 84, 48);
+    collisions.addBlocker(520, 390, 72, 68);
+
+    this.hint = this.add.text(400, 18, 'CASA  •  E ou toque na porta para sair', {
+      fontFamily: 'system-ui', fontSize: '15px', color: '#fff0cf',
+      backgroundColor: '#3a2b22', padding: { x: 12, y: 7 }
+    }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(100);
+
+    if (this.input.keyboard) {
+      this.cursors = this.input.keyboard.createCursorKeys();
+      this.keys = this.input.keyboard.addKeys('W,A,S,D,E') as Record<string, Phaser.Input.Keyboard.Key>;
+      this.input.keyboard.on('keydown-E', () => this.tryExit());
+    }
+
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, 400, 535);
+      if (pointer.wasTouch && distance < 112) this.tryExit();
+      else this.moveTarget = { x: pointer.worldX, y: pointer.worldY };
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.removeAllListeners());
+  }
+
+  update(): void {
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    let x = 0;
+    let y = 0;
+    if (this.cursors?.left.isDown || this.keys?.A?.isDown) x--;
+    if (this.cursors?.right.isDown || this.keys?.D?.isDown) x++;
+    if (this.cursors?.up.isDown || this.keys?.W?.isDown) y--;
+    if (this.cursors?.down.isDown || this.keys?.S?.isDown) y++;
+
+    if (x === 0 && y === 0 && this.moveTarget) {
+      const dx = this.moveTarget.x - this.player.x;
+      const dy = this.moveTarget.y - this.player.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 8) this.moveTarget = null;
+      else { x = dx / distance; y = dy / distance; }
+    } else if (x !== 0 || y !== 0) this.moveTarget = null;
+
+    if (x && y) { x *= 0.7071; y *= 0.7071; }
+    body.setVelocity(x * 135, y * 135);
+    if (x < 0) this.direction = 'left';
+    else if (x > 0) this.direction = 'right';
+    else if (y < 0) this.direction = 'up';
+    else if (y > 0) this.direction = 'down';
+    this.player.setFrame('hero-' + this.direction);
+    if (Phaser.Math.Distance.Between(this.player.x, this.player.y, 400, 535) < 80) {
+      this.hint.setText('PORTA  •  Toque aqui ou pressione E para sair');
+    } else {
+      this.hint.setText('CASA  •  WASD / setas ou toque para andar');
+    }
+  }
+
+  private tryExit(): void {
+    if (Phaser.Math.Distance.Between(this.player.x, this.player.y, 400, 535) > 112) {
+      this.hint.setText('Chegue perto da porta para sair.');
+      return;
+    }
+    this.scene.stop();
+    this.scene.resume('FarmScene');
+  }
+}

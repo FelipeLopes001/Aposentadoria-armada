@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import { FarmScene } from './scenes/FarmScene';
 import { BootScene } from './scenes/BootScene';
+import { HouseInteriorScene } from './scenes/HouseInteriorScene';
 import './styles.css';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game-root',
-  backgroundColor: '#263d2d',
+  backgroundColor: '#6b9f50',
   pixelArt: true,
   roundPixels: true,
   dom: { createContainer: true },
@@ -18,7 +19,7 @@ const config: Phaser.Types.Core.GameConfig = {
     min: { width: 320, height: 480 }
   },
   physics: { default: 'arcade', arcade: { debug: false } },
-  scene: [BootScene, FarmScene]
+  scene: [BootScene, FarmScene, HouseInteriorScene]
 };
 
 new Phaser.Game(config);
