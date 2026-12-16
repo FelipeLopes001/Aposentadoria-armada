@@ -4,6 +4,7 @@ name: grass_tile # initial farm environment set, director-approved 2026-12-16
 kind: prop
 view: topdown
 size: 48
+render: {outline: "none", shading: soft}
 directions: 1
 palette: [gothic]
 camera: {pitch: 38, scale: 0.05, center: [0, 0.12, 0]}
