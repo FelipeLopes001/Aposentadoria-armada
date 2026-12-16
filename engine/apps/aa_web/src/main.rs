@@ -1,4 +1,4 @@
-use miniquad::{EventHandler, GlContext, conf::Conf};
+use miniquad::{EventHandler, GlContext, RenderingBackend, conf::Conf};
 
 struct EngineShell {
     context: GlContext,
