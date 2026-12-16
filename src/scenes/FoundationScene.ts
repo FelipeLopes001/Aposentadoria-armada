@@ -152,11 +152,6 @@ export class FoundationScene extends Phaser.Scene {
       hudNode.dataset.selectedTool = String(this.selectedTool);
     }
 
-    const numericKeys = ['ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE'];
-    numericKeys.forEach((key, index) => {
-      if (Phaser.Input.Keyboard.JustDown(this.keys[key]!)) this.selectTool(index + 1);
-    });
-    if (this.keys.E && Phaser.Input.Keyboard.JustDown(this.keys.E)) this.interact();
   }
 
   private selectTool(tool: number): void {
