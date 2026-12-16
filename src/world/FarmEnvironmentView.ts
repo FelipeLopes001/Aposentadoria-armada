@@ -40,7 +40,7 @@ export class FarmEnvironmentView {
     const width = WORLD_WIDTH * TILE_SIZE;
     const height = WORLD_HEIGHT * TILE_SIZE;
     const ground = this.scene.add.tileSprite(0, 0, width, height, 'grass_tile', 'idle_s_0')
-      .setOrigin(0).setDepth(0);
+      .setOrigin(0).setTileScale(32 / 30).setDepth(0);
     this.objects.push(ground);
 
     for (let y = 1; y < WORLD_HEIGHT - 1; y += 1) {
