@@ -127,7 +127,7 @@ export class FoundationScene extends Phaser.Scene {
       const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
       if (action === 'interact') this.interact();
       if (action === 'save') void this.save();
-      if (action === 'load') void this.load();
+      if (action === 'load') void this.loadSnapshot();
       const tool = target.closest<HTMLElement>('[data-tool]')?.dataset.tool;
       if (tool) this.selectTool(Number(tool));
     });
@@ -183,9 +183,10 @@ export class FoundationScene extends Phaser.Scene {
     this.playerBody.setVelocity(x * this.speed, y * this.speed);
 
     if (this.ui?.node) {
-      this.ui.node.dataset.playerX = this.player.x.toFixed(1);
-      this.ui.node.dataset.playerY = this.player.y.toFixed(1);
-      this.ui.node.dataset.selectedTool = String(this.selectedTool);
+      const hudNode = this.ui.node as HTMLElement;
+      hudNode.dataset.playerX = this.player.x.toFixed(1);
+      hudNode.dataset.playerY = this.player.y.toFixed(1);
+      hudNode.dataset.selectedTool = String(this.selectedTool);
     }
 
     const numericKeys = ['ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE'];
@@ -231,7 +232,7 @@ export class FoundationScene extends Phaser.Scene {
     }
   }
 
-  private async load(): Promise<void> {
+  private async loadSnapshot(): Promise<void> {
     try {
       const snapshot = await this.saveRepository.load();
       if (!snapshot) {
