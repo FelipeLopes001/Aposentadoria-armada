@@ -14,12 +14,12 @@
 - [x] 2.3 — Protagonista aprovado e ambiente inicial gerado/integrado; 14/14 specs SpriteKiln com QA sem erros.
 - [x] 2.4 — Controlador, 16 animações e persistência após reload validados.
 - [x] 2.5 — Controles desktop e touch validados por E2E.
-- [~] 2.6 — Follow, zoom e bounds implementados; validação ampliada de eixos e separação HUD/barra em execução.
+- [x] 2.6 — Follow, zoom e bounds X/Y validados; HUD/barra sem sobreposição em retrato/paisagem.
 - [x] 2.7 — Colisões independentes; passagem pelo portão e bloqueio da cerca validados.
 - [~] 2.8 — Contrato de interação implementado; falta alvo/ação jogável definida no GDD para registrar sem inventar mecânica.
 - [x] 2.9 — HUD principal validado por E2E.
 - [x] 2.10 — Barra rápida de nove posições e persistência validadas.
-- [~] 2.11 — Busca, categorias e favoritos temporários validados; comparação de atributos bloqueada pela ausência de catálogo com atributos reais.
+- [~] 2.11 — Busca, categorias e favoritos temporários validados; comparação de atributos bloqueada pela ausência de catálogo real.
 - [~] 2.12 — Retrato/paisagem e toque emulado validados; aparelho físico ainda não testado.
 - [~] 2.13 — Integração, regressão e publicação final em execução; não fechar até todos os gates verdes.
 
@@ -28,10 +28,11 @@
 - [49811772746](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49811772746): geração e publicação SpriteKiln do ambiente concluídas com sucesso.
 - Lote ambiental: 14/14 QA `ok=true`, zero erros; cinco avisos de margem de 1px documentados.
 - `src/world/FarmEnvironmentView.ts` substitui os retângulos temporários; valida o carregamento dos 14 atlases antes de criar a cena.
-- [49811513058](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49811513058): TypeScript, testes unitários/persistência, build e Browser smoke test concluídos com sucesso; inclui E2E de inventário, filtros e favoritos.
+- [49811513058](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49811513058): TypeScript, unitários/persistência, build e E2E concluídos com sucesso; inclui inventário, filtros e favoritos.
+- [49812069955](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49812069955): TypeScript, unitários/persistência, build e 11/11 E2E aprovados, incluindo câmera X/Y e separação HUD/barra em retrato/paisagem.
 - [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951): persistência de posição e ferramenta após reload, atlas por URL relativa e E2E aprovados.
 - [49727406800](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49727406800): câmera validada nos limites do mundo.
-- Nova rodada [49812069955](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49812069955): validação ampliada de câmera nos dois eixos e separação da UI em retrato/paisagem em andamento.
+- A validação ampliada de câmera X/Y e separação da UI passou em [49812069955](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49812069955).
 
 ## Arquitetura e preservação
 
