@@ -141,12 +141,12 @@ export class WorldScene extends Phaser.Scene {
     this.playerInput.setUiCaptured(this.inventory.isOpen());
   }
 
-  private async persist(): Promise<void> {
+  private async persist(updateHud = true): Promise<void> {
     if (!this.dirty || !this.saveService) return;
     this.dirty = false;
     const snapshot = structuredClone(this.state);
     this.saveLabel = 'Salvando…';
-    this.hud?.update(this.state, this.saveLabel);
+    if (updateHud) this.hud?.update(this.state, this.saveLabel);
     this.saving = this.saving.then(() => this.saveService.save(1, snapshot));
     try {
       await this.saving;
@@ -156,7 +156,7 @@ export class WorldScene extends Phaser.Scene {
       this.saveLabel = 'Falha ao salvar';
       console.error('Falha ao salvar a sessão:', error);
     }
-    this.hud?.update(this.state, this.saveLabel);
+    if (updateHud) this.hud?.update(this.state, this.saveLabel);
   }
 
   private shutdown(): void {
@@ -171,6 +171,6 @@ export class WorldScene extends Phaser.Scene {
     this.controller?.stop();
     this.playerInput?.destroy();
     this.playerView?.destroy();
-    void this.persist();
+    void this.persist(false);
   }
 }
