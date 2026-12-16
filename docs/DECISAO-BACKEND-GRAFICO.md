@@ -47,3 +47,13 @@ Para testar a alternativa de menor complexidade sem tocar no jogo legado:
 6. Confirmar que Build HTML5, Deploy Pages e workflow Sprite Studio/SpriteKiln permanecem inalterados e funcionais.
 
 Até a evidência desses gates, não declarar backend aprovado, não publicar release e não iniciar renderer completo.
+
+## Histórico de validação CI — 16/12/2026
+
+- [Run 49921854313](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49921854313): falhou apenas em formatação; import ordering foi corrigido nos dois entrypoints.
+- [Run 49922095276](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922095276): fmt, Clippy, testes e build nativo passaram. O cargo-deny passou em advisories, licenças e fontes, mas falhou em bans porque dependências internas `path` sem `version` eram classificadas como wildcard.
+- Correção aplicada: declarar `version = "0.1.0"` explicitamente em todos os relacionamentos internos de crates nos manifests.
+- [Run 49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119): disparado para o commit `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`; estava pendente na última consulta. O run intermediário #49922696437 ainda estava em execução, portanto não existe resultado final verificável para o commit mais recente.
+- Tentativa de clonar e executar localmente não foi possível porque o ambiente de execução não resolveu `github.com`; não foi apresentada como teste.
+
+**Estado:** backend Miniquad ainda não aprovado. Nenhum advisory foi ignorado. A etapa aguarda resultado do workflow mais recente e evidência do smoke WASM/Chromium.
