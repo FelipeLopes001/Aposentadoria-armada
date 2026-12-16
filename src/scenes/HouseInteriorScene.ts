@@ -32,6 +32,10 @@ export class HouseInteriorScene extends Phaser.Scene {
     }
 
     this.add.image(160, 145, 'farm-atlas-image', 'bed').setDisplaySize(150, 118);
+    const book = this.add.graphics().setDepth(12);
+    book.fillStyle(0x5a3827, 1); book.fillRoundedRect(238, 122, 30, 22, 3);
+    book.fillStyle(0xe7d39c, 1); book.fillRect(242, 125, 11, 16); book.fillRect(255, 125, 10, 16);
+    this.add.text(253, 105, 'LIVRO', { fontSize: '10px', color: '#fff0cf', backgroundColor: '#493326', padding: { x: 4, y: 2 } }).setOrigin(0.5);
     this.add.image(625, 150, 'farm-atlas-image', 'stove').setDisplaySize(92, 110);
     this.add.text(625, 215, 'FOGÃO', { fontSize: '11px', color: '#fff0cf', backgroundColor: '#493326', padding: { x: 5, y: 3 } }).setOrigin(0.5);
     this.add.image(420, 245, 'farm-atlas-image', 'table').setDisplaySize(118, 86);
@@ -77,6 +81,7 @@ export class HouseInteriorScene extends Phaser.Scene {
       if (this.stationPanel) return;
       const targets = [
         { id: 'bed', x: 160, y: 145, radius: 78 },
+        { id: 'book', x: 253, y: 135, radius: 38 },
         { id: 'stove', x: 625, y: 150, radius: 64 },
         { id: 'workbench', x: 250, y: 350, radius: 82 },
         { id: 'shelf', x: 520, y: 390, radius: 72 },
@@ -126,7 +131,7 @@ export class HouseInteriorScene extends Phaser.Scene {
 
   private interactNearest(): void {
     const targets = [
-      { id: 'bed', x: 160, y: 145 }, { id: 'stove', x: 625, y: 150 },
+      { id: 'bed', x: 160, y: 145 }, { id: 'book', x: 253, y: 135 }, { id: 'stove', x: 625, y: 150 },
       { id: 'workbench', x: 250, y: 350 }, { id: 'shelf', x: 520, y: 390 },
       { id: 'door', x: 400, y: 535 }
     ];
@@ -162,7 +167,7 @@ export class HouseInteriorScene extends Phaser.Scene {
     } else if (id === 'workbench') {
       this.openStation('workbench');
       return;
-    } else if (id === 'shelf') {
+    } else if (id === 'shelf' || id === 'book') {
       this.openRecipeBook();
       return;
     }
@@ -191,13 +196,22 @@ export class HouseInteriorScene extends Phaser.Scene {
     this.stationPanel = this.add.dom(400, 300).createFromHTML(
       '<section class="station-panel"><header><strong>' + title + '</strong><button data-close="1" aria-label="Fechar">×</button></header>' +
       '<p class="station-subtitle">Inventário e materiais são compartilhados com a fazenda e salvos automaticamente.</p>' +
-      grid + '<div class="station-recipes">' + recipeButtons + '</div><p class="station-feedback" data-feedback>Selecione uma receita.</p></section>'
+      grid + '<div class="station-recipes">' + recipeButtons + '</div>' +
+      (station === 'stove' ? '<div class="cooking-actions"><button data-consume="simple_meal">Comer refeição simples</button><button data-consume="herb_soup">Comer sopa de ervas</button></div>' : '') +
+      '<p class="station-feedback" data-feedback>Selecione uma receita.</p></section>'
     ).setScrollFactor(0).setDepth(3000);
     this.stationPanel.addListener('click');
     this.stationPanel.on('click', (event: Event) => {
       event.stopPropagation();
       const target = event.target as HTMLElement;
       if (target.closest('[data-close]')) { this.closeStation(); return; }
+      const food = target.closest<HTMLElement>('[data-consume]')?.dataset.consume;
+      if (food) {
+        const feedback = this.stationPanel?.node.querySelector<HTMLElement>('[data-feedback]');
+        const result = this.consumeFood(food);
+        if (feedback) feedback.textContent = result;
+        return;
+      }
       const recipeId = target.closest<HTMLElement>('[data-recipe]')?.dataset.recipe;
       if (!recipeId) return;
       const recipe = recipes.find(item => item.id === recipeId);
@@ -241,6 +255,23 @@ export class HouseInteriorScene extends Phaser.Scene {
     save.inventory[recipe.output.itemId] = (save.inventory[recipe.output.itemId] ?? 0) + recipe.output.amount;
     SaveSystem.write(save);
     return 'Concluído: ' + recipe.output.amount + ' × ' + ITEM_NAMES[recipe.output.itemId] + '.';
+  }
+
+
+  private consumeFood(itemId: string): string {
+    const save = SaveSystem.load();
+    if (!save) return 'Não foi possível carregar o salvamento.';
+    if ((save.inventory[itemId] ?? 0) < 1) return 'Você não possui ' + (ITEM_NAMES[itemId] ?? itemId) + '.';
+    save.inventory[itemId] = (save.inventory[itemId] ?? 0) - 1;
+    if (itemId === 'simple_meal') {
+      save.player.stamina = Math.min(100, save.player.stamina + 25);
+      save.player.health = Math.min(100, save.player.health + 5);
+    } else {
+      save.player.stamina = Math.min(100, save.player.stamina + 35);
+      save.player.health = Math.min(100, save.player.health + 20);
+    }
+    SaveSystem.write(save);
+    return 'Você consumiu ' + ITEM_NAMES[itemId] + '. Saúde: ' + save.player.health + '/100 · Vigor: ' + save.player.stamina + '/100.';
   }
 
   private openRecipeBook(): void {
