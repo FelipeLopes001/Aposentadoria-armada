@@ -123,6 +123,7 @@ export class WorldScene extends Phaser.Scene {
     const preferredZoom = Math.min(width / 1050, height / 700);
     const zoom = Math.min(1.2, Math.max(minimumZoom, preferredZoom));
     this.cameras.main.setZoom(zoom);
+    this.hud?.layout(width);
     this.quickbar?.layout(width, height);
     this.inventory?.layout(width, height);
   }
