@@ -27,14 +27,14 @@ export class HouseInteriorScene extends Phaser.Scene {
       }
     }
 
-    this.add.image(160, 145, 'farm-atlas', 'bed').setDisplaySize(150, 118);
-    this.add.image(625, 150, 'farm-atlas', 'stove').setDisplaySize(92, 110);
-    this.add.image(420, 245, 'farm-atlas', 'table').setDisplaySize(118, 86);
-    this.add.image(330, 245, 'farm-atlas', 'chair').setDisplaySize(54, 65);
-    this.add.image(520, 390, 'farm-atlas', 'shelf').setDisplaySize(90, 112);
-    this.add.image(400, 535, 'farm-atlas', 'interior-door').setDisplaySize(100, 64);
+    this.add.image(160, 145, 'farm-atlas-image', 'bed').setDisplaySize(150, 118);
+    this.add.image(625, 150, 'farm-atlas-image', 'stove').setDisplaySize(92, 110);
+    this.add.image(420, 245, 'farm-atlas-image', 'table').setDisplaySize(118, 86);
+    this.add.image(330, 245, 'farm-atlas-image', 'chair').setDisplaySize(54, 65);
+    this.add.image(520, 390, 'farm-atlas-image', 'shelf').setDisplaySize(90, 112);
+    this.add.image(400, 535, 'farm-atlas-image', 'interior-door').setDisplaySize(100, 64);
 
-    this.player = this.physics.add.sprite(400, 440, 'farm-atlas', 'hero-down')
+    this.player = this.physics.add.sprite(400, 440, 'farm-atlas-image', 'hero-down')
       .setDisplaySize(44, 48).setDepth(20);
     this.player.setCollideWorldBounds(true);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
@@ -65,7 +65,8 @@ export class HouseInteriorScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, 400, 535);
-      if (pointer.wasTouch && distance < 112) this.tryExit();
+      const tappedDoor = Phaser.Math.Distance.Between(pointer.worldX, pointer.worldY, 400, 535) < 76;
+      if (pointer.wasTouch && tappedDoor) this.tryExit();
       else this.moveTarget = { x: pointer.worldX, y: pointer.worldY };
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.removeAllListeners());
