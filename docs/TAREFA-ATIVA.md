@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** Planos 0.1 e 0.2 concluídos; tarefas 0.3.1 e 0.3.2 concluídas com CI verde. Próxima tarefa: 0.3.3 — orçamento de catch-up.
+**Status:** Planos 0.1 e 0.2 concluídos; tarefas 0.3.1–0.3.3 concluídas com CI verde. Próxima tarefa: 0.3.4 — separação FixedUpdate/Update/Render.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -20,28 +20,32 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.3.3 — Orçamento de catch-up e política de atraso.**
+**0.3.4 — Separação das fases FixedUpdate, Update e Render.**
 
 O Engine CI [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), SHA `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, concluiu com sucesso em todos os gates: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, pacote HTML, smoke Chromium via HTTP e upload de artefato. O artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado. Macroquad foi suspenso por RUSTSEC-2025-0035, sem supressão; Miniquad 0.4.11 é aprovado para continuar a prototipagem, ainda sem renderer 2D completo ou teste físico.
 
 Build HTML5 legado [#49924353914](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353914) e Deploy Pages [#49924353874](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353874) passaram no head `0cdbb0c292b9c206466ba1e507ffd09c81054e4a`. O Engine CI foi executado em commit ancestral de código; comparação Git confirmou que commits posteriores até o head validado alteraram apenas documentação. `main`, GDD, saves, assets-fonte e pipeline Sprite Studio/SpriteKiln permanecem preservados.
 
-**Tarefa 0.3.1 concluída:** `aa_engine_core/src/lib.rs` define `EngineConfig`, `EngineState`, `EngineError` e `EngineLifecycle`. Cinco testes específicos passaram no CI #49925082593.
+**Tarefa 0.3.1 concluída:** contratos `EngineConfig`, `EngineState`, `EngineError` e `EngineLifecycle`; cinco testes específicos aprovados no CI #49925082593.
 
-**Tarefa 0.3.2 concluída:** `Tick`, `TickRate`, `SimulationClock`, `TickAdvance` e `ClockError` implementam relógio lógico com taxa configurável, duração injetada e acumulador racional em nanossegundo×frequência. Não consulta wall clock, não define frequência padrão e não aplica limite de catch-up (reservado a 0.3.3). Onze testes do core/workspace passaram no [CI #49925979490](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49925979490), SHA `f8f635e51e302012e9838a858b1f9402c7475dea`; cargo-deny, build nativo/WASM, Chromium e artefato também passaram.
+**Tarefa 0.3.2 concluída:** `Tick`, `TickRate` e `SimulationClock` implementam relógio lógico configurável e determinístico, com tempo injetado e sem wall clock. CI #49925979490: 11 testes passaram; fmt, Clippy, cargo-deny, build nativo/WASM e Chromium passaram.
 
-**Subtarefas da tarefa ativa 0.3.3:**
-- [ ] 0.3.3.1 Definir semântica de ticks pendentes versus simulados.
-- [ ] 0.3.3.2 Definir limite configurável e validado de ticks por frame, sem default arbitrário.
-- [ ] 0.3.3.3 Implementar consumo limitado e excedente observável.
-- [ ] 0.3.3.4 Definir política para atraso persistente/aba inativa sem descarte silencioso.
-- [ ] 0.3.3.5 Testar atraso, pico, limite, retomada e ausência de perda/duplicação.
-- [ ] 0.3.3.6 Rodar fmt, Clippy, testes, build nativo e WASM.
-- [ ] 0.3.3.7 Revisar teto e determinismo.
+**Tarefa 0.3.3 concluída:** `CatchUpLimit`, `FrameBudget`, ticks pendentes e `SimulationClock::consume` limitam o trabalho por frame sem descartar backlog. Doze testes passaram no [CI #49926524473](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49926524473), SHA `38878a1f9afc77539b45fba5872998f77af8f21b`; fmt, Clippy, cargo-deny, build nativo/WASM, Chromium e artefato também passaram.
 
-**Arquivos previstos:** contratos de tempo em `engine/crates/aa_engine_core/src/lib.rs` (ou módulo dedicado) e documentação.
+Política de atraso: ticks pendentes são preservados e drenados dentro do orçamento de cada frame. Em perda de foco/aba inativa, o adaptador de plataforma deverá suspender a amostragem e reiniciar a referência temporal ao retomar, para não acumular o período suspenso. Integração fica para 0.3.5/0.8.
 
-**Aceite:** limite de trabalho por frame; ticks excedentes contabilizados; sem perda/duplicação; testes determinísticos.
+**Subtarefas da tarefa ativa 0.3.4:**
+- [ ] 0.3.4.1 Definir resultado de frame: ticks, backlog e alpha de interpolação.
+- [ ] 0.3.4.2 Definir ordem FixedUpdate → Update → Render, sem gameplay.
+- [ ] 0.3.4.3 Separar dados interpolados de apresentação do estado autoritativo.
+- [ ] 0.3.4.4 Definir renderização enquanto backlog existe, sem alterar/descartar ticks.
+- [ ] 0.3.4.5 Testar ordem, alpha e invariância da simulação com FPS variável.
+- [ ] 0.3.4.6 Rodar fmt, Clippy, testes, build nativo e WASM.
+- [ ] 0.3.4.7 Revisar fronteiras core/sim/render e registrar evidência.
+
+**Arquivos previstos:** contratos em `aa_engine_core`, integração headless em `aa_engine_sim` e testes.
+
+**Aceite:** simulação avança somente em ticks fixos; Update/Render não alteram tick autoritativo; interpolação não mutante.
 
 ## Histórico e aceite da etapa 0.1
 - [x] 0.1.5.1 Registrar fronteiras de crates e dependências permitidas.
