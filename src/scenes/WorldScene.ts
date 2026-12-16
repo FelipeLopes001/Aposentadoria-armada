@@ -104,6 +104,7 @@ export class WorldScene extends Phaser.Scene {
   private toggleInventory(): void {
     if (this.inventory.isOpen()) this.inventory.close();
     else this.inventory.open(this.state);
+    this.playerInput.setUiCaptured(this.inventory.isOpen());
   }
 
   private async persist(): Promise<void> {
