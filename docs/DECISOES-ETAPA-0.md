@@ -27,5 +27,5 @@ Aprovado o pacote não significa que testes ou execução já passaram. Resultad
 - O sistema antigo de save em localStorage foi mantido sem alteração; migração completa não faz parte do snapshot mínimo.
 - Vitest, Playwright, typecheck e build passaram no run `49703306972` (commit `1245c4075b36ec0dff9d93c2a3075cc735f2a08c`).
 - Playwright validou desktop e viewport/touch mobile emulado, inclusive redimensionamento/orientação.
-- O job de publicação GitHub Pages permanece falhando antes de iniciar etapas; não foi possível confirmar o deploy.
+- O job de publicação GitHub Pages permanece falhando antes de iniciar etapas; build e upload passam. A hipótese mais provável é a regra de proteção do ambiente `github-pages` não permitir a branch de trabalho.
 - A validação em aparelho físico permanece pendente. Esses dois pontos estão descritos em `docs/TAREFA-ATIVA.md`.
