@@ -124,3 +124,20 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - A instalação/execução do SpriteKiln real não pôde ser feita neste ambiente por indisponibilidade de rede no terminal.
 - A especificação YAML autoral do protagonista ainda não foi criada; nenhuma imagem foi gerada/aprovada e nenhum asset foi integrado ao jogo.
 - Subtarefa 2.3 permanece em andamento; o checklist não foi marcado como concluído.
+
+
+## 16 de dezembro de 2026 — Plano 2.3: primeira especificação do protagonista aprovada e submetida à geração
+
+### Direção aprovada
+- O usuário aprovou o documento diretor do protagonista: aparência adulta, cabelo castanho-escuro, porte atlético moderado, olho esquerdo cego com cicatriz facial marcante, outras cicatrizes nos braços/peito/costas e roupa de fazendeiro com jaqueta jeans, camiseta de gola quadriculada, calça jeans, botas, chapéu de palha e trigo na boca.
+- As cicatrizes do tronco foram modeladas na base corporal para que as roupas possam ocultá-las; mangas foram pensadas com antebraços expostos para mostrar cicatrizes de braço.
+
+### Especificação
+- Substituída a interpretação antiga de roupa verde/cinto por materiais autorais de pele, camisa, denim, couro, palha, trigo, padrão quadriculado e cicatriz.
+- Removidos espada, casaco genérico, cinto e animação de ataque do template; preservados repouso/caminhada e oito direções.
+- Partes de roupa e acessórios foram separadas como peças na spec. A exportação atual é um atlas composto; a separação real em camadas de runtime ainda precisa de validação/etapa própria antes de afirmar troca dinâmica de equipamentos.
+
+### Validação pendente
+- O commit da especificação aciona o workflow Generate pixel-art sprites via evento push.
+- Ainda não há evidência de validação/render concluídos nem inspeção do PNG/JSON; portanto 2.3 permanece em andamento e nenhum asset foi integrado.
+- Próximo: acompanhar workflow, corrigir erros de spec, inspecionar pose/atlas/QA em escala nativa e escala de jogo, iterar e pedir aceite visual.

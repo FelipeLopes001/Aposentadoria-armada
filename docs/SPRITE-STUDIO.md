@@ -14,7 +14,7 @@ O SpriteKiln modela personagens e props por especificações declarativas, rende
 
 - `requirements-sprites.txt`: versão da ferramenta fixada para builds reproduzíveis.
 - `tools/sprite-studio/generate.py`: valida a especificação, gera pose de contato, renderiza animações e verifica que PNG e JSON foram produzidos.
-- `.github/workflows/generate-sprites.yml`: pipeline manual isolada do build do jogo; publica os arquivos gerados como artefato.
+- `.github/workflows/generate-sprites.yml`: pipeline manual e automática por push das especificações do protagonista, isolada do build do jogo; publica os arquivos gerados como artefato.
 - `art/specs/`: especificações autorais, materiais, kits e paletas.
 - `art/generated/`: destino futuro dos assets aprovados para integração; arquivos brutos de trabalho permanecem nas pastas `out/` de cada especificação.
 
@@ -28,7 +28,7 @@ O usuário aprovou a direção visual global. Ela foi registrada em `spritekiln.
 - Contorno seletivo, shading soft, linhas de profundidade, highlights, sem dithering, luz classic superior-esquerda.
 - Animação fluida; caminhada com oito quadros e repouso com seis a oito.
 
-A paleta `gothic` permanece como base técnica da ferramenta; materiais do protagonista recebem rampas autorais quentes. A aparência do protagonista nesta primeira spec é uma interpretação visual de trabalho para inspeção, não uma aprovação final do personagem.
+A paleta `gothic` permanece como base técnica da ferramenta; materiais do protagonista recebem rampas autorais quentes. O documento diretor do protagonista foi aprovado pelo usuário em 16/12/2026; a primeira spec derivada dele está em validação, não sendo ainda uma aprovação visual do sprite.
 
 ## Direção de arte inicial
 

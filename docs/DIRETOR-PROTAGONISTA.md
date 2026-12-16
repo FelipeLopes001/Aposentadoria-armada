@@ -1,6 +1,6 @@
 # Modo Diretor — protagonista
 
-**Estado:** direção física confirmada pelo usuário; proposta visual consolidada para aprovação final antes da especificação executável e da geração.
+**Estado:** documento diretor aprovado pelo usuário em 16/12/2026; especificação YAML inicial produzida; geração técnica e revisão visual em andamento.
 
 ## O que o teste comprovou
 
@@ -116,11 +116,11 @@ As cicatrizes do peito e das costas não devem ser desenhadas por cima da roupa.
 
 - [x] Pipeline Sprite Studio/SpriteKiln criada e executada com sucesso em teste técnico.
 - [x] Direção física e roupa cotidiana definidas pelo usuário.
-- [~] Consolidar e aprovar este documento diretor.
-- [ ] Atualizar a especificação YAML a partir deste documento aprovado.
-- [ ] Gerar primeiro protótipo restrito pelo workflow Sprite Studio no GitHub Actions.
+- [x] Consolidar e aprovar este documento diretor.
+- [x] Atualizar a especificação YAML inicial a partir do documento aprovado.
+- [~] Validar e gerar o primeiro protótipo pelo workflow Sprite Studio no GitHub Actions.
 - [ ] Inspecionar previews/atlas em escala nativa e escala de jogo; corrigir divergências.
 - [ ] Gerar a versão completa e validar camadas, direções, animações e QA.
 - [ ] Obter aprovação visual do usuário antes de integrar no jogo.
 
-**Gate atual:** nenhuma nova geração foi iniciada. A especificação executável e o workflow de geração aguardam aprovação deste documento diretor.
+**Gate atual:** documento aprovado; YAML inicial submetido à validação/geração automatizada. A arte continua sem aprovação visual até inspeção dos artefatos e aceite do usuário.

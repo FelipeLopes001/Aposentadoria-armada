@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 2: personagem, mundo e interface
 
-**Status:** Plano 2.2 concluído; subtarefa 2.3 em andamento — pipeline real comprovada; direção física do protagonista confirmada; documento diretor consolidado aguardando aprovação.  
+**Status:** Plano 2.2 concluído; subtarefa 2.3 em andamento — pipeline real comprovada; direção física do protagonista confirmada; documento diretor aprovado; YAML inicial submetido à geração/validação.  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
 **Plano detalhado:** [PLANO-2.md](PLANO-2.md)  
@@ -11,7 +11,7 @@
 
 - [x] 2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.
 - [x] 2.2 — Projeto de integração da cena jogável; arquitetura nova modular aprovada.
-- [~] 2.3 — Arte original do protagonista (pipeline real validada; aparência física e traje definidos; documento diretor aguardando aprovação; geração final ainda não iniciada).
+- [~] 2.3 — Arte original do protagonista (pipeline real validada; aparência física e traje definidos; documento diretor aprovado; geração inicial em validação, sem aceite visual).
 - [ ] 2.4 — Controlador e animações do personagem.
 - [ ] 2.5 — Controles desktop e touch.
 - [ ] 2.6 — Câmera e limites do mundo.
@@ -40,11 +40,11 @@
 - docs/SPRITE-STUDIO.md — direção de arte e fluxo de QA.
 - art/specs/README.md — estrutura das especificações autorais.
 - spritekiln.toml — estilo global aprovado, densidade, câmera e destino de exportação.
-- art/specs/characters/protagonist/protagonist.yaml — ainda contém a interpretação visual técnica antiga; não deve ser gerada nem integrada até ser substituída com base no documento diretor aprovado.
+- art/specs/characters/protagonist/protagonist.yaml — foi substituída pela primeira especificação baseada no documento diretor aprovado; aguarda validação SpriteKiln e inspeção dos artefatos.
 - Workflow real [49717332437](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49717332437) concluído com sucesso; artefato de teste continha PNG/JSON, previews, mapas auxiliares e QA.
 - O usuário confirmou: aparência adulta, porte atlético moderado, cabelo castanho-escuro e rosto simples/sereno; adicionou olho esquerdo cego com cicatriz marcante atravessando a região, além de cicatrizes nos braços, peito e costas.
 - O usuário definiu o traje cotidiano: jaquetinha jeans, camiseta com gola quadriculada, calça jeans, botas, chapéu de palha e talo de trigo na boca.
-- O documento diretor consolida materiais, paleta proposta, camadas, oclusão e critérios de aceite. A proposta detalhada aguarda aprovação antes de atualizar YAML e iniciar geração.
+- O documento diretor consolida materiais, paleta proposta, camadas, oclusão e critérios de aceite. A proposta detalhada foi aprovada pelo usuário; YAML inicial atualizado e workflow automático acionado pelo commit.
 
 ## Limites
 

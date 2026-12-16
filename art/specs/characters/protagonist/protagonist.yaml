@@ -3,9 +3,7 @@ spritekiln: 1
 name: protagonist
 kind: character
 extends: humanoid
-remove:
-  - use.sword
-  - parts.coat
+remove: [use.sword, parts.coat, parts.belt, animations.attack]
 size: 64
 directions: 8
 mirror: false
@@ -14,51 +12,175 @@ camera: {pitch: 38, scale: 0.03667, center: [0, 0.95, 0]}
 shadow: {rx: 10, ry: 3.5, alpha: 105}
 
 brief:
-  summary: "Protagonista humano de Aposentadoria Armada: antigo grande herói que deixou a vida de aventuras e agora vive uma rotina rural acolhedora. Esta é a primeira interpretação visual de trabalho, não um design final aprovado."
-  head: "Rosto simples e legível, cabelo castanho escuro curto e organizado; expressão serena e experiente."
+  summary: "Protagonista de Aposentadoria Armada: antigo grande herói, agora vivendo uma rotina rural. Homem adulto de porte atlético moderado, com roupa cotidiana de fazendeiro, marcas antigas de batalha e expressão serena."
+  head: "Rosto simples e maduro, cabelo castanho-escuro curto e organizado. O olho esquerdo é cego e atravessado por uma cicatriz antiga bem marcada; o olho direito permanece normal. Usa chapéu de palha e mantém um pequeno talo de trigo no canto da boca."
   must_keep:
-    - "silhueta humana adulta, atlética mas sem exagero heroico"
-    - "cabelo castanho escuro reconhecível nas oito direções"
-    - "roupa rural prática em verde natural e tons de terra"
-    - "botas e cinto de couro marrom"
+    - "aparência humana adulta e atlética moderada, sem exagero heroico"
+    - "cabelo castanho-escuro curto"
+    - "olho esquerdo cego e cicatriz facial atravessando sua região"
+    - "jaqueta jeans azul sobre camiseta clara com gola quadriculada"
+    - "calça jeans azul e botas marrons"
+    - "chapéu de palha e talo de trigo na boca"
+    - "cicatrizes antigas nos braços, peito e costas"
   simplify:
-    - "sem armadura ou armas nesta versão cotidiana"
-    - "sem pequenos acessórios que virem ruído em 48 px"
-    - "sem detalhes faciais abaixo da escala legível"
+    - "sem barba ou bigode"
+    - "sem armadura, armas, cinto chamativo ou acessórios extras"
+    - "padrões e costuras simplificados para leitura em 48 px"
+    - "sem sangue, feridas abertas ou aparência de lesão recente"
 
 materials:
-  skin: {ramp: ["#4b2d25", "#87533e", "#bd8060", "#e0aa83", "#f0c8a4"], gamma: 0.75}
-  cloth: {ramp: ["#263a2b", "#3d5940", "#5f7c50", "#8da36b", "#b6c58b"]}
-  leather: {ramp: ["#302018", "#513322", "#765034", "#9b7048", "#c19a68"], bands: [1, 3]}
-  hair: {ramp: ["#211a18", "#342521", "#50372b", "#76513a", "#987052"]}
-  steel: {ramp: ["#34383a", "#555e5e", "#7e8983", "#b0b8a7", "#d8d9c4"], finish: metal}
+  skin: {ramp: ["#4b2d25", "#87533e", "#bd8060", "#e0aa83", "#f0c8a4"], gamma: 0.75, finish: soft}
+  shirt: {ramp: ["#8d7964", "#c2ad91", "#e3d4bb", "#f2e8d7"], finish: matte}
+  denim: {ramp: ["#202d45", "#344b6d", "#4e6d91", "#7894b1", "#a8bbca"], finish: matte}
+  leather: {ramp: ["#302018", "#513322", "#765034", "#9b7048", "#c19a68"], bands: [1, 3], finish: soft}
+  hair: {ramp: ["#171311", "#29201d", "#403029", "#604735", "#806044"], finish: matte}
+  straw: {ramp: ["#70502a", "#a87832", "#c99a45", "#e2bd68", "#f1d993"], finish: matte}
+  hatband: {ramp: ["#4b3023", "#70452d", "#9b6840", "#c18b55"], finish: matte}
+  wheat: {ramp: ["#98702e", "#c2943d", "#e0bd59", "#f3dc86"], finish: matte}
+  plaid: {ramp: ["#713c2d", "#a85c42", "#d49a70", "#ead7b7"], finish: matte}
+  scar: {ramp: ["#684238", "#9b6654", "#c28a70"], bands: [1, 2], finish: matte, line: false}
+  blind_eye: {ramp: ["#77736c", "#a9a69d", "#d5d1c7", "#e9e5dc"], bands: [1, 3], finish: matte, line: false}
+
+use:
+  - {kit: hat, as: straw_hat, at: head, with: {brim: 0.34, crown: 0.18, droop: 0.015, tilt: -0.38, seat: 0.26, band: true}, materials: {leather: straw, cloth: hatband}}
 
 parts:
-  shirt_collar:
-    material: cloth
+  torso:
+    material: skin
+    space: pelvis
+    blend: 0.06
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0], r: [0.19, 0.13, 0.14]}
+      - ellipsoid: {c: [0, 0.25, 0.0], r: [0.18, 0.16, 0.13]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.25, 0.16, 0.15]}
+  shirt_body:
+    material: shirt
+    space: pelvis
+    blend: 0.045
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0.005], r: [0.193, 0.132, 0.145]}
+      - ellipsoid: {c: [0, 0.25, 0.005], r: [0.184, 0.164, 0.135]}
+      - ellipsoid: {c: [0, 0.45, 0.005], r: [0.253, 0.164, 0.155]}
+  jacket_back:
+    material: denim
+    space: pelvis
+    blend: 0.04
+    prims:
+      - ellipsoid: {c: [0, 0.25, -0.112], r: [0.205, 0.22, 0.045]}
+  jacket_front_L:
+    material: denim
     space: pelvis
     prims:
-      - ellipsoid: {c: [0, 0.48, 0.105], r: [0.12, 0.045, 0.035]}
-  belt_buckle:
-    material: steel
+      - box: {c: [0.105, 0.265, 0.126], half: [0.075, 0.205, 0.028], rot: [0, 0, -0.05]}
+  jacket_front_R:
+    material: denim
     space: pelvis
     prims:
-      - box: {c: [0, 0.145, 0.198], half: [0.045, 0.025, 0.012]}
-  boot_trim_L:
+      - box: {c: [-0.105, 0.265, 0.126], half: [0.075, 0.205, 0.028], rot: [0, 0, 0.05]}
+  jacket_yoke:
+    material: denim
+    space: pelvis
+    prims:
+      - ellipsoid: {c: [0, 0.43, 0.015], r: [0.245, 0.075, 0.14]}
+  arm_L:
+    material: skin
+    blend: 0.025
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.085}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.067, 0.052]}
+      - cone: {a: "@elbow_L", b: "@wrist_L", r: [0.052, 0.045]}
+  jacket_sleeve_L:
+    material: denim
+    blend: 0.025
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.087}
+      - cone: {a: "@shoulder_L", b: "lerp(@shoulder_L, @elbow_L, 0.58)", r: [0.078, 0.061]}
+  hand_L:
+    material: skin
+    space: wrist_L
+    prims:
+      - sphere: {c: [0, 0, 0.04], r: 0.055}
+  leg_L:
+    material: skin
+    blend: 0.025
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.09, 0.068]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.068, 0.052]}
+  jeans_L:
+    material: denim
+    blend: 0.025
+    prims:
+      - cone: {a: "@hip_L", b: "@knee_L", r: [0.098, 0.076]}
+      - cone: {a: "@knee_L", b: "@ankle_L", r: [0.076, 0.06]}
+  shirt_collar_L:
+    material: plaid
+    space: pelvis
+    prims:
+      - box: {c: [0.052, 0.475, 0.145], half: [0.052, 0.022, 0.018], rot: [0, 0, -0.25]}
+  shirt_collar_R:
+    material: plaid
+    space: pelvis
+    prims:
+      - box: {c: [-0.052, 0.475, 0.145], half: [0.052, 0.022, 0.018], rot: [0, 0, 0.25]}
+  scar_chest:
+    material: scar
+    space: pelvis
+    prims:
+      - tube: {pts: [[-0.10, 0.31, 0.135], [-0.035, 0.27, 0.145], [0.035, 0.23, 0.14]], r: [0.012, 0.008]}
+  scar_back:
+    material: scar
+    space: pelvis
+    prims:
+      - tube: {pts: [[0.11, 0.39, -0.135], [0.045, 0.31, -0.145], [-0.02, 0.25, -0.14]], r: [0.013, 0.008]}
+      - tube: {pts: [[-0.11, 0.18, -0.13], [-0.045, 0.14, -0.14], [0.025, 0.12, -0.13]], r: [0.01, 0.007]}
+  scar_arm_L:
+    material: scar
+    space: torso_rot
+    prims:
+      - tube: {pts: ["lerp(@elbow_L, @wrist_L, 0.22) + [0, 0, 0.047]", "lerp(@elbow_L, @wrist_L, 0.48) + [0, 0, 0.052]", "lerp(@elbow_L, @wrist_L, 0.72) + [0, 0, 0.043]"], r: [0.012, 0.008]}
+  eye_L:
+    material: blind_eye
+    space: head
+    prims:
+      - extrude: {c: [0.078, 0.115, 0.092], rot: [0, 0.7, 0], depth: 0.04, profile: {rect: [0.017, 0.04], round: 0.008}}
+  scar_left_eye:
+    material: scar
+    space: head
+    prims:
+      - tube: {pts: [[0.035, 0.17, 0.125], [0.075, 0.115, 0.145], [0.11, 0.065, 0.125]], r: [0.014, 0.009]}
+  wheat_stem:
+    material: wheat
+    space: head
+    prims:
+      - tube: {pts: [[-0.015, 0.045, 0.14], [-0.085, 0.055, 0.15], [-0.16, 0.065, 0.14]], r: [0.008, 0.005]}
+      - cone: {a: [-0.16, 0.065, 0.14], b: [-0.205, 0.105, 0.135], r: [0.022, 0.002]}
+  boot_L:
     material: leather
     space: sole_L
+    blend: 0.03
     prims:
-      - cylinder: {a: [0, 0.015, 0], b: [0, 0.045, 0], r: 0.061}
+      - cone: {a: [0, 0.10, 0], b: [0, -0.02, 0.0], r: [0.065, 0.065]}
+      - ellipsoid: {c: [0, -0.04, 0.05], r: [0.065, 0.045, 0.11]}
 
 review:
   keep:
+    blind_left_eye:
+      materials: [blind_eye]
+      parts: [eye_L]
+    scar_over_left_eye:
+      materials: [scar]
+      parts: [scar_left_eye]
+    denim_farmer_jacket:
+      materials: [denim]
+      parts: [jacket_back, jacket_front_L, jacket_front_R, jacket_sleeve_L]
+    straw_hat:
+      materials: [straw]
+      parts: [straw_hat_brim, straw_hat_crown]
+    wheat_in_mouth:
+      materials: [wheat]
+      parts: [wheat_stem]
     dark_brown_hair:
       materials: [hair]
-    natural_green_clothing:
-      materials: [cloth]
-      parts: [torso, arm_L, leg_L]
-    warm_brown_leather_boots:
-      materials: [leather]
-      parts: [boot_L]
+      parts: [hair, fringe, lock_L, back]
     adult_human_silhouette:
       parts: [torso, arm_L, leg_L]

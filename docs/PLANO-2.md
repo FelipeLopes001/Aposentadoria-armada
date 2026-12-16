@@ -52,8 +52,10 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - A spec atual permanece um protótipo técnico genérico; não deve ser considerada design final nem ser integrada ao jogo.
 - O usuário confirmou aparência adulta, porte atlético moderado, cabelo castanho-escuro e rosto simples/sereno; acrescentou olho esquerdo cego com cicatriz marcante e outras cicatrizes nos braços, peito e costas.
 - O usuário definiu o traje cotidiano: jaquetinha jeans, camiseta com gola quadriculada, calça jeans, botas, chapéu de palha e talo de trigo na boca.
-- O documento diretor consolida a proposta visual, materiais, camadas e critérios de aceite; aguarda aprovação antes da atualização da spec e de qualquer nova geração.
-- Próximo: aprovar/ajustar o documento diretor, derivar a spec YAML e gerar protótipo pelo Sprite Studio/SpriteKiln no GitHub Actions. Portanto, 2.3 permanece em andamento.
+- O usuário aprovou o documento diretor em 16/12/2026.
+- A especificação YAML inicial foi refeita: corpo-base com cicatrizes, camiseta, painéis e mangas da jaqueta jeans, calça, botas, chapéu e trigo; olho esquerdo opaco/cego e cicatriz facial foram associados a peças dedicadas.
+- A especificação preserva as oito direções e as animações idle/walk herdadas; remove espada, casaco genérico, cinto e ataque do template.
+- O push da especificação aciona o workflow configurado. A revisão visual e a aprovação do usuário ainda são gates obrigatórios. Portanto, 2.3 permanece em andamento.
 
 ## Limites explícitos do Plano 2
 
