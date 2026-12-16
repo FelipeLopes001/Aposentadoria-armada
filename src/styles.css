@@ -120,3 +120,35 @@ canvas { display: block; image-rendering: pixelated; }
   .foundation-hud { padding: 10px; }
   .foundation-actions button { flex: 1 1 30%; padding-inline: 5px; }
 }
+
+
+/* Plano 2 — interface jogável */
+.game-toolbar { pointer-events: auto; }
+.tool-slot.empty { opacity: .48; cursor: default; border-style: dashed; }
+.inventory-panel {
+  display: flex; flex-direction: column; gap: 12px;
+  width: min(440px, calc(100vw - 24px)); max-height: min(78vh, 680px);
+  overflow: auto; padding: 16px; border: 2px solid #d2b477; border-radius: 14px;
+  background: rgba(23, 37, 29, .98); color: #fff0cf;
+  box-shadow: 0 14px 42px rgba(0,0,0,.62); font: 14px/1.4 system-ui, sans-serif;
+  pointer-events: auto;
+}
+.inventory-panel[hidden] { display: none; }
+.inventory-panel header { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#f4d17c; font-size:18px; }
+.inventory-panel button, .inventory-panel select, .inventory-panel input {
+  min-height: 38px; border: 1px solid #8eaa78; border-radius: 8px;
+  background: #304b34; color: #fff0cf; padding: 7px 10px; font: inherit;
+}
+.inventory-panel header button { width:38px; font-size:22px; }
+.inventory-search, .inventory-category { display:flex; flex-direction:column; gap:5px; color:#d9c9a8; }
+.inventory-search input { width:100%; }
+.inventory-count { margin:0; color:#c7d4b7; font-size:12px; }
+.inventory-items { display:grid; gap:6px; }
+.inventory-item { display:grid; grid-template-columns:1fr auto 38px; gap:8px; align-items:center; padding:8px 10px; border:1px solid #526b48; border-radius:8px; background:#263b2c; }
+.inventory-item b { color:#f4d17c; font-variant-numeric:tabular-nums; }
+.inventory-item button { min-height:32px; padding:2px; font-size:18px; color:#f4d17c; }
+.inventory-empty { margin:0; padding:14px; color:#c7d4b7; text-align:center; }
+@media (max-width:520px) {
+  .inventory-panel { padding:12px; max-height:74vh; }
+  .inventory-item { grid-template-columns:1fr auto 34px; }
+}
