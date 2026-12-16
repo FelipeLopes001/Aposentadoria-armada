@@ -439,3 +439,85 @@ A pesquisa documental não substitui auditoria automatizada no workspace real, q
 - Atlas de imagens: https://docs.rs/image-atlas/latest/image_atlas/ ; https://docs.rs/texture_packer/latest/texture_packer/ ; https://docs.rs/atlaspack/latest/atlaspack/
 - Postcard: https://docs.rs/postcard/latest/postcard/
 - Rust/WASM target: https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html
+
+
+### 0.1.5 — Fronteiras de crates, contratos e convenções (proposta técnica)
+
+**Estado:** proposta estruturada para revisão; não é ainda uma decisão arquitetural aprovada.
+
+#### 0.1.5.1 — Fronteiras de crates propostas
+
+Para evitar fragmentação prematura, a primeira versão do workspace deve começar com seis crates de produção e dois executáveis finos por target:
+
+| Crate | Responsabilidade | Pode depender de | Não pode depender de |
+|---|---|---|---|
+| `aa_engine_core` | IDs, tipos matemáticos básicos, tempo lógico, eventos, erros, configuração e contratos sem I/O | bibliotecas pequenas e portáveis, se justificadas | Macroquad, DOM, filesystem, ECS concreto, áudio, APIs de SO |
+| `aa_engine_sim` | mundo headless, entidades/componentes, sistemas, comandos e atualização fixa | `aa_engine_core`, implementação ECS selecionada | renderer, janela, DOM, armazenamento concreto |
+| `aa_engine_render` | comandos/abstrações de desenho, câmera, sprites, atlas visual, camadas e apresentação | `aa_engine_core`; adaptador Macroquad isolado | regras de gameplay, filesystem direto, APIs web |
+| `aa_engine_assets` | catálogo, handles de assets, metadados, validação, cache e carregamento por adaptadores | `aa_engine_core`, parser/serialização portável | gameplay, renderer concreto, APIs de SO no núcleo |
+| `aa_engine_platform` | adaptadores de janela, input físico, relógio de parede, áudio e armazenamento | `aa_engine_core`, backends por target | regras de gameplay; acesso direto do sim às APIs da plataforma |
+| `aa_game` | composição do jogo, regras, cenas, dados e sistemas específicos do GDD | core, sim, contratos de render/assets e serviços abstratos | Macroquad, DOM, filesystem ou detalhes de implementação do backend |
+| `aa_desktop` | inicialização nativa e montagem dos adaptadores | game + adaptadores nativos | regras duplicadas de gameplay |
+| `aa_web` | inicialização browser/WASM e montagem dos adaptadores web | game + adaptadores web | regras duplicadas de gameplay |
+
+Os adaptadores concretos podem começar dentro de `aa_engine_render` e `aa_engine_platform` em módulos privados. Só separar em crates adicionais quando uma necessidade de compilação/feature/licença ou isolamento de dependência justificar.
+
+**Grafo permitido (alto nível):**
+- `core` é a base e não conhece outros crates do projeto.
+- `sim` depende de `core` e da interface ECS escolhida; não chama render ou plataforma.
+- `assets` depende de `core`; fornece handles/metadados para os consumidores.
+- `render` depende de `core` e recebe dados/handles, mas não controla a simulação.
+- `platform` implementa contratos definidos no core e entrega eventos/serviços aos executáveis.
+- `game` compõe simulação, conteúdo e apresentação sem conhecer APIs concretas.
+- `desktop` e `web` são raízes de composição e os únicos lugares autorizados a escolher adaptadores por target.
+
+#### 0.1.5.2 — Contratos e tipos fundamentais propostos
+
+- IDs de entidade: tipo opaco com índice e geração; não expor índice como identidade estável persistida.
+- Tempo de simulação: contador inteiro de ticks e duração fixa configurada; relógio de parede fica no adaptador/runtime. Sistemas headless recebem avanço explícito.
+- Eventos: tipos de domínio sem referências a janela/DOM; eventos transitórios separados de comandos que alteram o mundo.
+- Erros: erros tipados no núcleo; mensagens/logs no limite da aplicação; nenhuma dependência obrigatória de console web.
+- Assets: handles opacos e metadados validados; gameplay não abre arquivos nem constrói URLs.
+- Input: ações abstratas (por exemplo, movimento/interação) no jogo; teclas, mouse e toque são traduzidos no adaptador.
+- Persistência: contrato de bytes/documentos versionados e validadores separados; o formato do save e a migração dos saves legados permanecem fora desta decisão.
+
+#### 0.1.5.3 — Convenções de coordenadas e unidades propostas
+
+- Mundo 2D em unidades de pixel lógico: 1 unidade de mundo representa 1 pixel lógico; o tamanho de referência de tile do GDD é 32×32 unidades, sem obrigar todos os elementos a estarem alinhados à grade.
+- Eixos: X cresce para a direita; Y cresce para baixo; origem de mapa no canto superior esquerdo.
+- Posição de entidade: ponto de referência explicitamente definido por componente (pivô/anchor), nunca inferido do tamanho do sprite.
+- Retângulos: representar por mínimo e máximo (ou origem + tamanho com conversão centralizada); evitar misturar retângulo de tela e retângulo de mundo no mesmo tipo.
+- Câmera: posição/zoom no espaço de mundo; viewport e escala de saída pertencem à apresentação.
+- Tempo: simulação usa ticks inteiros e delta fixo; render usa delta independente e não altera estado autoritativo.
+- Ângulos: radianos internamente; conversão para graus apenas em ferramentas/formatos de conteúdo que exijam.
+- Física/colisão: unidades de mundo coerentes; velocidade em unidades de mundo por segundo e aceleração em unidades de mundo por segundo ao quadrado, se necessária.
+- Cor: formato explícito e linear/sRGB definido na fronteira do renderer; não misturar valores de cor de UI com bytes de textura sem conversão.
+- Determinismo: evitar floats dependentes de ordem não determinística em decisões críticas; seed de RNG e ordem de sistemas explícitas.
+
+Essas convenções são propostas para discussão. O tamanho de tile de referência de 32×32 vem do GDD; não significa que todos os mapas/objetos sejam limitados a tiles.
+
+#### 0.1.5.4 — Política de dependências e targets proposta
+
+1. Dependências de produção devem ter justificativa ligada a requisito do GDD e responsável arquitetural.
+2. Fixar versões no Cargo.lock; upgrades deliberados em commits isolados.
+3. Separar features por target com `cfg`/features; código de core/sim deve compilar sem APIs de sistema.
+4. Não habilitar features default de bibliotecas sem revisar dependências transitivas e impacto WASM.
+5. Macroquad permanece atrás do adaptador de render/janela; seus tipos não atravessam contratos de `aa_game` ou `aa_engine_sim`.
+6. ECS permanece isolado em `aa_engine_sim`; `bevy_ecs` é candidato, não decisão final. O baseline próprio atual é somente microbenchmark.
+7. Usar Serde apenas nas fronteiras de dados que precisem serialização; não serializar diretamente structs internas da ECS como save.
+8. Rodar `cargo fmt --check`, `cargo clippy`, testes nativos, check WASM, `cargo tree` e auditoria de licença/vulnerabilidade no CI.
+9. Cada dependência crítica deve ter alternativa e custo de substituição documentados.
+10. Evitar plugins de editor, reflexão ou hot reload como dependências obrigatórias da primeira versão.
+
+#### 0.1.5.5 — Revisão contra o GDD e critérios de aceite
+
+A proposta mantém a simulação independente do renderer, dá suporte a mapas por regiões/chunks, assets com metadados, input desktop/toque, serviços específicos por target e testes headless. Não define mecânicas, progressão, balanceamento, layout de mapa nem conteúdo que não conste no GDD.
+
+Antes de marcar 0.1.5 como concluída:
+- [ ] revisar se o grafo de dependências é implementável sem ciclos;
+- [ ] validar quais contratos precisam estar em `core` e quais devem ficar no crate responsável;
+- [ ] conferir unidades/coordenadas com os dados reais de mapa e sprites do projeto;
+- [ ] decidir se o ECS fica como dependência isolada ou se exige protótipo de ergonomia adicional;
+- [ ] registrar ADRs aprovados e lista explícita de decisões adiadas;
+- [ ] obter aprovação técnica do usuário antes de criar o workspace definitivo em 0.2.
+
