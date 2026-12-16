@@ -447,6 +447,8 @@ A pesquisa documental não substitui auditoria automatizada no workspace real, q
 
 #### 0.1.5.1 — Fronteiras de crates propostas
 
+- [x] Proposta inicial de responsabilidades e dependências registrada.
+
 Para evitar fragmentação prematura, a primeira versão do workspace deve começar com seis crates de produção e dois executáveis finos por target:
 
 | Crate | Responsabilidade | Pode depender de | Não pode depender de |
@@ -473,6 +475,8 @@ Os adaptadores concretos podem começar dentro de `aa_engine_render` e `aa_engin
 
 #### 0.1.5.2 — Contratos e tipos fundamentais propostos
 
+- [x] Contratos e tipos fundamentais propostos registrados.
+
 - IDs de entidade: tipo opaco com índice e geração; não expor índice como identidade estável persistida.
 - Tempo de simulação: contador inteiro de ticks e duração fixa configurada; relógio de parede fica no adaptador/runtime. Sistemas headless recebem avanço explícito.
 - Eventos: tipos de domínio sem referências a janela/DOM; eventos transitórios separados de comandos que alteram o mundo.
@@ -482,6 +486,8 @@ Os adaptadores concretos podem começar dentro de `aa_engine_render` e `aa_engin
 - Persistência: contrato de bytes/documentos versionados e validadores separados; o formato do save e a migração dos saves legados permanecem fora desta decisão.
 
 #### 0.1.5.3 — Convenções de coordenadas e unidades propostas
+
+- [x] Convenções iniciais documentadas; confirmação final depende da revisão dos dados de conteúdo.
 
 - Mundo 2D em unidades de pixel lógico: 1 unidade de mundo representa 1 pixel lógico; o tamanho de referência de tile do GDD é 32×32 unidades, sem obrigar todos os elementos a estarem alinhados à grade.
 - Eixos: X cresce para a direita; Y cresce para baixo; origem de mapa no canto superior esquerdo.
@@ -497,6 +503,8 @@ Os adaptadores concretos podem começar dentro de `aa_engine_render` e `aa_engin
 Essas convenções são propostas para discussão. O tamanho de tile de referência de 32×32 vem do GDD; não significa que todos os mapas/objetos sejam limitados a tiles.
 
 #### 0.1.5.4 — Política de dependências e targets proposta
+
+- [x] Política inicial de dependências e targets registrada.
 
 1. Dependências de produção devem ter justificativa ligada a requisito do GDD e responsável arquitetural.
 2. Fixar versões no Cargo.lock; upgrades deliberados em commits isolados.
@@ -514,7 +522,7 @@ Essas convenções são propostas para discussão. O tamanho de tile de referên
 A proposta mantém a simulação independente do renderer, dá suporte a mapas por regiões/chunks, assets com metadados, input desktop/toque, serviços específicos por target e testes headless. Não define mecânicas, progressão, balanceamento, layout de mapa nem conteúdo que não conste no GDD.
 
 Antes de marcar 0.1.5 como concluída:
-- [ ] revisar se o grafo de dependências é implementável sem ciclos;
+- [x] revisar se o grafo de dependências é implementável sem ciclos;
 - [ ] validar quais contratos precisam estar em `core` e quais devem ficar no crate responsável;
 - [ ] conferir unidades/coordenadas com os dados reais de mapa e sprites do projeto;
 - [ ] decidir se o ECS fica como dependência isolada ou se exige protótipo de ergonomia adicional;
