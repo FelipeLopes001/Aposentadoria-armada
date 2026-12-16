@@ -5,8 +5,7 @@ pub const ENGINE_NAME: &str = "Aposentadoria Armada Engine";
 /// Configuração global da engine.
 ///
 /// A estrutura começa sem opções porque frequência de simulação, limites de
-/// catch-up e políticas de tempo serão definidas nas subtarefas do relógio.
-/// O atributo non_exhaustive permite adicionar opções sem quebrar consumidores.
+/// catch-up e políticas de tempo são configurados nos contratos específicos.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct EngineConfig {}
@@ -89,7 +88,7 @@ impl EngineLifecycle {
     }
 }
 
-/// Número lógico de atualizações da simulação, independente de FPS.
+/// Número lógico de atualizações efetivamente processadas pela simulação.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Tick(u64);
 
@@ -117,30 +116,78 @@ impl TickRate {
     }
 }
 
-/// Erros do relógio lógico.
+/// Limite máximo de ticks que podem ser processados em um frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CatchUpLimit(core::num::NonZeroU32);
+
+impl CatchUpLimit {
+    pub fn new(max_ticks_per_frame: u32) -> Result<Self, ClockError> {
+        core::num::NonZeroU32::new(max_ticks_per_frame)
+            .map(Self)
+            .ok_or(ClockError::ZeroCatchUpLimit)
+    }
+
+    #[must_use]
+    pub const fn max_ticks_per_frame(self) -> u32 {
+        self.0.get()
+    }
+}
+
+/// Orçamento criado uma vez por frame e consumido pelas atualizações daquele frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FrameBudget {
+    remaining: u32,
+}
+
+impl FrameBudget {
+    #[must_use]
+    pub const fn new(limit: CatchUpLimit) -> Self {
+        Self {
+            remaining: limit.max_ticks_per_frame(),
+        }
+    }
+
+    #[must_use]
+    pub const fn remaining(self) -> u32 {
+        self.remaining
+    }
+}
+
+/// Erros do relógio lógico e do orçamento de atualização.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ClockError {
     ZeroTickRate,
+    ZeroCatchUpLimit,
     TickCounterOverflow,
+    PendingTickOverflow,
 }
 
-/// Resultado de um avanço do relógio lógico.
+/// Resultado da injeção de tempo decorrido no relógio.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TickAdvance {
     pub ticks_due: u64,
+    pub pending_ticks: u64,
+    pub current_tick: Tick,
+}
+
+/// Resultado do consumo de ticks dentro do orçamento do frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TickConsumption {
+    pub ticks_processed: u32,
+    pub pending_ticks: u64,
     pub current_tick: Tick,
 }
 
 /// Relógio headless que recebe tempo decorrido do chamador.
 ///
 /// O acumulador usa unidades racionais de nanossegundo × frequência, evitando
-/// arredondar a duração de cada tick e acumular drift ao longo do tempo.
-/// Não consulta relógio de parede e não limita catch-up; esse limite pertence
-/// à camada de runtime (etapa 0.3.3).
+/// arredondar a duração de cada tick e acumular drift. O relógio não consulta
+/// wall clock e mantém ticks pendentes até que o runtime os consuma.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SimulationClock {
     rate: TickRate,
     tick: Tick,
+    pending_ticks: u64,
     accumulated_units: u128,
 }
 
@@ -150,6 +197,7 @@ impl SimulationClock {
         Self {
             rate,
             tick: Tick(0),
+            pending_ticks: 0,
             accumulated_units: 0,
         }
     }
@@ -160,31 +208,62 @@ impl SimulationClock {
     }
 
     #[must_use]
+    pub const fn pending_ticks(&self) -> u64 {
+        self.pending_ticks
+    }
+
+    #[must_use]
     pub const fn rate(&self) -> TickRate {
         self.rate
     }
 
-    /// Injeta uma duração e retorna quantos passos fixos ficaram disponíveis.
+    /// Injeta duração e acumula os ticks que ficaram devidos.
     ///
-    /// Em caso de overflow, o estado do relógio permanece inalterado.
+    /// Nenhum tick é considerado processado até passar por [Self::consume].
+    /// O excedente não é descartado; permanece pendente para frames seguintes.
     pub fn advance(&mut self, elapsed: core::time::Duration) -> Result<TickAdvance, ClockError> {
         const NANOS_PER_SECOND: u128 = 1_000_000_000;
 
         let added_units = elapsed.as_nanos() * u128::from(self.rate.ticks_per_second());
         let total_units = self.accumulated_units + added_units;
         let due = total_units / NANOS_PER_SECOND;
-        let due = u64::try_from(due).map_err(|_| ClockError::TickCounterOverflow)?;
-        let next_tick = self
-            .tick
-            .0
+        let due = u64::try_from(due).map_err(|_| ClockError::PendingTickOverflow)?;
+        let pending_ticks = self
+            .pending_ticks
             .checked_add(due)
-            .ok_or(ClockError::TickCounterOverflow)?;
+            .ok_or(ClockError::PendingTickOverflow)?;
 
         self.accumulated_units = total_units % NANOS_PER_SECOND;
-        self.tick = Tick(next_tick);
+        self.pending_ticks = pending_ticks;
 
         Ok(TickAdvance {
             ticks_due: due,
+            pending_ticks: self.pending_ticks,
+            current_tick: self.tick,
+        })
+    }
+
+    /// Processa somente os ticks cobertos pelo orçamento restante deste frame.
+    ///
+    /// O chamador deve criar um único [FrameBudget] por frame e compartilhá-lo
+    /// entre todas as chamadas de consumo daquele frame.
+    pub fn consume(&mut self, budget: &mut FrameBudget) -> Result<TickConsumption, ClockError> {
+        let available = self.pending_ticks.min(u64::from(budget.remaining));
+        let processed =
+            u32::try_from(available).map_err(|_| ClockError::TickCounterOverflow)?;
+        let next_tick = self
+            .tick
+            .0
+            .checked_add(u64::from(processed))
+            .ok_or(ClockError::TickCounterOverflow)?;
+
+        self.pending_ticks -= u64::from(processed);
+        self.tick = Tick(next_tick);
+        budget.remaining -= processed;
+
+        Ok(TickConsumption {
+            ticks_processed: processed,
+            pending_ticks: self.pending_ticks,
             current_tick: self.tick,
         })
     }
@@ -193,8 +272,8 @@ impl SimulationClock {
 #[cfg(test)]
 mod tests {
     use super::{
-        ClockError, EngineConfig, EngineError, EngineLifecycle, EngineState, SimulationClock, Tick,
-        TickRate,
+        CatchUpLimit, ClockError, EngineConfig, EngineError, EngineLifecycle, EngineState,
+        FrameBudget, SimulationClock, Tick, TickRate,
     };
     use core::time::Duration;
 
@@ -247,31 +326,57 @@ mod tests {
     }
 
     #[test]
-    fn tick_rate_rejects_zero_and_accepts_positive_values() {
-        assert_eq!(TickRate::new(0), Err(ClockError::ZeroTickRate));
-        assert_eq!(TickRate::new(60).unwrap().ticks_per_second(), 60);
+    fn stopped_lifecycle_is_terminal() {
+        let mut lifecycle = EngineLifecycle::new();
+        lifecycle.transition(EngineState::Stopping).unwrap();
+        lifecycle.transition(EngineState::Stopped).unwrap();
+
+        assert!(lifecycle.transition(EngineState::Running).is_err());
+        assert_eq!(lifecycle.state(), EngineState::Stopped);
     }
 
     #[test]
-    fn simulation_clock_waits_for_a_complete_fixed_step() {
+    fn tick_rate_and_catch_up_limit_reject_zero() {
+        assert_eq!(TickRate::new(0), Err(ClockError::ZeroTickRate));
+        assert_eq!(CatchUpLimit::new(0), Err(ClockError::ZeroCatchUpLimit));
+        assert_eq!(TickRate::new(60).unwrap().ticks_per_second(), 60);
+        assert_eq!(CatchUpLimit::new(4).unwrap().max_ticks_per_frame(), 4);
+    }
+
+    #[test]
+    fn simulation_clock_waits_for_a_complete_fixed_step_before_queuing() {
         let mut clock = SimulationClock::new(TickRate::new(10).unwrap());
 
         let first = clock.advance(Duration::from_millis(99)).unwrap();
         assert_eq!(first.ticks_due, 0);
+        assert_eq!(first.pending_ticks, 0);
         assert_eq!(first.current_tick, Tick(0));
 
         let second = clock.advance(Duration::from_millis(1)).unwrap();
         assert_eq!(second.ticks_due, 1);
-        assert_eq!(second.current_tick, Tick(1));
+        assert_eq!(second.pending_ticks, 1);
+        assert_eq!(second.current_tick, Tick(0));
+
+        let mut budget = FrameBudget::new(CatchUpLimit::new(1).unwrap());
+        let consumed = clock.consume(&mut budget).unwrap();
+        assert_eq!(consumed.ticks_processed, 1);
+        assert_eq!(consumed.current_tick, Tick(1));
     }
 
     #[test]
-    fn simulation_clock_can_produce_multiple_ticks_from_one_delta() {
+    fn catch_up_budget_caps_work_and_preserves_pending_ticks() {
         let mut clock = SimulationClock::new(TickRate::new(20).unwrap());
-        let advance = clock.advance(Duration::from_millis(175)).unwrap();
+        clock.advance(Duration::from_millis(500)).unwrap();
 
-        assert_eq!(advance.ticks_due, 3);
-        assert_eq!(advance.current_tick, Tick(3));
+        let mut first_frame = FrameBudget::new(CatchUpLimit::new(3).unwrap());
+        assert_eq!(clock.consume(&mut first_frame).unwrap().ticks_processed, 3);
+        assert_eq!(clock.consume(&mut first_frame).unwrap().ticks_processed, 0);
+        assert_eq!(clock.pending_ticks(), 7);
+
+        let mut next_frame = FrameBudget::new(CatchUpLimit::new(3).unwrap());
+        assert_eq!(clock.consume(&mut next_frame).unwrap().ticks_processed, 3);
+        assert_eq!(clock.pending_ticks(), 4);
+        assert_eq!(clock.current_tick(), Tick(6));
     }
 
     #[test]
@@ -281,9 +386,12 @@ mod tests {
         for index in 0..60 {
             let nanos = if index < 40 { 16_666_667 } else { 16_666_666 };
             clock.advance(Duration::from_nanos(nanos)).unwrap();
+            let mut budget = FrameBudget::new(CatchUpLimit::new(1).unwrap());
+            clock.consume(&mut budget).unwrap();
         }
 
         assert_eq!(clock.current_tick(), Tick(60));
+        assert_eq!(clock.pending_ticks(), 0);
     }
 
     #[test]
@@ -293,36 +401,45 @@ mod tests {
         let mut split_deltas = SimulationClock::new(rate);
 
         one_delta.advance(Duration::from_secs(1)).unwrap();
-        for _ in 0..60 {
-            split_deltas
-                .advance(Duration::from_nanos(16_666_666))
-                .unwrap();
-        }
+        split_deltas
+            .advance(Duration::from_nanos(16_666_666 * 60))
+            .unwrap();
         split_deltas.advance(Duration::from_nanos(40)).unwrap();
+
+        let mut one_budget = FrameBudget::new(CatchUpLimit::new(60).unwrap());
+        let mut split_budget = FrameBudget::new(CatchUpLimit::new(60).unwrap());
+        one_delta.consume(&mut one_budget).unwrap();
+        split_deltas.consume(&mut split_budget).unwrap();
 
         assert_eq!(one_delta, split_deltas);
     }
 
     #[test]
-    fn overflow_does_not_mutate_clock_state() {
+    fn pending_tick_overflow_does_not_mutate_clock_state() {
         let mut clock = SimulationClock::new(TickRate::new(1).unwrap());
-        clock.advance(Duration::from_secs(1)).unwrap();
+        clock.advance(Duration::MAX).unwrap();
         let before = clock.clone();
 
         assert_eq!(
-            clock.advance(Duration::MAX),
-            Err(ClockError::TickCounterOverflow)
+            clock.advance(Duration::from_secs(1)),
+            Err(ClockError::PendingTickOverflow)
         );
         assert_eq!(clock, before);
     }
 
     #[test]
-    fn stopped_lifecycle_is_terminal() {
-        let mut lifecycle = EngineLifecycle::new();
-        lifecycle.transition(EngineState::Stopping).unwrap();
-        lifecycle.transition(EngineState::Stopped).unwrap();
+    fn tick_counter_overflow_does_not_consume_budget_or_pending_ticks() {
+        let mut clock = SimulationClock::new(TickRate::new(1).unwrap());
+        clock.tick = Tick(u64::MAX);
+        clock.pending_ticks = 1;
+        let before = clock.clone();
+        let mut budget = FrameBudget::new(CatchUpLimit::new(1).unwrap());
 
-        assert!(lifecycle.transition(EngineState::Running).is_err());
-        assert_eq!(lifecycle.state(), EngineState::Stopped);
+        assert_eq!(
+            clock.consume(&mut budget),
+            Err(ClockError::TickCounterOverflow)
+        );
+        assert_eq!(clock, before);
+        assert_eq!(budget.remaining(), 1);
     }
 }
