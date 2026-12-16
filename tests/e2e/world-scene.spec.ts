@@ -21,8 +21,15 @@ test('moves with keyboard, selects existing tools and opens inventory with real 
   await expect(canvas).toHaveAttribute('data-player-x', /.+/);
   const initialX = Number(await canvas.getAttribute('data-player-x'));
   await page.keyboard.down('ArrowRight');
+  await expect(canvas).toHaveAttribute('data-player-animation', 'player-walk-e');
   await page.waitForTimeout(450);
   await page.keyboard.up('ArrowRight');
+  await page.keyboard.down('ArrowUp');
+  await page.keyboard.down('ArrowRight');
+  await expect(canvas).toHaveAttribute('data-player-animation', 'player-walk-ne');
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.up('ArrowRight');
+  await expect(canvas).toHaveAttribute('data-player-animation', 'player-idle-ne');
   await expect.poll(async () => Number(await canvas.getAttribute('data-player-x'))).toBeGreaterThan(initialX);
 
   await page.keyboard.press('2');
