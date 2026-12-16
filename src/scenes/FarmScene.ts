@@ -9,12 +9,12 @@ type Facing = 'up' | 'down' | 'left' | 'right';
 const ATLAS_FRAMES = [
   'grass','grass-flower','dirt','tilled','watered','path','water','stone',
   'fence-h','fence-v','gate','wall','floor','roof','door','window',
-  'cabin','pine','apple-tree','tree','stump','rock','bush','sunflower',
-  'flower-red','flower-blue','flower-white','sprouts','wheat','pumpkin','berries','hero-down',
-  'hero-up','hero-left','hero-right','truck','chest','workbench','mailbox','watering-can',
-  'hoe','axe','pickaxe','sword','seed-bag','crate','lantern','bed',
-  'stove','table','chair','rug','shelf','barrel','well','interior-wall',
-  'interior-floor','interior-door','interior-window','flowerpot','basket','sign','stump2','unused'
+  'cabin','pine','apple-tree','tree','stump','rock','bush','bush2',
+  'sunflower','flower-red','flower-blue','flower-white','sprouts','wheat','pumpkin','berries',
+  'hero-down','hero-up','hero-left','hero-right','truck','chest','workbench','mailbox',
+  'watering-can','hoe','axe','pickaxe','sword','seed-bag','crate','lantern',
+  'bed','stove','table','chair','rug','shelf','barrel','well',
+  'interior-wall','interior-floor','interior-door','interior-window','flowerpot','basket','sign','stump2'
 ];
 
 export class FarmScene extends Phaser.Scene {
@@ -30,7 +30,7 @@ export class FarmScene extends Phaser.Scene {
   private tilled = new Set<string>();
   private watered = new Set<string>();
   private clockText!: Phaser.GameObjects.Text;
-  private statusText!: Phaser.GameObjects.Text;
+  private autoEnterHouse = false;
   private hintText!: Phaser.GameObjects.Text;
   private quickbar!: Phaser.GameObjects.DOMElement;
   private moveTarget: { x: number; y: number } | null = null;
@@ -65,8 +65,17 @@ export class FarmScene extends Phaser.Scene {
       const worldX = pointer.worldX;
       const worldY = pointer.worldY;
       const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, worldX, worldY);
-      if (distance <= 68) this.handleWorldAction(worldX, worldY);
-      else this.moveTarget = { x: worldX, y: worldY };
+      const doorX = CABIN.doorX * TILE;
+      const doorY = CABIN.doorY * TILE + 8;
+      if (distance <= 68) {
+        this.handleWorldAction(worldX, worldY);
+      } else if (Phaser.Math.Distance.Between(worldX, worldY, doorX, doorY) < 128) {
+        this.autoEnterHouse = true;
+        this.moveTarget = { x: doorX, y: doorY + 32 };
+      } else {
+        this.autoEnterHouse = false;
+        this.moveTarget = { x: worldX, y: worldY };
+      }
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.saveGame());
     this.showHint('Bem-vindo à fazenda. Toque no chão para andar e aproxime-se da porta para entrar.');
@@ -122,13 +131,43 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private drawCabin(): void {
-    const centerX = ((CABIN.left + CABIN.right) / 2) * TILE;
-    const centerY = ((CABIN.top + CABIN.bottom) / 2) * TILE;
-    this.add.image(centerX, centerY, 'farm-atlas-image', 'cabin')
-      .setDisplaySize((CABIN.right - CABIN.left) * TILE, (CABIN.bottom - CABIN.top) * TILE)
-      .setDepth(7);
-    this.add.image(CABIN.doorX * TILE, CABIN.doorY * TILE - 10, 'farm-atlas-image', 'door')
-      .setDisplaySize(38, 55).setDepth(12);
+    const x = CABIN.left * TILE;
+    const y = CABIN.top * TILE;
+    const width = (CABIN.right - CABIN.left) * TILE;
+    const height = (CABIN.bottom - CABIN.top) * TILE;
+    const g = this.add.graphics().setDepth(7);
+    g.fillStyle(0x5d3b2b, 1);
+    g.fillRect(x + 5, y + 38, width - 10, height - 38);
+    g.fillStyle(0xe1c18e, 1);
+    g.fillRect(x + 15, y + 52, width - 30, height - 57);
+    g.lineStyle(5, 0x765039, 1);
+    g.strokeRect(x + 15, y + 52, width - 30, height - 57);
+    g.fillStyle(0x9e4e39, 1);
+    g.fillTriangle(x - 15, y + 48, x + width / 2, y - 40, x + width + 15, y + 48);
+    g.lineStyle(5, 0x62362e, 1);
+    g.lineBetween(x - 15, y + 48, x + width / 2, y - 40);
+    g.lineBetween(x + width / 2, y - 40, x + width + 15, y + 48);
+    g.lineStyle(2, 0xd7835d, 0.9);
+    for (let row = 0; row < 3; row++) {
+      const yy = y + 14 + row * 15;
+      g.lineBetween(x + 18 + row * 5, yy, x + width - 18 - row * 5, yy);
+    }
+    g.fillStyle(0x77b6c3, 1);
+    g.fillRect(x + 34, y + 78, 48, 42);
+    g.fillRect(x + width - 82, y + 78, 48, 42);
+    g.lineStyle(5, 0x71472f, 1);
+    g.strokeRect(x + 34, y + 78, 48, 42);
+    g.strokeRect(x + width - 82, y + 78, 48, 42);
+    g.lineBetween(x + 58, y + 78, x + 58, y + 120);
+    g.lineBetween(x + 34, y + 99, x + 82, y + 99);
+    g.lineBetween(x + width - 58, y + 78, x + width - 58, y + 120);
+    g.lineBetween(x + width - 82, y + 99, x + width - 34, y + 99);
+    g.fillStyle(0x70452f, 1);
+    g.fillRect(CABIN.doorX * TILE - 22, y + height - 75, 44, 75);
+    g.fillStyle(0xe5bd72, 1);
+    g.fillCircle(CABIN.doorX * TILE + 13, y + height - 39, 3);
+    g.fillStyle(0xb98a5d, 1);
+    g.fillRect(CABIN.doorX * TILE - 42, y + height - 7, 84, 9);
     this.add.image((CABIN.left + 1) * TILE, (CABIN.bottom - 1) * TILE, 'farm-atlas-image', 'flowerpot')
       .setDisplaySize(30, 30).setDepth(12);
     this.add.image((CABIN.right - 1) * TILE, (CABIN.bottom - 1) * TILE, 'farm-atlas-image', 'flowerpot')
@@ -205,7 +244,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private createHud(): void {
-    const panel = this.add.rectangle(14, 14, 236, 72, 0x1b2a20, 0.94)
+    this.add.rectangle(14, 14, 236, 72, 0x1b2a20, 0.94)
       .setOrigin(0).setStrokeStyle(2, 0xd5b77d).setScrollFactor(0).setDepth(1000);
     this.clockText = this.add.text(28, 23, '', {
       fontFamily: 'system-ui', fontSize: '17px', color: '#fff0c9', fontStyle: 'bold'
@@ -297,19 +336,33 @@ export class FarmScene extends Phaser.Scene {
     else if (y < 0) this.facing = 'up';
     else if (y > 0) this.facing = 'down';
     this.player.setFrame('hero-' + this.facing);
+    const doorDistance = Phaser.Math.Distance.Between(
+      this.player.x, this.player.y, CABIN.doorX * TILE, CABIN.doorY * TILE + 8
+    );
+    if (this.autoEnterHouse && doorDistance < 72) {
+      this.autoEnterHouse = false;
+      this.moveTarget = null;
+      this.enterHouse();
+    }
   }
 
   private interact(): void {
     const doorX = CABIN.doorX * TILE;
     const doorY = CABIN.doorY * TILE + 8;
     if (Phaser.Math.Distance.Between(this.player.x, this.player.y, doorX, doorY) < 86) {
-      this.scene.pause();
-      this.scene.launch('HouseInteriorScene');
+      this.enterHouse();
       return;
     }
     const offset = this.facing === 'up' ? [0, -42] : this.facing === 'down' ? [0, 42] :
       this.facing === 'left' ? [-42, 0] : [42, 0];
     this.handleWorldAction(this.player.x + offset[0]!, this.player.y + offset[1]!);
+  }
+
+  private enterHouse(): void {
+    this.autoEnterHouse = false;
+    this.moveTarget = null;
+    this.scene.pause();
+    this.scene.launch('HouseInteriorScene');
   }
 
   private handleWorldAction(worldX: number, worldY: number): void {
