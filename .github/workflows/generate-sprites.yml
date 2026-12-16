@@ -1,0 +1,49 @@
+name: Generate pixel-art sprites
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec_path:
+        description: Repository path to a SpriteKiln YAML character or prop spec
+        required: true
+        default: art/specs/characters/protagonist/protagonist.yaml
+      directions:
+        description: Directions to render
+        required: true
+        type: choice
+        options:
+          - all
+          - s,e,n,w
+          - e,w
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refatoramento
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install isolated sprite toolchain
+        run: python -m pip install -r requirements-sprites.txt
+      - name: Validate and generate sprites
+        run: >-
+          python tools/sprite-studio/generate.py
+          "${{ inputs.spec_path }}"
+          --dirs "${{ inputs.directions }}"
+      - name: Upload generated sprite sheets and previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprite-output-${{ github.run_number }}
+          path: |
+            art/specs/**/out/**/*.png
+            art/specs/**/out/**/*.json
+          if-no-files-found: error
+          retention-days: 7

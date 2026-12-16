@@ -1,0 +1,67 @@
+# Sprite Studio — pipeline de arte por código
+
+## Objetivo
+
+Gerar sprites originais consistentes para *Aposentadoria Armada*, com animações e metadados, sem incluir ferramentas de arte no runtime do jogo. A pipeline escolhida usa SpriteKiln como renderizador procedural e este repositório mantém o wrapper, as especificações autorais, as paletas e os critérios de revisão.
+
+## Por que esta abordagem
+
+Pixel art com qualidade não é simplesmente reduzir uma imagem ou preencher formas aleatórias. A consistência exige que todas as direções e quadros compartilhem anatomia, proporções, câmera, iluminação, materiais e paleta.
+
+O SpriteKiln modela personagens e props por especificações declarativas, renderiza em múltiplas direções e converte a renderização em pixel art. Produz atlas PNG, JSON compatível com Aseprite, previews e dados de QA. É Python puro, sem GPU ou Blender, e seu código/documentação são MIT; assets de demonstração possuem licenças separadas e não serão incorporados ao jogo. Consulte [documentação da especificação](https://github.com/LucasJRamos/spritekiln/blob/main/docs/agent/spec.md) e [licenças](https://pypi.org/project/spritekiln/). O projeto é dependência externa versionada, não código copiado para o runtime.
+
+## Componentes do módulo
+
+- `requirements-sprites.txt`: versão da ferramenta fixada para builds reproduzíveis.
+- `tools/sprite-studio/generate.py`: valida a especificação, gera pose de contato, renderiza animações e verifica que PNG e JSON foram produzidos.
+- `.github/workflows/generate-sprites.yml`: pipeline manual isolada do build do jogo; publica os arquivos gerados como artefato.
+- `art/specs/`: especificações autorais, materiais, kits e paletas.
+- `art/generated/`: destino futuro dos assets aprovados para integração; arquivos brutos de trabalho permanecem nas pastas `out/` de cada especificação.
+
+## Direção de arte inicial
+
+A referência aprovada pelo usuário apresenta pixel art HD com:
+- silhueta forte e proporções legíveis em tamanho de jogo;
+- contorno escuro, mas não preto puro em todas as superfícies;
+- materiais com rampas de cor próprias (pele, cabelo, tecido, couro, metal);
+- três ou mais níveis de luz/sombra, highlights localizados e sombras coerentes;
+- detalhes em clusters de pixels, evitando ruído e dithering indiscriminado;
+- identidade preservada entre direções e animações;
+- fundo realmente transparente e pivô no chão.
+
+O GDD define pixel art HD e o jogo é 2D; a câmera e a grade finais do personagem devem ser validadas na subtarefa 2.3 antes de integrar ao Phaser. Não assumir que a folha de exemplo 4×4 é o formato final: ela é referência visual de qualidade, não especificação de câmera/quadros.
+
+## Fluxo de produção obrigatório
+
+1. Definir um personagem/prop em YAML, reutilizando rig e materiais comuns quando aprovados.
+2. Executar `spritekiln validate`; corrigir avisos relevantes antes de renderizar.
+3. Gerar poses nas direções alvo e revisar a folha de contato.
+4. Renderizar animações e exportar atlas + JSON.
+5. Inspecionar transparência, pivô, cortes, consistência de escala, silhueta e flicker entre quadros.
+6. Fazer revisão visual em escala 1× e em escala de jogo; não aprovar só porque a ferramenta terminou.
+7. Só depois copiar os assets aprovados para a pasta consumida pelo jogo e registrar dimensões/frames no código.
+8. Versionar a especificação e os arquivos finais aprovados; não depender de artefatos temporários de CI.
+
+## Uso local
+
+Requer Python 3.10+ e SpriteKiln 0.4.0:
+
+```bash
+python -m pip install -r requirements-sprites.txt
+python tools/sprite-studio/generate.py art/specs/characters/protagonist/protagonist.yaml --dirs all
+```
+
+A especificação do protagonista ainda será criada e revisada na subtarefa 2.3. O workflow manual não deve ser executado antes de esse arquivo existir.
+
+## Limites e segurança
+
+- Não instalar dependências de arte no bundle do jogo.
+- Não executar geração de sprites em todo push/build de gameplay.
+- Não copiar sprites de demonstração ou showcase de terceiros.
+- Não marcar uma arte como aprovada sem inspeção visual.
+- Não integrar diretamente os sprites recém-gerados ao jogo sem validar atlas, metadados e pivô.
+- O wrapper verifica presença de PNG e JSON; a revisão visual continua obrigatória.
+
+## Próximos assets após o protagonista
+
+Após o protagonista ser aprovado, a mesma pipeline será estendida para conjuntos independentes: ferramentas e itens de mão, props do ambiente inicial, elementos da fazenda e personagens/NPCs quando cada sistema entrar no escopo. Cada conjunto terá sua própria especificação, paleta/kit compartilhado e checklist de QA; não gerar um atlas gigante com elementos sem relação.

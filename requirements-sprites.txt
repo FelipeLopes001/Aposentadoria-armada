@@ -1,0 +1,2 @@
+# Isolated art-generation toolchain; not installed by the game build.
+spritekiln==0.4.0
