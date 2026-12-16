@@ -57,6 +57,21 @@ jobs:
           curl --fail --location --retry 3 https://not-fl3.github.io/miniquad-samples/mq_js_bundle.js -o engine/web/mq_js_bundle.js
           test -s engine/web/aa_web.wasm
           test -s engine/web/mq_js_bundle.js
+      - name: Use monotonic clock in Miniquad browser loader
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          bundle = Path("engine/web/mq_js_bundle.js")
+          source = bundle.read_text()
+          needle = "return Date.now() / 1000.0;"
+          replacement = "return performance.now() / 1000.0;"
+          matches = source.count(needle)
+          if matches != 1:
+              raise SystemExit(f"Esperada uma função Date.now no loader Miniquad; encontradas: {matches}")
+          bundle.write_text(source.replace(needle, replacement, 1))
+          print("Miniquad browser clock patched: performance.now()")
+          PY
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
