@@ -5,6 +5,8 @@ export interface PlayerInputFrame {
   movement: MovementIntent;
   interactionPressed: boolean;
   selectedSlot: number | null;
+  inventoryPressed: boolean;
+  hotbarDelta: number;
 }
 
 export class PlayerInputAdapter {
@@ -13,14 +15,17 @@ export class PlayerInputAdapter {
   private target: { x: number; y: number } | null = null;
   private interactionPressed = false;
   private selectedSlot: number | null = null;
+  private inventoryPressed = false;
+  private hotbarDelta = 0;
   private wheelDelta = 0;
 
   constructor(private readonly scene: Phaser.Scene) {
     const keyboard = scene.input.keyboard;
     if (!keyboard) throw new Error('Entrada de teclado indisponível.');
     this.cursors = keyboard.createCursorKeys();
-    this.keys = keyboard.addKeys('W,A,S,D,E,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = keyboard.addKeys('W,A,S,D,E,I,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE') as Record<string, Phaser.Input.Keyboard.Key>;
     keyboard.on('keydown-E', this.requestInteraction, this);
+    keyboard.on('keydown-I', this.requestInventory, this);
     keyboard.on('keydown', this.handleNumber, this);
     scene.input.on('pointerdown', this.handlePointer, this);
     scene.input.on('wheel', this.handleWheel, this);
@@ -43,10 +48,14 @@ export class PlayerInputAdapter {
     const frame = {
       movement,
       interactionPressed: this.interactionPressed,
-      selectedSlot: this.selectedSlot
+      selectedSlot: this.selectedSlot,
+      inventoryPressed: this.inventoryPressed,
+      hotbarDelta: this.hotbarDelta
     };
     this.interactionPressed = false;
     this.selectedSlot = null;
+    this.inventoryPressed = false;
+    this.hotbarDelta = 0;
     return frame;
   }
 
@@ -56,11 +65,13 @@ export class PlayerInputAdapter {
     this.scene.input.off('pointerdown', this.handlePointer, this);
     this.scene.input.off('wheel', this.handleWheel, this);
     this.scene.input.keyboard?.off('keydown-E', this.requestInteraction, this);
+    this.scene.input.keyboard?.off('keydown-I', this.requestInventory, this);
     this.scene.input.keyboard?.off('keydown', this.handleNumber, this);
     this.target = null;
   }
 
   private requestInteraction(): void { this.interactionPressed = true; }
+  private requestInventory(): void { this.inventoryPressed = true; }
 
   private handleNumber(event: KeyboardEvent): void {
     const slot = Number(event.key);
@@ -76,7 +87,7 @@ export class PlayerInputAdapter {
   private handleWheel(_pointer: Phaser.Input.Pointer, _objects: Phaser.GameObjects.GameObject[], _dx: number, dy: number): void {
     this.wheelDelta += dy;
     if (Math.abs(this.wheelDelta) >= 30) {
-      this.selectedSlot = 0; // A zero selection is interpreted by the hotbar as scroll-only.
+      this.hotbarDelta = this.wheelDelta > 0 ? 1 : -1;
       this.wheelDelta = 0;
     }
   }
