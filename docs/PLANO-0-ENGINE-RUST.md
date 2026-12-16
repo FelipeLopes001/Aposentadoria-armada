@@ -517,15 +517,46 @@ Essas convenções são propostas para discussão. O tamanho de tile de referên
 9. Cada dependência crítica deve ter alternativa e custo de substituição documentados.
 10. Evitar plugins de editor, reflexão ou hot reload como dependências obrigatórias da primeira versão.
 
+#### 0.1.6 — Riscos, critérios de substituição e gates técnicos
+
+**Objetivo:** transformar as decisões aprovadas em critérios verificáveis para implementação, sem antecipar decisões que pertencem a etapas posteriores.
+
+Subtarefas:
+- [ ] **0.1.6.1 — Matriz de riscos:** registrar para cada risco probabilidade/impacto qualitativos, sinal de alerta, mitigação, etapa de verificação e contingência.
+- [ ] **0.1.6.2 — Critérios de substituição:** definir evidências que justificam reconsiderar Macroquad, ECS, colisão, áudio, serialização e armazenamento; sem troca por preferência abstrata.
+- [ ] **0.1.6.3 — Matriz de targets/features:** documentar o que compila em nativo e WASM, recursos condicionais e APIs proibidas no core/sim.
+- [ ] **0.1.6.4 — Gates de CI e qualidade:** especificar critérios mínimos para fmt, clippy, testes, builds nativo/WASM, browser smoke, dependências, licenças e artefatos.
+- [ ] **0.1.6.5 — Decisões adiadas e proteção de legado:** consolidar o que está fora do escopo de 0.2 e como preservar jogo legado, saves e pipeline de assets.
+- [ ] **0.1.6.6 — Revisão final da etapa 0.1:** conferir consistência entre GDD, ADRs, riscos, targets e checklist; publicar o gate de entrada para 0.2.
+
+**Aceite da 0.1.6:** riscos importantes têm resposta e etapa de prova; dependências têm critérios de substituição; CI tem gates claros por target; decisões adiadas não são tratadas como aprovadas; nenhuma mudança destrutiva ao legado é autorizada. A etapa 0.2 só começa após revisão final.
+
 #### 0.1.5.5 — Revisão contra o GDD e critérios de aceite
 
 A proposta mantém a simulação independente do renderer, dá suporte a mapas por regiões/chunks, assets com metadados, input desktop/toque, serviços específicos por target e testes headless. Não define mecânicas, progressão, balanceamento, layout de mapa nem conteúdo que não conste no GDD.
 
+A arquitetura-base foi aprovada pelo usuário em 16/12/2026. ADRs registrados:
+
+| ADR | Decisão aprovada | Limites/adiamentos |
+|---|---|---|
+| ADR-001 | Seis crates de produção (`core`, `sim`, `render`, `assets`, `platform`, `game`) e dois executáveis finos (`desktop`, `web`). | Alterar fronteiras somente com justificativa; evitar fragmentação prematura. |
+| ADR-002 | Simulação headless, independente de janela, DOM, renderer e APIs físicas. | Scheduler e ciclo de vida detalhados em 0.3/0.6. |
+| ADR-003 | Pixel lógico; X direita/Y baixo; origem superior esquerda; tile de referência 32×32; pivôs explícitos; mundo/tela distintos; ticks inteiros; radianos internos. | Conferir mapas/sprites reais em 0.5; objetos livres não precisam alinhar à grade. |
+| ADR-004 | Macroquad 0.4.16 como backend gráfico inicial encapsulado. | Reavaliar somente com limitações comprovadas; Miniquad/wgpu são alternativas condicionais. |
+| ADR-005 | ECS isolada em `aa_engine_sim`; tipos ECS não atravessam contratos do jogo. | `bevy_ecs` 0.20.1 é candidato; escolha definitiva e ergonomia ficam em 0.6. |
+| ADR-006 | Colisão 2D própria e mínima inicialmente. | Rapier2D só se testes provarem necessidade de solver/recursos adicionais. |
+| ADR-007 | Manter Sprite Studio/SpriteKiln; catálogo, handles, validação e carregamento pertencem à engine. | Metadados/atlas/cache finais em 0.4/0.5. |
+| ADR-008 | Persistência por contrato independente de plataforma; Serde como direção inicial; dados de desenvolvimento legíveis/versionados. | Formato final, backup e migração de saves legados adiados; sem migração destrutiva. |
+| ADR-009 | Desktop nativo e browser/WASM desde o início, com adaptadores por target. | Áudio, storage browser, foco e lifecycle serão provados em 0.2/0.8. |
+| ADR-010 | Engine 2D exclusiva do jogo; sem editor visual, 3D, multiplayer ou engine genérica. | Novo escopo exige revisão explícita. |
+
+Decisões ainda abertas: ECS concreta, áudio/mixer, formatos finais de mapa/atlas/save, estratégia avançada de colisão, hot reload e multithreading/shared memory WASM.
+
 Antes de marcar 0.1.5 como concluída:
 - [x] revisar se o grafo de dependências é implementável sem ciclos;
-- [ ] validar quais contratos precisam estar em `core` e quais devem ficar no crate responsável;
-- [ ] conferir unidades/coordenadas com os dados reais de mapa e sprites do projeto;
-- [ ] decidir se o ECS fica como dependência isolada ou se exige protótipo de ergonomia adicional;
-- [ ] registrar ADRs aprovados e lista explícita de decisões adiadas;
-- [ ] obter aprovação técnica do usuário antes de criar o workspace definitivo em 0.2.
+- [x] validar alocação inicial: somente tipos/contratos transversais sem I/O ficam em `core`; contratos específicos permanecem no crate proprietário.
+- [x] aprovar convenções-base de coordenadas/unidades; compatibilidade fina com mapas/sprites será verificada em 0.5 antes de consolidar formatos.
+- [x] aprovar ECS isolada em `aa_engine_sim`; implementação concreta fica para 0.6, com `bevy_ecs` candidato e sem adoção definitiva.
+- [x] registrar ADRs aprovados e decisões adiadas.
+- [x] obter aprovação técnica do usuário em 16/12/2026.
 
