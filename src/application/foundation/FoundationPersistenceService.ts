@@ -1,4 +1,4 @@
-import type { FoundationSnapshot } from '../../infrastructure/persistence/IndexedDbFoundationSaveRepository';
+import type { FoundationSnapshot } from './FoundationSnapshot';
 
 export interface FoundationSnapshotRepository {
   save(snapshot: FoundationSnapshot): Promise<void>;
