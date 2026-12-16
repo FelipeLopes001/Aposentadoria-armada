@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** spike Macroquad criado; aguardando execução e validação do GitHub Actions.
+**Status:** 0.1.3 concluída com sucesso no GitHub Actions; iniciando comparação prática de ECS (0.1.4).
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -8,7 +8,7 @@
 Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust independente de plataforma, build nativo e alvo WebAssembly/HTML5 comprovado.
 
 ## Checklist do Plano 0
-- [~] 0.1 — Pesquisa, requisitos e decisões arquiteturais (0.1.1 e 0.1.2 concluídas; 0.1.3 em validação).
+- [~] 0.1 — Pesquisa, requisitos e decisões arquiteturais (0.1.1, 0.1.2 e 0.1.3 concluídas; 0.1.4 em andamento).
 - [ ] 0.2 — Workspace Rust e pipeline de compilação.
 - [ ] 0.3 — Núcleo, runtime e relógio.
 - [ ] 0.4 — Renderização 2D e câmera.
@@ -20,9 +20,9 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.1.3.6 — Acompanhar o workflow do spike, corrigir falhas e validar evidências.**
+**0.1.4 — Comparar ECS próprio mínimo com bevy_ecs isolado, incluindo WASM e testes headless.**
 
-O protótipo está em `engine-spike/`, com workflow independente. A implementação do spike não equivale a aceite: aguardar build nativo, build WASM e smoke test Chromium. Cada subtarefa só será concluída com evidência.
+O spike Macroquad foi aprovado no workflow #49903784449: build nativo, build WASM e Chromium passaram. Evidência: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49903784449. Próxima tarefa: comparação prática de ECS. Cada subtarefa só será concluída com evidência.
 
 ## Regras operacionais
 - Limite de 20 tentativas por ciclo de verificação/correção.
