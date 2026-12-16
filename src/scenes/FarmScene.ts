@@ -29,6 +29,9 @@ export class FarmScene extends Phaser.Scene {
   private clockAccumulator = 0;
   private tilled = new Set<string>();
   private watered = new Set<string>();
+  private crops: Record<string, { plantId: string; plantedDay: number; growth: number }> = {};
+  private inventory: Record<string, number> = { turnip_seed: 8, turnip: 0, wood: 0, stone: 0, herb: 0, slime_gel: 0 };
+  private money = 250;
   private clockText!: Phaser.GameObjects.Text;
   private autoEnterHouse = false;
   private hintText!: Phaser.GameObjects.Text;
@@ -78,6 +81,7 @@ export class FarmScene extends Phaser.Scene {
         this.moveTarget = { x: worldX, y: worldY };
       }
     });
+    this.events.on(Phaser.Scenes.Events.RESUME, () => this.collectForestLoot());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.saveGame());
     this.showHint('Bem-vindo à fazenda. Toque no chão para andar e aproxime-se da porta para entrar.');
   }
@@ -336,7 +340,7 @@ export class FarmScene extends Phaser.Scene {
     const doorDistance = Phaser.Math.Distance.Between(
       this.player.x, this.player.y, CABIN.doorX * TILE, CABIN.doorY * TILE + 8
     );
-    if (this.autoEnterHouse && doorDistance < 72) {
+    if (this.player.y > (FARM.bottom + 1) * TILE && this.player.x > FARM.gateLeft * TILE && this.player.x < FARM.gateRight * TILE) {\n      this.player.setVelocity(0, 0);\n      this.scene.pause();\n      this.scene.launch('ForestScene');\n      return;\n    }\n    if (this.autoEnterHouse && doorDistance < 72) {
       this.autoEnterHouse = false;
       this.moveTarget = null;
       this.enterHouse();
@@ -418,13 +422,22 @@ export class FarmScene extends Phaser.Scene {
 
   private showHint(message: string): void { this.hintText?.setText(message); }
 
+  private collectForestLoot(): void {
+    const loot = this.registry.get('forestInventory') as Record<string, number> | undefined;
+    if (!loot) return;
+    Object.entries(loot).forEach(([id, amount]) => { this.inventory[id] = (this.inventory[id] ?? 0) + amount; });
+    this.registry.remove('forestInventory');
+    this.saveGame();
+    this.showHint('Recursos da floresta adicionados ao inventário.');
+  }
+
   private saveGame(): void {
     if (!this.player) return;
     const data: SaveData = {
       version: 2,
       player: { x: this.player.x, y: this.player.y, facing: this.facing, health: 100, stamina: 100 },
       world: { day: this.day, season: 'spring', hour: this.hour, minute: this.minute, weather: 'sunny' },
-      farm: { tilled: [...this.tilled], watered: [...this.watered], crops: {} },
+      farm: { tilled: [...this.tilled], watered: [...this.watered], crops: this.crops },
       selectedTool: this.selectedTool,
       inventory: { turnip_seed: 8, turnip: 0, wood: 0, stone: 0 },
       money: 250,
@@ -447,7 +460,7 @@ export class FarmScene extends Phaser.Scene {
     this.minute = data.world.minute;
     this.selectedTool = TOOLS.some(tool => tool.id === data.selectedTool) ? data.selectedTool as ToolId : 'hand';
     this.tilled = new Set(data.farm.tilled);
-    this.watered = new Set(data.farm.watered);
+    this.watered = new Set(data.farm.watered);\n    this.crops = data.farm.crops;\n    this.inventory = data.inventory;\n    this.money = data.money;
     this.updateClock();
     this.showHint('Seu progresso foi restaurado.');
   }
