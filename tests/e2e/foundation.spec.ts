@@ -8,6 +8,7 @@ test('boots the foundation, accepts input and persists a test snapshot', async (
   await expect(hud).toBeVisible();
   await expect(page.getByText('Etapa 0 · Fundação técnica')).toBeVisible();
 
+  await expect(hud).toHaveAttribute('data-player-x', /\\d/);
   const initialX = Number(await hud.getAttribute('data-player-x'));
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(350);
