@@ -31,7 +31,7 @@ As etapas abaixo são o mapa macro. **As subtarefas serão definidas somente qua
 | Status | Etapa principal | Resultado esperado |
 |---|---|---|
 | [~] | 0. Reconstrução e fundação técnica | Auditoria, arquitetura limpa, inicialização estável, escala/viewport, input PC/mobile, cenas e testes-base. |
-| [ ] | 1. Núcleo de jogo e salvamento | Estado central, relógio, calendário, slots, autosave, backup, importação/exportação e migração segura. |
+| [~] | 1. Núcleo de jogo e salvamento | Estado central, relógio, calendário, slots, autosave, backup, importação/exportação e migração segura. |
 | [ ] | 2. Personagem, mundo e interface | Movimento, colisão, interação contextual, câmera, HUD, barra rápida, inventário e navegação por toque. |
 | [ ] | 3. Casa, bancada e fabricação | Casa funcional, bancada real, receitas/projetos, grade 3×3, validação/consumo de ingredientes, produção e persistência. |
 | [ ] | 4. Cozinha e alimentação | Fogão e utensílios, receitas, preparo, consumo, efeitos, qualidade e integração com tempo/inventário. |
@@ -69,4 +69,4 @@ As etapas abaixo são o mapa macro. **As subtarefas serão definidas somente qua
 
 ## Ordem de trabalho
 
-A ordem real é a tabela acima. A próxima tarefa é a Etapa 0. Seu plano detalhado está em [Tarefa ativa](TAREFA-ATIVA.md). Nenhuma etapa posterior será iniciada antes da Etapa 0 ser concluída.
+A ordem real é a tabela acima. A Etapa 0 está concluída. A Etapa 1 (núcleo de jogo e salvamento) foi iniciada pelo Plano 1.01; seu checklist está em [PLANO-1-01.md](PLANO-1-01.md) e o acompanhamento em [TAREFA-ATIVA.md](TAREFA-ATIVA.md). A divergência com ROADMAP-MESTRA permanece registrada e não autoriza mudar o escopo sem decisão do usuário.
