@@ -1,61 +1,35 @@
-# Tarefa ativa — Plano 2: personagem, mundo e interface
+# Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** implementação integrada em validação final; arte do ambiente gerada, publicada e integrada à WorldScene.  
-**Branch de trabalho:** `refatoramento`  
-**Branch preservada:** `main`  
-**Plano detalhado:** [PLANO-2.md](PLANO-2.md)  
-**Direção da fazenda:** [DIRETOR-FAZENDA-INICIAL.md](DIRETOR-FAZENDA-INICIAL.md)  
-**Arquitetura:** [ARQUITETURA-PLANO-2.md](ARQUITETURA-PLANO-2.md)
+**Status:** planejamento registrado; pesquisa e arquitetura em detalhamento.
+**Branch:** `refatoramento` (não modificar `main`).
+**Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
-## Checklist
+## Objetivo imediato
+Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust independente de plataforma, build nativo e alvo WebAssembly/HTML5 comprovado.
 
-- [x] 2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.
-- [x] 2.2 — Arquitetura modular da cena jogável aprovada.
-- [x] 2.3 — Protagonista aprovado e ambiente inicial gerado/integrado; 14/14 specs SpriteKiln com QA sem erros.
-- [x] 2.4 — Controlador, 16 animações e persistência após reload validados.
-- [x] 2.5 — Controles desktop e touch validados por E2E.
-- [x] 2.6 — Follow, zoom e bounds X/Y validados; HUD/barra sem sobreposição em retrato/paisagem.
-- [x] 2.7 — Colisões independentes; passagem pelo portão e bloqueio da cerca validados.
-- [~] 2.8 — Contrato de interação implementado; falta alvo/ação jogável definida no GDD para registrar sem inventar mecânica.
-- [x] 2.9 — HUD principal validado por E2E.
-- [x] 2.10 — Barra rápida de nove posições e persistência validadas.
-- [~] 2.11 — Busca, categorias e favoritos temporários validados; comparação de atributos bloqueada pela ausência de catálogo real.
-- [~] 2.12 — Retrato/paisagem e toque emulado validados; aparelho físico ainda não testado.
-- [~] 2.13 — Integração, regressão e publicação final em execução; não fechar até todos os gates verdes.
+## Checklist do Plano 0
+- [~] 0.1 — Pesquisa, requisitos e decisões arquiteturais.
+- [ ] 0.2 — Workspace Rust e pipeline de compilação.
+- [ ] 0.3 — Núcleo, runtime e relógio.
+- [ ] 0.4 — Renderização 2D e câmera.
+- [ ] 0.5 — Mundo tilemap e recursos.
+- [ ] 0.6 — Entidades, animação e input.
+- [ ] 0.7 — Colisão e consultas espaciais.
+- [ ] 0.8 — Áudio, UI e serviços de plataforma.
+- [ ] 0.9 — Integração do primeiro cenário do jogo.
+- [ ] 0.10 — Robustez, performance e release.
 
-## Nova tarefa de correções da fazenda — 2.C
+## Tarefa ativa
+**0.1.1 — Inventário dos requisitos de engine no GDD.**
 
-Plano detalhado: [PLANO-2-CORRECOES-FAZENDA.md](PLANO-2-CORRECOES-FAZENDA.md).
+Subtarefas serão trabalhadas uma por vez. Cada uma terá plano específico, arquivos previstos, dependências, critérios de aceite e evidência de teste antes de ser marcada concluída.
 
-- [~] 2.C1 — Corrigir composição e pivôs do telhado/corpo da cabana. Implementação inicial no commit `726482e`; aguardando E2E e inspeção visual do artefato.
-- [ ] 2.C2 — Auditar bloqueadores invisíveis e criar depuração visual de colisões.
-- [ ] 2.C3 — Capim animado e atravessável.
-- [ ] 2.C4 — Reduzir repetição do chão e enriquecer distribuição natural.
-- [ ] 2.C5 — Ampliar vegetação arbórea com colisões alinhadas.
-- [ ] 2.C6 — Validação integrada e QA visual desktop/mobile.
+## Regras operacionais
+- Limite de 20 tentativas por ciclo de verificação/correção.
+- Não declarar build, teste, execução browser ou deploy sem evidência real.
+- Preservar GDD, assets, saves e histórico.
+- Não inventar mecânicas de gameplay.
+- Não iniciar a etapa seguinte antes do aceite da atual.
 
-## Evidências recentes
-
-- [49811772746](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49811772746): geração e publicação SpriteKiln do ambiente concluídas com sucesso.
-- Lote ambiental: 14/14 QA `ok=true`, zero erros; cinco avisos de margem de 1px documentados.
-- `src/world/FarmEnvironmentView.ts` substitui os retângulos temporários; valida o carregamento dos atlases antes de criar a cena.
-- [49811513058](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49811513058): TypeScript, unitários/persistência, build e E2E concluídos com sucesso; inclui inventário, filtros e favoritos.
-- [49812069955](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49812069955): TypeScript, unitários/persistência, build e 11/11 E2E aprovados, incluindo câmera X/Y e separação HUD/barra em retrato/paisagem.
-- [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951): persistência de posição e ferramenta após reload, atlas por URL relativa e E2E aprovados.
-- [49727406800](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49727406800): câmera validada nos limites do mundo.
-
-## Arquitetura e preservação
-
-- `WorldScene` é a experiência padrão; `FoundationScene` permanece acessível por `?scene=foundation` para regressão.
-- `FarmScene` permanece como referência legada, não ativada nem removida.
-- GameState, SaveService, codec e schema do Plano 1 permanecem intactos.
-- A arte do ambiente é separada por atlas e não adiciona ações funcionais para cabana, veículo, poço, correio ou bancada.
-- Não foram adicionados relógio avançando, agricultura, crafting, cozinha, economia, NPCs, animais, criaturas, combate ou outros sistemas de etapas futuras.
-
-## Bloqueios reais restantes
-
-1. **2.8:** o GDD não define uma ação contextual de gameplay que pertença ao Plano 2. O contrato está pronto, mas não haverá ação fictícia.
-2. **2.11.6:** comparação de atributos depende de catálogo real com atributos definidos. A interface não inventará valores.
-3. **2.12:** falta validação em aparelho físico; CI cobre emulação mobile.
-4. **2.13:** fechar após workflows verdes, regressão FoundationScene, preservação de saves e deploy final.
-5. **2.C:** correções visuais e ambientais são subtarefa de melhoria, sem alterar escopo de mecânicas do Plano 2.
+## Reinício dos planos anteriores
+A decisão de 16/12/2026 reiniciou os checklists dos planos anteriores para não iniciados. Os documentos antigos foram preservados como referência histórica, mas suas entregas não contam como concluídas na nova execução. Ver [Índice e renumeração](INDICE-PLANOS.md).
