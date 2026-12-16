@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { FoundationPersistenceService } from '../application/foundation/FoundationPersistenceService';
+import { IndexedDbFoundationSaveRepository } from '../infrastructure/persistence/IndexedDbFoundationSaveRepository';
 import { createGameConfig } from './gameConfig';
 
 export class GameApplication {
@@ -6,7 +8,10 @@ export class GameApplication {
 
   mount(parent: HTMLElement): Phaser.Game {
     if (this.game) return this.game;
-    this.game = new Phaser.Game(createGameConfig(parent));
+    const persistence = new FoundationPersistenceService(
+      new IndexedDbFoundationSaveRepository()
+    );
+    this.game = new Phaser.Game(createGameConfig(parent, persistence));
     return this.game;
   }
 
