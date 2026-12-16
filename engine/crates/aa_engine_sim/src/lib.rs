@@ -106,10 +106,8 @@ mod tests {
     #[test]
     fn paused_runner_does_not_accumulate_or_consume_time() {
         let mut lifecycle = running_lifecycle();
-        let mut runner = FrameRunner::new(
-            TickRate::new(10).unwrap(),
-            CatchUpLimit::new(2).unwrap(),
-        );
+        let mut runner =
+            FrameRunner::new(TickRate::new(10).unwrap(), CatchUpLimit::new(2).unwrap());
         runner
             .run_frame(&lifecycle, Duration::from_millis(100))
             .unwrap();
@@ -133,10 +131,8 @@ mod tests {
     #[test]
     fn backlog_is_preserved_and_drained_across_bounded_frames() {
         let lifecycle = running_lifecycle();
-        let mut runner = FrameRunner::new(
-            TickRate::new(10).unwrap(),
-            CatchUpLimit::new(2).unwrap(),
-        );
+        let mut runner =
+            FrameRunner::new(TickRate::new(10).unwrap(), CatchUpLimit::new(2).unwrap());
 
         let first = runner
             .run_frame(&lifecycle, Duration::from_secs(1))
@@ -157,7 +153,9 @@ mod tests {
         let mut runner =
             FrameRunner::new(TickRate::new(60).unwrap(), CatchUpLimit::new(4).unwrap());
 
-        let plan = runner.run_frame(&lifecycle, Duration::from_secs(1)).unwrap();
+        let plan = runner
+            .run_frame(&lifecycle, Duration::from_secs(1))
+            .unwrap();
         assert_eq!(
             plan.phases().collect::<Vec<_>>(),
             vec![FramePhase::Update, FramePhase::Render]
@@ -167,10 +165,8 @@ mod tests {
     #[test]
     fn runner_rejects_frames_before_start_or_after_stop() {
         let mut lifecycle = EngineLifecycle::new();
-        let mut runner = FrameRunner::new(
-            TickRate::new(60).unwrap(),
-            CatchUpLimit::new(4).unwrap(),
-        );
+        let mut runner =
+            FrameRunner::new(TickRate::new(60).unwrap(), CatchUpLimit::new(4).unwrap());
 
         assert_eq!(
             runner.run_frame(&lifecycle, Duration::from_secs(1)),
