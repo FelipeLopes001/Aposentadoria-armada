@@ -6,7 +6,7 @@ import { PlayerController } from '../character/PlayerController';
 import { PlayerView } from '../character/PlayerView';
 import { PlayerInputAdapter } from '../platform/input/PlayerInputAdapter';
 import { FarmCollisionLayer } from '../world/collision/FarmCollisionLayer';
-import { WORLD_WIDTH, WORLD_HEIGHT } from '../world/FarmMap';
+import { TILE_SIZE, WORLD_WIDTH, WORLD_HEIGHT } from '../world/FarmMap';
 import { FarmEnvironmentView } from '../world/FarmEnvironmentView';
 import { MainHud } from '../ui/hud/MainHud';
 import { Quickbar } from '../ui/hotbar/Quickbar';
