@@ -589,6 +589,32 @@ Uma dependência não será substituída por preferência pessoal, novidade ou m
 **Limite de validação:** esta matriz define a intenção arquitetural. A compatibilidade real de cada dependência será comprovada por cargo check/build e smoke tests na etapa 0.2 e pelas integrações posteriores; não é uma declaração de que todos os adaptadores já existem.
 
 - [ ] **0.1.6.4 — Gates de CI e qualidade:** especificar critérios mínimos para fmt, clippy, testes, builds nativo/WASM, browser smoke, dependências, licenças e artefatos.
+#### 0.1.6.4 — Gates de CI e qualidade
+
+Os gates abaixo serão implementados no workflow dedicado da engine durante 0.2. Os workflows legados de build HTML5 e GitHub Pages continuam separados e não serão desativados/modificados como atalho para a migração.
+
+| Gate | Verificação exigida | Critério de aprovação |
+|---|---|---|
+| Formatação | cargo fmt --all -- --check | Sem diferenças de formatação. |
+| Lint | cargo clippy --workspace --all-targets --all-features -- -D warnings (ajustar features por target quando necessário) | Sem warnings não justificados; exceções documentadas e localizadas. |
+| Testes | cargo test --workspace em targets suportados | Testes reais executados; zero testes não pode ser apresentado como cobertura aprovada; falhas bloqueiam. |
+| Core/sim headless | Testes sem janela e sem backend gráfico | Inicialização, avanço de tempo e sistemas simulados sem APIs de plataforma. |
+| Build nativo | Build de desenvolvimento e release para runner desktop suportado | Binário/artefato gerado; logs e versão de toolchain preservados. |
+| Build WASM | Check/build para wasm32-unknown-unknown e empacotamento web | Módulo WASM e pacote HTML gerados sem APIs incompatíveis. |
+| Browser smoke | Servir o pacote por HTTP e executar Chromium/Playwright | WASM carrega; canvas/viewport inicializa; input e resize são exercitados; zero erros JS não tratados. |
+| Dependências | cargo tree e auditoria automatizada de licença/vulnerabilidade | Dependências transitivas inspecionadas; bloqueios e exceções documentados. |
+| Artefatos | Upload de pacote web e artefato nativo quando disponível | Artefatos nomeados por target/commit e retidos pelo workflow. |
+| Legado | Manter os workflows atuais independentes | Build/deploy do jogo legado continuam funcionando durante a construção da engine. |
+
+**Regras contra falsos positivos:**
+- Um job não pode aprovar apenas porque comandos foram declarados; conferir logs e exit code de cada etapa.
+- Testes devem conter asserts relevantes; uma suíte vazia ou ignorada não satisfaz o gate.
+- Browser smoke precisa carregar o WASM servido por HTTP, não apenas verificar que o arquivo existe.
+- Compilar nativo não equivale a executar janela em desktop; quando o runner não oferece display, registrar essa limitação e planejar teste manual/hardware.
+- Compilar WASM não equivale a validar browser; ambos os gates são obrigatórios.
+- Falha de teste/build bloqueia a etapa. Até 20 tentativas por ciclo de correção; depois interromper e solicitar orientação.
+- Não marcar checklist como concluído sem link do workflow, commit SHA, conclusão e resumo dos testes/logs.
+
 - [ ] **0.1.6.5 — Decisões adiadas e proteção de legado:** consolidar o que está fora do escopo de 0.2 e como preservar jogo legado, saves e pipeline de assets.
 - [ ] **0.1.6.6 — Revisão final da etapa 0.1:** conferir consistência entre GDD, ADRs, riscos, targets e checklist; publicar o gate de entrada para 0.2.
 
