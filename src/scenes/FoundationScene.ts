@@ -16,6 +16,7 @@ export class FoundationScene extends Phaser.Scene {
   private readonly saveRepository = new FoundationSaveRepository();
   private ui!: Phaser.GameObjects.DOMElement;
   private interactionPoint!: Phaser.GameObjects.Rectangle;
+  private staticWalls: Phaser.GameObjects.Rectangle[] = [];
   private readonly speed = 180;
 
   constructor() {
@@ -27,6 +28,7 @@ export class FoundationScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, 1280, 720);
     this.drawTestWorld();
     this.createPlayer();
+    this.createCollisions();
     this.createInterface();
     this.setupInput();
     this.scale.on('resize', this.handleResize, this);
@@ -54,8 +56,7 @@ export class FoundationScene extends Phaser.Scene {
       const wall = this.add.rectangle(
         obstacle.x, obstacle.y, obstacle.width, obstacle.height, 0x76553a
       ).setStrokeStyle(3, 0xc6a16c);
-      this.physics.add.existing(wall, true);
-      this.physics.add.collider(this.player ?? wall, wall);
+      this.staticWalls.push(wall);
     }
 
     this.interactionPoint = this.add.rectangle(600, 320, 46, 46, 0xe4bd63)
@@ -73,8 +74,7 @@ export class FoundationScene extends Phaser.Scene {
       this.add.rectangle(1174, 390, 12, 548, 0x9dbb78)
     ];
     for (const wall of boundary) {
-      this.physics.add.existing(wall, true);
-      if (this.player) this.physics.add.collider(this.player, wall);
+      this.staticWalls.push(wall);
     }
   }
 
@@ -87,7 +87,13 @@ export class FoundationScene extends Phaser.Scene {
     this.playerBody.setBounce(0);
     this.playerBody.setDrag(900, 900);
     this.physics.world.setBounds(112, 122, 1056, 536);
-    this.physics.add.collider(this.player, this.interactionPoint);
+  }
+
+  private createCollisions(): void {
+    for (const wall of this.staticWalls) {
+      this.physics.add.existing(wall, true);
+      this.physics.add.collider(this.player, wall);
+    }
   }
 
   private createInterface(): void {
@@ -132,7 +138,7 @@ export class FoundationScene extends Phaser.Scene {
     if (keyboard) {
       this.cursors = keyboard.createCursorKeys();
       this.keys = keyboard.addKeys(
-        'W,A,S,D,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE'
+        'W,A,S,D,E,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE'
       ) as DirectionKeys;
     }
     this.input.on('pointerdown', this.handlePointer, this);
