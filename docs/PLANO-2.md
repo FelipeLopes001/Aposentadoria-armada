@@ -112,3 +112,11 @@ O jogador inicia numa área jogável com sprite original, move-se por teclado e 
 ## Nota sobre roadmaps
 
 `PLANO-REINICIO.md` define a ordem macro vigente. `ROADMAP-MESTRA.md` contém decomposição funcional detalhada, mas tem numeração/ordem histórica divergente; não deve reordenar a execução sem reconciliação explícita.
+
+
+## Tarefa de correções da fazenda — 2.C
+
+Plano detalhado: [PLANO-2-CORRECOES-FAZENDA.md](PLANO-2-CORRECOES-FAZENDA.md).
+
+- [~] **2.C — Correções visuais, colisões e ambientação.** Planejada em 16/12/2026 após validação visual no navegador; subtarefas 2.C1–2.C6. A execução será sequencial e cada item só será fechado com evidência.
+- Animais domésticos continuam fora do Plano 2 conforme limites explícitos; serão tratados no plano de manejo animal/vida da fazenda.
