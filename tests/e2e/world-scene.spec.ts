@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test';
 test('boots the playable world with the approved protagonist and nine-slot quickbar', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
-  await expect(page.locator('canvas')).toBeVisible();
+  const canvas = page.locator('canvas');
+  await expect(canvas).toBeVisible();
   await expect(page.locator('.game-toolbar')).toBeVisible();
   await expect(page.locator('.tool-slot')).toHaveCount(9);
   await expect(canvas).toHaveAttribute('data-world-day', '1');
@@ -75,6 +76,7 @@ test('supports portrait and landscape layouts without clipping primary UI', asyn
 
 test('persists the selected quickbar tool through SaveService and restores it on reload', async ({ page }) => {
   await page.goto('/');
+  const canvas = page.locator('canvas');
   await page.locator('[data-tool="axe"]').click();
   await expect(page.locator('[data-tool="axe"]')).toHaveClass(/active/);
   await expect.poll(async () => canvas.getAttribute('data-save-status')).toContain('Salvo às');
