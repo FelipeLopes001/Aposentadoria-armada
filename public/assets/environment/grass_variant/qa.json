@@ -1,15 +1,15 @@
 {
- "errors": [
-  "idle/s/0: sprite clipped at the edge (left, right) -> move camera.center, raise size or reduce the gesture (camera.scale only for the whole game)"
+ "errors": [],
+ "warnings": [
+  "idle/s/0: only 1px of margin to the edge"
  ],
- "warnings": [],
  "info": {
-  "colors_used": 8,
+  "colors_used": 6,
   "palette_size": 12,
   "boil": {
    "idle/s": 0.0
   },
   "idle_area_ratio_min_max": 1.0
  },
- "ok": false
+ "ok": true
 }

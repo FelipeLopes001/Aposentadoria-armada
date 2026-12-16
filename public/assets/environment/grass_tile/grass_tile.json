@@ -48,7 +48,7 @@
   "frame_size": 48,
   "pivot": {
    "x": 24.0,
-   "y": 26.36
+   "y": 25.89
   },
   "directions": [
    "s"
@@ -60,8 +60,8 @@
   "camera": {
    "projection": "orthographic",
    "pitch_deg": 38.0,
-   "world_units_per_px": 0.04,
-   "px_per_unit": 25.0,
+   "world_units_per_px": 0.05,
+   "px_per_unit": 20.0,
    "ground_k": 0.6157,
    "height_k": 0.788,
    "center": [
