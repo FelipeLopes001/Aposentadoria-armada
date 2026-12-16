@@ -7,6 +7,10 @@ size: 64
 directions: 8
 camera: {pitch: 38, scale: 0.05, center: [0, 1.05, 0]}
 shadow: {rx: 17, ry: 5, alpha: 90}
+animations:
+  idle:
+    frames: 1
+    ms: 100
 brief:
   summary: "Árvore frondosa de fazenda com copa em clusters arredondados, tronco visível e sombra curta."
   must_keep: ["copa verde natural em camadas", "tronco castanho", "base de contato legível", "silhueta assimétrica orgânica"]
