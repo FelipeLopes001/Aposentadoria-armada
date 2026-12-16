@@ -77,7 +77,7 @@ impl FrameRunner {
 #[cfg(test)]
 mod tests {
     use super::{FrameRunner, FrameRunnerError};
-    use aa_engine_core::{CatchUpLimit, EngineLifecycle, EngineState, FramePhase, Tick, TickRate};
+    use aa_engine_core::{CatchUpLimit, EngineLifecycle, EngineState, FramePhase, TickRate};
     use core::time::Duration;
 
     fn running_lifecycle() -> EngineLifecycle {
