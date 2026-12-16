@@ -857,15 +857,38 @@ Subtarefas:
 **Objetivo:** compor relógio, orçamento, fases e ciclo de vida em um driver headless controlável por duração injetada, sem janela ou backend.
 
 Subtarefas:
-- [ ] 0.3.5.1 Inspecionar contratos 0.3.1–0.3.4 e dependências atuais de `aa_engine_sim`.
-- [ ] 0.3.5.2 Definir `FrameRunner`/driver em `aa_engine_sim` sem dependência de renderer ou plataforma.
-- [ ] 0.3.5.3 Integrar estado Running/Paused/Stopping: pausado não acumula nem consome tempo de simulação; Update/Render podem continuar conforme plano.
-- [ ] 0.3.5.4 Definir contrato de retomada: adaptador fornece apenas delta desde retomada, sem injetar tempo de aba inativa.
-- [ ] 0.3.5.5 Criar testes headless de start, pause, resume, stop, avanço injetado, orçamento e backlog.
-- [ ] 0.3.5.6 Garantir que o runner não tenha loop interno ilimitado e não consulte wall clock.
-- [ ] 0.3.5.7 Rodar fmt, Clippy, testes, build nativo/WASM e smoke Chromium; registrar evidências.
-- [ ] 0.3.5.8 Revisar fronteiras core/sim/platform e fechar tarefa.
+- [x] 0.3.5.1 Inspecionar contratos 0.3.1–0.3.4 e dependências atuais de `aa_engine_sim`.
+- [x] 0.3.5.2 Definir `FrameRunner`/driver em `aa_engine_sim` sem dependência de renderer ou plataforma.
+- [x] 0.3.5.3 Integrar estado Running/Paused/Stopping: pausado não acumula nem consome tempo de simulação; Update/Render podem continuar conforme plano.
+- [x] 0.3.5.4 Definir contrato de retomada: adaptador fornece apenas delta desde retomada, sem injetar tempo de aba inativa.
+- [x] 0.3.5.5 Criar testes headless de start, pause, resume, stop, avanço injetado, orçamento e backlog.
+- [x] 0.3.5.6 Garantir que o runner não tenha loop interno ilimitado e não consulte wall clock.
+- [x] 0.3.5.7 Rodar fmt, Clippy, testes, build nativo/WASM e smoke Chromium; registrar evidências.
+- [x] 0.3.5.8 Revisar fronteiras core/sim/platform e fechar tarefa.
 
 **Arquivos previstos:** `engine/crates/aa_engine_sim/src/lib.rs` e módulos internos se necessários; testes; Plano 0 e Tarefa ativa.
 
 **Aceite:** runtime headless avança somente quando Running, respeita orçamento por frame, preserva backlog, pausa sem catch-up do período inativo e executa fases na ordem contratada.
+
+
+**Evidência 0.3.5:** [Engine CI #49928663601](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49928663601), SHA `9c00d5633efc01b6de232704c07f50721e3e60a7`, conclusão `success`. Cinco testes headless de simulação passaram (orçamento, pausa/retomada, backlog, fases em pausa e estados não executáveis); 16 testes de core e teste de composição também passaram. Fmt, Clippy, build nativo, cargo-deny, WASM, Chromium e artefato passaram. Smoke: WASM HTTP 200, viewport 960×540 → 640×720, zero erros JS. Build HTML5 legado #49928663404 e Deploy Pages #49928663425 também passaram no mesmo SHA.
+
+**Limite:** `FrameRunner` calcula um `FramePlan` e aplica lifecycle/orçamento; ele ainda não executa callbacks de sistemas do jogo nem está conectado aos EventHandlers desktop/web. Essa integração é a próxima subtarefa, sem renderer real ou gameplay.
+
+### 0.3.6 — Integração do loop de aplicação com os hosts desktop/web
+
+**Objetivo:** conectar o contrato headless ao loop real de eventos dos executáveis, mantendo relógio e simulação fora de Miniquad e sem adicionar gameplay.
+
+Subtarefas:
+- [ ] 0.3.6.1 Inspecionar entrypoints desktop/web e APIs Miniquad de update, draw, foco, resize e tempo monotônico.
+- [ ] 0.3.6.2 Definir interface de aplicação/host em `aa_game` ou `aa_engine_platform`, sem vazar tipos Miniquad para core/sim.
+- [ ] 0.3.6.3 Adaptar o host para injetar delta monotônico no FrameRunner, sem wall clock no core.
+- [ ] 0.3.6.4 Conectar lifecycle Running/Paused a eventos de foco/aba quando disponíveis; ao retomar, reiniciar baseline temporal.
+- [ ] 0.3.6.5 Manter draw/render fora da simulação autoritativa e usar FramePlan como contrato de execução.
+- [ ] 0.3.6.6 Criar testes headless do adaptador de host e validar desktop/WASM.
+- [ ] 0.3.6.7 Rodar fmt, Clippy, testes, build nativo, WASM e Chromium; registrar evidências.
+- [ ] 0.3.6.8 Confirmar workflows legados e fechar a integração.
+
+**Arquivos previstos:** `engine/apps/aa_desktop/src/main.rs`, `engine/apps/aa_web/src/main.rs`, `engine/crates/aa_game/src/lib.rs`, adaptadores em `aa_engine_platform` e testes.
+
+**Aceite:** ambos hosts usam o mesmo contrato de frame; core/sim não dependem de Miniquad; pausa/foco não geram catch-up artificial; draw não avança simulação.
