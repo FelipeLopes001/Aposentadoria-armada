@@ -61,6 +61,14 @@ export class SaveService {
     return this.ensureMigration();
   }
 
+  private async waitForSlot(slot: number): Promise<void> {
+    await this.queues.get(slot)?.catch(() => undefined);
+  }
+
+  private async waitForAllSlots(): Promise<void> {
+    await Promise.all([...this.queues.values()].map(queue => queue.catch(() => undefined)));
+  }
+
   private serialize<T>(slot: number, action: () => Promise<T>): Promise<T> {
     const previous = this.queues.get(slot) ?? Promise.resolve();
     const current = previous.catch(() => undefined).then(action);
@@ -73,11 +81,13 @@ export class SaveService {
 
   async load(slot = 1): Promise<SaveEnvelope | null> {
     await this.ensureMigration();
+    await this.waitForSlot(slot);
     return this.repository.loadSlot(slot);
   }
 
   async listSlots(): Promise<SaveSlotRecord[]> {
     await this.ensureMigration();
+    await this.waitForAllSlots();
     return this.repository.listSlots();
   }
 
@@ -126,13 +136,16 @@ export class SaveService {
     });
   }
 
-  async createManualBackup(slot: number): Promise<SaveBackupRecord> {
-    await this.ensureMigration();
-    return this.repository.createManualBackup(slot);
+  createManualBackup(slot: number): Promise<SaveBackupRecord> {
+    return this.serialize(slot, async () => {
+      await this.ensureMigration();
+      return this.repository.createManualBackup(slot);
+    });
   }
 
   async listBackups(slot: number): Promise<SaveBackupRecord[]> {
     await this.ensureMigration();
+    await this.waitForSlot(slot);
     return this.repository.listBackups(slot);
   }
 
@@ -145,6 +158,7 @@ export class SaveService {
 
   async exportSlot(slot: number): Promise<string> {
     await this.ensureMigration();
+    await this.waitForSlot(slot);
     const envelope = await this.repository.loadSlot(slot);
     if (!envelope) throw new Error('Não existe salvamento neste slot.');
     return JSON.stringify(envelope, null, 2);

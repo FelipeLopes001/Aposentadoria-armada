@@ -55,6 +55,17 @@ describe('SaveService', () => {
     expect(loaded?.state.inventory.seed).toBe(3);
   });
 
+  it('waits for queued writes before returning a read', async () => {
+    const service = makeService();
+    await service.save(1, validState);
+    const pendingUpdate = service.update(1, current => ({
+      ...current!, money: current!.money + 25
+    }));
+    const pendingRead = service.load(1);
+    await pendingUpdate;
+    expect((await pendingRead)?.state.money).toBe(25);
+  });
+
   it('exports and imports validated envelopes', async () => {
     const service = makeService();
     await service.save(1, validState);
