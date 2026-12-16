@@ -84,9 +84,9 @@ export class InventoryPanel {
       const query = this.search.trim().toLowerCase();
       if (query && !id.toLowerCase().includes(query)) return false;
       if (this.category === 'seeds') return id.includes('seed');
-      if (this.category === 'produce') return !id.includes('seed') && !['wood','stone','herb','slime_gel'].includes(id);
+      if (this.category === 'produce') return id === 'turnip';
       if (this.category === 'materials') return ['wood','stone','herb','slime_gel'].includes(id);
-      if (this.category === 'other') return !id.includes('seed') && !['wood','stone','herb','slime_gel'].includes(id);
+      if (this.category === 'other') return !id.includes('seed') && id !== 'turnip' && !['wood','stone','herb','slime_gel'].includes(id);
       return true;
     }).sort(([a], [b]) => a.localeCompare(b));
     const count = this.element.node.querySelector<HTMLElement>('.inventory-count');
