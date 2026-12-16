@@ -1,9 +1,4 @@
-export interface FoundationSnapshot {
-  version: 1;
-  player: { x: number; y: number };
-  selectedTool: number;
-  updatedAt: string;
-}
+import type { FoundationSnapshot } from '../../application/foundation/FoundationSnapshot';
 
 const STORE_NAME = 'foundation';
 const RECORD_KEY = 'current';
