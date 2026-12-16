@@ -141,3 +141,11 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - O commit da especificação aciona o workflow Generate pixel-art sprites via evento push.
 - Ainda não há evidência de validação/render concluídos nem inspeção do PNG/JSON; portanto 2.3 permanece em andamento e nenhum asset foi integrado.
 - Próximo: acompanhar workflow, corrigir erros de spec, inspecionar pose/atlas/QA em escala nativa e escala de jogo, iterar e pedir aceite visual.
+
+
+### Iteração visual 1 — revisão do artefato sprite-output-7
+- Geração técnica aprovada pelo workflow 49720855001; arquivos exportados e inspecionados em escala ampliada.
+- A pose de frente mostrou que a aba do chapéu escondia olhos e cicatriz. O QA confirmou dois cortes no topo em caminhada norte (quadros 2 e 6) e margens mínimas de 1 px em algumas vistas.
+- A cicatriz facial e o olho esquerdo estavam abaixo do limiar de destaque em direções nas quais o rosto fica parcialmente oculto; isso é esperado em vistas traseiras, mas a leitura frontal precisa melhorar.
+- A spec foi ajustada para aba menor e mais inclinada para cima, copa um pouco mais baixa e cicatriz mais espessa. O alvo de QA do cabelo foi removido porque o chapéu o oclui intencionalmente no traje cotidiano.
+- Próxima validação: novo workflow, verificar se o rosto está legível em s/sw e se não há cortes de chapéu em walk/n; inspecionar o padrão da gola e a leitura da roupa.

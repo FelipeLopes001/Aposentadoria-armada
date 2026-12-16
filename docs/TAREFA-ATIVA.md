@@ -44,7 +44,7 @@
 - Workflow real [49717332437](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49717332437) concluído com sucesso; artefato de teste continha PNG/JSON, previews, mapas auxiliares e QA.
 - O usuário confirmou: aparência adulta, porte atlético moderado, cabelo castanho-escuro e rosto simples/sereno; adicionou olho esquerdo cego com cicatriz marcante atravessando a região, além de cicatrizes nos braços, peito e costas.
 - O usuário definiu o traje cotidiano: jaquetinha jeans, camiseta com gola quadriculada, calça jeans, botas, chapéu de palha e talo de trigo na boca.
-- O documento diretor consolida materiais, paleta proposta, camadas, oclusão e critérios de aceite. A proposta detalhada foi aprovada pelo usuário; YAML inicial atualizado e workflow automático acionado pelo commit.
+- O documento diretor consolida materiais, paleta proposta, camadas, oclusão e critérios de aceite. A proposta detalhada foi aprovada; a primeira geração real concluiu, mas a inspeção visual/QA identificou ajustes necessários no chapéu, cicatriz e enquadramento. Uma iteração foi submetida.
 
 ## Limites
 

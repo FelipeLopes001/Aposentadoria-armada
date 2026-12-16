@@ -42,7 +42,7 @@ materials:
   blind_eye: {ramp: ["#77736c", "#a9a69d", "#d5d1c7", "#e9e5dc"], bands: [1, 3], finish: matte, line: false}
 
 use:
-  - {kit: hat, as: straw_hat, at: head, with: {brim: 0.34, crown: 0.18, droop: 0.015, tilt: -0.38, seat: 0.26, band: true}, materials: {leather: straw, cloth: hatband}}
+  - {kit: hat, as: straw_hat, at: head, with: {brim: 0.27, crown: 0.16, droop: 0.0, tilt: -0.80, seat: 0.24, band: true}, materials: {leather: straw, cloth: hatband}}
 
 parts:
   torso:
@@ -132,7 +132,7 @@ parts:
     material: blind_eye
     space: head
     prims:
-      - extrude: {c: [0.078, 0.115, 0.092], rot: [0, 0.7, 0], depth: 0.04, profile: {rect: [0.017, 0.04], round: 0.008}}
+      - extrude: {c: [0.078, 0.115, 0.092], rot: [0, 0.7, 0], depth: 0.04, profile: {rect: [0.02, 0.045], round: 0.009}}
   eye_right:
     material: ink
     space: head
@@ -174,8 +174,5 @@ review:
     wheat_in_mouth:
       materials: [wheat]
       parts: [wheat_stem]
-    dark_brown_hair:
-      materials: [hair]
-      parts: [hair, hair_fringe, hair_lock_L, hair_back]
     adult_human_silhouette:
       parts: [torso, arm_L, leg_L]

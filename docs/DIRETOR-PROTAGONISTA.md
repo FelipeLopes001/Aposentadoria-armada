@@ -58,6 +58,14 @@ A paleta abaixo é uma proposta de produção, não uma nova regra narrativa:
 - Trigo: dourado-palha com haste fina e espiga pequena, em contraste suficiente contra o rosto.
 - Pele: rampa quente coerente com a paleta global já aprovada; cicatrizes ligeiramente mais claras ou dessaturadas que a pele ao redor.
 
+### Primeira renderização e revisão técnica — 16/12/2026
+
+- Workflow 49720855001 executou SpriteKiln 0.4.0 com sucesso e publicou atlas PNG/JSON, mapas normal/emissive, previews e GIFs de idle/walk em oito direções.
+- A inspeção visual mostrou o chapéu largo e baixo demais: a aba escondia boa parte do rosto e reduzia a leitura da cicatriz/olho esquerdo. A espiga de trigo aparecia, mas pequena.
+- QA reportou dois cortes no topo em walk/n (quadros 2 e 6), margens de apenas 1 px em várias vistas e avisos de legibilidade de cabelo/cicatriz/olho/trigo em direções traseiras ou laterais.
+- Correção iterativa: reduzir aba e copa, elevar a inclinação frontal da aba para revelar o rosto, diminuir a altura total do chapéu e engrossar discretamente a cicatriz facial. O cabelo deixou de ser um alvo de QA obrigatório enquanto estiver sob o chapéu; continua com material castanho-escuro na spec.
+- Esta revisão ainda precisa de nova geração e inspeção; não é aprovação visual final.
+
 ### Direção de pixel art
 - Permanecer em 2D pixel art HD, oito direções, com a densidade e câmera globais já aprovadas no projeto.
 - Formas definidas por clusters de pixels, contorno seletivo e sombreamento controlado. Evitar acabamento de miniatura 3D, reflexos plásticos, microtextura e dithering.
