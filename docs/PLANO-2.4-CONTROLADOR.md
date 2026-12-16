@@ -1,7 +1,7 @@
 # Plano 2.4 — Controlador e animações do protagonista
 
 **Branch:** `refatoramento`  
-**Status:** <badge>Concluído e validado</badge>  
+**Status:** Concluído e validado.  
 **Plano pai:** [PLANO-2.md](PLANO-2.md)  
 **Arquitetura:** [ARQUITETURA-PLANO-2.md](ARQUITETURA-PLANO-2.md)  
 **Arte aprovada:** [DIRETOR-PROTAGONISTA.md](DIRETOR-PROTAGONISTA.md)
