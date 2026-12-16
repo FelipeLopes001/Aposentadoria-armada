@@ -50,6 +50,13 @@ test('supports the mobile viewport and touch movement', async ({ browser }) => {
   await page.touchscreen.tap(190, 550);
   await expect.poll(async () => Number(await hud.getAttribute('data-player-y'))).toBeGreaterThan(initialY);
 
+  await page.setViewportSize({ width: 844, height: 390 });
+  const landscapeBounds = await hud.boundingBox();
+  expect(landscapeBounds).not.toBeNull();
+  expect(landscapeBounds!.x + landscapeBounds!.width).toBeLessThanOrEqual(844);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(hud).toBeVisible();
   await page.getByRole('button', { name: 'Selecionar ferramenta 3' }).click();
   await expect(hud).toHaveAttribute('data-selected-tool', '3');
   await context.close();
