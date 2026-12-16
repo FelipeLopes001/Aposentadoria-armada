@@ -249,8 +249,7 @@ impl SimulationClock {
     /// entre todas as chamadas de consumo daquele frame.
     pub fn consume(&mut self, budget: &mut FrameBudget) -> Result<TickConsumption, ClockError> {
         let available = self.pending_ticks.min(u64::from(budget.remaining));
-        let processed =
-            u32::try_from(available).map_err(|_| ClockError::TickCounterOverflow)?;
+        let processed = u32::try_from(available).map_err(|_| ClockError::TickCounterOverflow)?;
         let next_tick = self
             .tick
             .0
