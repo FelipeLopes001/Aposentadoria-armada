@@ -232,3 +232,12 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - Corrigidos: seleção numérica indevida com UI capturada; teste de facing após keyup sequencial; HUD de canvas testado por atributos do canvas; regressão Foundation roteada explicitamente; dimensões/colisões da fazenda ativadas.
 - Nova rodada [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951) valida também posição persistida após reload e URL relativa do atlas; ainda em execução no momento do registro.
 - Checklists atualizados: 2.5, 2.7, 2.9, 2.10 e 2.12 concluídas por evidência; 2.4, 2.6, 2.8, 2.11 e 2.13 continuam em validação/pendência.
+
+
+### Ambiente inicial da fazenda e validação ampliada — 16/12/2026
+- Direção do ambiente aprovada pelo usuário; 14 specs SpriteKiln independentes foram criadas e geradas: grama base/variação, terra, cerca, portão, corpo/telhado da cabana, árvore, pinheiro, macieira, poço, caixa de correio, bancada e picape.
+- Workflow [49811772746](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49811772746) gerou e publicou todos os assets. QA 14/14 `ok=true`, zero erros; cinco avisos de margem de 1px documentados.
+- Criada `FarmEnvironmentView` para carregar, validar e compor o cenário sobre a grade existente; `WorldScene` deixou de usar os retângulos temporários.
+- E2E passou exigindo os 14 atlases, movimento, colisões, câmera nos eixos X/Y, UI em retrato/paisagem, inventário com busca/categorias/favoritos, persistência e regressão da FoundationScene.
+- Workflow [49812069955](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49812069955): TypeScript, unitários/persistência, build e 11/11 E2E aprovados.
+- Bloqueios não inventados: ações contextuais específicas e atributos comparáveis dependem de definição no GDD/catálogo; teste em aparelho físico ainda não realizado.
