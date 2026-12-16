@@ -66,3 +66,16 @@ A fonte de verdade espacial é `src/world/FarmMap.ts`:
 ## Gate de produção
 
 A direção visual foi aprovada pelo usuário em 16/12/2026. Produção dividida em specs independentes: (1) tiles de terreno/caminho; (2) cerca/portão; (3) cabana; (4) vegetação; (5) props individuais. Cada spec gera seu próprio atlas e QA; não gerar um atlas monolítico sem relação. A aprovação da direção não substitui inspeção dos sprites exportados antes de integrá-los ao runtime.
+
+
+## Correção de composição da cabana — Plano 2 / 2.C1
+
+**Brief de direção e implementação:** preservar os sprites já aprovados; o defeito identificado é de montagem no runtime, não evidência de arte defeituosa. Corpo e telhado possuem pivôs SpriteKiln próprios e devem ser posicionados por esses pivôs, nunca por uma origem central genérica.
+
+- Corpo: manter escala/footprint aprovadas e usar o pivô exportado `(64, 90)` no frame de 128 px.
+- Telhado: manter largura atual (footprint da cabana + pequena saliência) e altura de 190 px; usar o pivô exportado `(64, 95.52)` e ajustar a âncora vertical para sobrepor as paredes, sem alterar a planta da construção.
+- Profundidade: corpo abaixo do telhado; telhado acima das paredes, preservando a leitura de volume.
+- Paleta, silhueta, material e iluminação não mudam. Não gerar novos sprites nesta correção, pois o ajuste é de ancoragem/ordem de montagem.
+- QA obrigatório: screenshot desktop e mobile confirmando que a cobertura encosta/encaixa nas paredes sem flutuar, não cobre porta/janelas indevidamente e não altera colisão ou movimentação.
+
+A implementação inicial foi registrada no commit `726482e`; o ajuste permanece em validação até inspeção do artefato da build.
