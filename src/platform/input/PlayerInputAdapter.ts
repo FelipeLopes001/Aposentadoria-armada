@@ -1,0 +1,83 @@
+import Phaser from 'phaser';
+import type { MovementIntent } from '../../domain/player/PlayerMotion';
+
+export interface PlayerInputFrame {
+  movement: MovementIntent;
+  interactionPressed: boolean;
+  selectedSlot: number | null;
+}
+
+export class PlayerInputAdapter {
+  private readonly cursors: Phaser.Types.Input.Keyboard.CursorKeys;
+  private readonly keys: Record<string, Phaser.Input.Keyboard.Key>;
+  private target: { x: number; y: number } | null = null;
+  private interactionPressed = false;
+  private selectedSlot: number | null = null;
+  private wheelDelta = 0;
+
+  constructor(private readonly scene: Phaser.Scene) {
+    const keyboard = scene.input.keyboard;
+    if (!keyboard) throw new Error('Entrada de teclado indisponível.');
+    this.cursors = keyboard.createCursorKeys();
+    this.keys = keyboard.addKeys('W,A,S,D,E,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE') as Record<string, Phaser.Input.Keyboard.Key>;
+    keyboard.on('keydown-E', this.requestInteraction, this);
+    keyboard.on('keydown', this.handleNumber, this);
+    scene.input.on('pointerdown', this.handlePointer, this);
+    scene.input.on('wheel', this.handleWheel, this);
+  }
+
+  readFrame(x: number, y: number): PlayerInputFrame {
+    const horizontal = Number(this.cursors.right.isDown || this.keys.D.isDown)
+      - Number(this.cursors.left.isDown || this.keys.A.isDown);
+    const vertical = Number(this.cursors.down.isDown || this.keys.S.isDown)
+      - Number(this.cursors.up.isDown || this.keys.W.isDown);
+    let movement = { x: horizontal, y: vertical };
+    if (horizontal !== 0 || vertical !== 0) this.target = null;
+    else if (this.target) {
+      const dx = this.target.x - x;
+      const dy = this.target.y - y;
+      const distance = Math.hypot(dx, dy);
+      if (distance <= 8) this.target = null;
+      else movement = { x: dx / distance, y: dy / distance };
+    }
+    const frame = {
+      movement,
+      interactionPressed: this.interactionPressed,
+      selectedSlot: this.selectedSlot
+    };
+    this.interactionPressed = false;
+    this.selectedSlot = null;
+    return frame;
+  }
+
+  clearTarget(): void { this.target = null; }
+
+  destroy(): void {
+    this.scene.input.off('pointerdown', this.handlePointer, this);
+    this.scene.input.off('wheel', this.handleWheel, this);
+    this.scene.input.keyboard?.off('keydown-E', this.requestInteraction, this);
+    this.scene.input.keyboard?.off('keydown', this.handleNumber, this);
+    this.target = null;
+  }
+
+  private requestInteraction(): void { this.interactionPressed = true; }
+
+  private handleNumber(event: KeyboardEvent): void {
+    const slot = Number(event.key);
+    if (Number.isInteger(slot) && slot >= 1 && slot <= 9) this.selectedSlot = slot;
+  }
+
+  private handlePointer(pointer: Phaser.Input.Pointer): void {
+    if (pointer.button !== 0 || !pointer.isDown) return;
+    if (pointer.event.target instanceof HTMLElement && pointer.event.target !== this.scene.game.canvas) return;
+    this.target = { x: pointer.worldX, y: pointer.worldY };
+  }
+
+  private handleWheel(_pointer: Phaser.Input.Pointer, _objects: Phaser.GameObjects.GameObject[], _dx: number, dy: number): void {
+    this.wheelDelta += dy;
+    if (Math.abs(this.wheelDelta) >= 30) {
+      this.selectedSlot = 0; // A zero selection is interpreted by the hotbar as scroll-only.
+      this.wheelDelta = 0;
+    }
+  }
+}
