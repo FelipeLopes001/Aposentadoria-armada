@@ -1,9 +1,31 @@
-use macroquad::prelude::next_frame;
-#[macroquad::main("Aposentadoria Armada")]
-async fn main() {
-    aa_game::initialize();
-    loop {
-        // Loop temporário; será substituído pelo runtime próprio na etapa 0.3.
-        next_frame().await;
+use miniquad::{conf::Conf, EventHandler, GlContext};
+
+struct EngineShell {
+    context: GlContext,
+}
+
+impl EventHandler for EngineShell {
+    fn update(&mut self) {}
+
+    fn draw(&mut self) {
+        self.context
+            .clear(Some((0.063, 0.078, 0.125, 1.0)), None, None);
     }
+}
+
+fn main() {
+    miniquad::start(
+        Conf {
+            window_title: "Aposentadoria Armada".to_owned(),
+            window_width: 960,
+            window_height: 540,
+            ..Conf::default()
+        },
+        || {
+            aa_game::initialize();
+            Box::new(EngineShell {
+                context: GlContext::new(),
+            })
+        },
+    );
 }
