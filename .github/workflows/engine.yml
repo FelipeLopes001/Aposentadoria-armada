@@ -65,7 +65,7 @@ jobs:
 
           bundle = Path("engine/web/mq_js_bundle.js")
           source = bundle.read_text()
-          pattern = re.compile(r"return Date\\.now\\(\\)\\s*/\\s*(?:1e3|1000(?:\\.0)?)")
+          pattern = re.compile(r"return Date\.now\(\)\s*/\s*(?:1e3|1000(?:\.0)?)")
           matches = pattern.findall(source)
           if len(matches) != 1:
               raise SystemExit(f"Esperada uma função Date.now no loader Miniquad; encontradas: {len(matches)}")
