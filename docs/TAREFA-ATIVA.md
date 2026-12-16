@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 1.01: núcleo de estado e salvamento
 
-**Status:** [~] auditoria concluída; proposta de contrato preparada e aguardando aprovação; migração ainda não definida.  
+**Status:** [~] contrato aprovado; estratégia de migração por cópia e matriz de testes documentadas como propostas; decisões operacionais pendentes.  
 **Branch de trabalho:** refatoramento  
 **Branch preservada:** main  
 **Checklist detalhado:** [PLANO-1-01.md](PLANO-1-01.md)  
@@ -10,12 +10,14 @@
 
 - [x] 1.01.1 — Inventário do salvamento existente.
 - [x] 1.01.2 — Matriz de requisitos do GDD.
-- [~] 1.01.3 — Mapeamento e proposta do contrato canônico preparados; aprovação pendente.
+- [x] 1.01.3 — Contrato canônico aprovado pelo usuário.
+- [~] 1.01.4 — Estratégia de migração por cópia e proteção documentada; aprovação operacional pendente.
+- [~] 1.01.5 — Matriz de testes e critérios de aceite documentados; aprovação operacional pendente.
 - [ ] 1.01.4 — Estratégia de migração e proteção dos saves legados.
 - [ ] 1.01.5 — Critérios de teste e aceite.
 - [ ] Implementação do núcleo: não iniciada; depende da aprovação das definições acima.
 
-A auditoria confirmou o SaveSystem legado em localStorage (SaveData v2), escrita/leitura distribuída entre FarmScene e HouseInteriorScene e um snapshot IndexedDB técnico separado, criado na Etapa 0. A proposta do envelope versionado e do GameState está documentada em docs/PLANO-1-01.md e aguarda aprovação. Nenhum save foi alterado, convertido ou migrado.
+A auditoria confirmou o SaveSystem legado em localStorage (SaveData v2), escrita/leitura distribuída entre FarmScene e HouseInteriorScene e um snapshot IndexedDB técnico separado, criado na Etapa 0. O envelope versionado e o GameState foram aprovados. A estratégia de migração não destrutiva e a matriz de testes estão documentadas em docs/PLANO-1-01.md e aguardam confirmação dos parâmetros operacionais. Nenhum save foi alterado, convertido ou migrado.
 
 ## Regras visuais e de escopo
 
