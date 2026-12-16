@@ -230,6 +230,17 @@ impl FramePlan {
         self.interpolation_alpha
     }
 
+    /// Cria um frame sem FixedUpdate, preservando ticks pendentes.
+    #[must_use]
+    pub fn idle_frame_plan(&self) -> FramePlan {
+        FramePlan {
+            fixed_updates: 0,
+            pending_ticks: self.pending_ticks,
+            current_tick: self.tick,
+            interpolation_alpha: self.interpolation_alpha(),
+        }
+    }
+
     /// Fases em ordem: cada FixedUpdate devido, um Update e um Render.
     #[must_use]
     pub const fn phases(self) -> FramePhaseIter {
