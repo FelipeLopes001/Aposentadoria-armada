@@ -443,7 +443,7 @@ A pesquisa documental não substitui auditoria automatizada no workspace real, q
 
 ### 0.1.5 — Fronteiras de crates, contratos e convenções (proposta técnica)
 
-**Estado:** proposta estruturada para revisão; não é ainda uma decisão arquitetural aprovada.
+**Estado:** arquitetura-base aprovada pelo usuário em 16/12/2026; decisões específicas explicitamente adiadas permanecem abertas.
 
 #### 0.1.5.1 — Fronteiras de crates propostas
 
