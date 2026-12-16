@@ -40,7 +40,7 @@ export class FarmEnvironmentView {
     const width = WORLD_WIDTH * TILE_SIZE;
     const height = WORLD_HEIGHT * TILE_SIZE;
     const ground = this.scene.add.tileSprite(0, 0, width, height, 'grass_tile', 'idle_s_0')
-      .setOrigin(0).setDepth(0);
+      .setOrigin(0).setTileScale(32 / 48).setDepth(0);
     this.objects.push(ground);
 
     for (let y = 1; y < WORLD_HEIGHT - 1; y += 1) {
@@ -51,7 +51,7 @@ export class FarmEnvironmentView {
           y * TILE_SIZE + TILE_SIZE / 2,
           'grass_variant',
           'idle_s_0'
-        ).setDepth(1);
+        ).setDisplaySize(32, 32).setDepth(1);
         this.objects.push(detail);
       }
     }
@@ -65,7 +65,7 @@ export class FarmEnvironmentView {
       3 * TILE_SIZE,
       'dirt_path',
       'idle_s_0'
-    ).setOrigin(0).setDepth(2);
+    ).setOrigin(0).setTileScale(32 / 48).setDepth(2);
     this.objects.push(path);
   }
 
