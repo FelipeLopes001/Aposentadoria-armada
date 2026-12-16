@@ -10,7 +10,6 @@ import { TILE_SIZE, WORLD_WIDTH, WORLD_HEIGHT } from '../world/FarmMap';
 import { MainHud } from '../ui/hud/MainHud';
 import { Quickbar } from '../ui/hotbar/Quickbar';
 import { InventoryPanel } from '../ui/inventory/InventoryPanel';
-import type { ToolId } from '../data/tools';
 
 export class WorldScene extends Phaser.Scene {
   private saveService!: SaveService;
@@ -88,10 +87,6 @@ export class WorldScene extends Phaser.Scene {
     this.add.rectangle(0, 0, width, height, 0x34543a).setOrigin(0);
     this.add.rectangle(width / 2, height / 2, 42 * TILE_SIZE, 25 * TILE_SIZE, 0x66834d).setStrokeStyle(8, 0xc1a36b);
     this.add.rectangle(width / 2, height / 2, 900, 680, 0x77965b).setStrokeStyle(4, 0x9dbb78);
-    this.add.text(40, 40, 'APOSENTADORIA ARMADA', {
-      fontFamily: 'system-ui', fontSize: '20px', color: '#fff0cf',
-      backgroundColor: '#263b2c', padding: { x: 10, y: 7 }
-    }).setScrollFactor(0).setDepth(10000);
   }
 
   private handleResize(): void {
