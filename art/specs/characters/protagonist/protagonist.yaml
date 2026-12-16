@@ -3,7 +3,7 @@ spritekiln: 1
 name: protagonist
 kind: character
 extends: humanoid
-remove: [use.sword, parts.coat, parts.belt, animations.attack]
+remove: [use.sword, parts.coat, parts.belt, animations.attack, parts.eye_L]
 size: 64
 directions: 8
 mirror: false
@@ -72,11 +72,6 @@ parts:
     space: pelvis
     prims:
       - box: {c: [0.105, 0.265, 0.126], half: [0.075, 0.205, 0.028], rot: [0, 0, -0.05]}
-  jacket_front_R:
-    material: denim
-    space: pelvis
-    prims:
-      - box: {c: [-0.105, 0.265, 0.126], half: [0.075, 0.205, 0.028], rot: [0, 0, 0.05]}
   jacket_yoke:
     material: denim
     space: pelvis
@@ -117,11 +112,6 @@ parts:
     space: pelvis
     prims:
       - box: {c: [0.052, 0.475, 0.145], half: [0.052, 0.022, 0.018], rot: [0, 0, -0.25]}
-  shirt_collar_R:
-    material: plaid
-    space: pelvis
-    prims:
-      - box: {c: [-0.052, 0.475, 0.145], half: [0.052, 0.022, 0.018], rot: [0, 0, 0.25]}
   scar_chest:
     material: scar
     space: pelvis
@@ -138,11 +128,16 @@ parts:
     space: torso_rot
     prims:
       - tube: {pts: ["lerp(@elbow_L, @wrist_L, 0.22) + [0, 0, 0.047]", "lerp(@elbow_L, @wrist_L, 0.48) + [0, 0, 0.052]", "lerp(@elbow_L, @wrist_L, 0.72) + [0, 0, 0.043]"], r: [0.012, 0.008]}
-  eye_L:
+  blind_eye_left:
     material: blind_eye
     space: head
     prims:
       - extrude: {c: [0.078, 0.115, 0.092], rot: [0, 0.7, 0], depth: 0.04, profile: {rect: [0.017, 0.04], round: 0.008}}
+  eye_right:
+    material: ink
+    space: head
+    prims:
+      - extrude: {c: [-0.078, 0.115, 0.092], rot: [0, -0.7, 0], depth: 0.04, profile: {rect: [0.017, 0.04], round: 0.008}}
   scar_left_eye:
     material: scar
     space: head
@@ -166,13 +161,13 @@ review:
   keep:
     blind_left_eye:
       materials: [blind_eye]
-      parts: [eye_L]
+      parts: [blind_eye_left]
     scar_over_left_eye:
       materials: [scar]
       parts: [scar_left_eye]
     denim_farmer_jacket:
       materials: [denim]
-      parts: [jacket_back, jacket_front_L, jacket_front_R, jacket_sleeve_L]
+      parts: [jacket_back, jacket_front_L, jacket_sleeve_L]
     straw_hat:
       materials: [straw]
       parts: [straw_hat_brim, straw_hat_crown]
