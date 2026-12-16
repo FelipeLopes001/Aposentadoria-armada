@@ -20,13 +20,13 @@ Integrar o protagonista aprovado ao runtime e implementar uma base modular de mo
 
 ## Subtarefas
 
-### 2.4.1 — Contrato puro de movimento e orientação
+### 2.4.1 — Contrato puro de movimento e orientação <concluída>
 - Definir tipos e funções independentes do Phaser para normalizar intenção vetorial, derivar orientação compatível com os oito setores visuais e decidir estado idle/walk.
 - Preservar o contrato persistido de facing cardinal; a orientação visual diagonal não deve exigir migração de save.
 - Testes unitários para vetor nulo, eixos, diagonais, normalização e transições idle/walk.
 - Aceite: regras determinísticas, sem dependência de DOM/Phaser e sem alterar GameState.
 
-### 2.4.2 — PlayerView e integração do atlas
+### 2.4.2 — PlayerView e integração do atlas <em execução>
 - Verificar e incorporar ao repositório o atlas PNG e metadados JSON exatos do artefato aprovado, preservando proveniência e licença.
 - Implementar view Phaser responsável por carregar/exibir frames, pivô, escala e profundidade do protagonista.
 - Não criar placeholders geométricos como sprite final; não ativar FarmScene.
@@ -67,3 +67,16 @@ Input desktop/touch (2.5), câmera/limites (2.6), colisões do mundo (2.7), inte
 ## Gate de conclusão
 
 Todos os cinco blocos devem passar seus testes e revisão funcional. A 2.5 só começa após integração real do atlas, idle/walk nas oito direções, movimento controlado por intenção abstrata, estado persistido preservado e typecheck/testes/build/browser smoke aprovados.
+
+## Evidência de 2.4.1 — 16/12/2026
+
+- Commit de regras puras: `2e6aedf8fe43345b376429541e3a6bda24b2c7aa`.
+- Commit de testes: `9cd03c66eb34d3d30aebbd86b167ba4e1ab83807`.
+- Workflow `49723295385`: sucesso em TypeScript, testes unitários/persistência, build de produção e browser smoke test.
+- Não há alteração do contrato `GameState` nem do schema de save.
+
+## Pipeline de publicação do atlas — em validação
+
+- Commit do workflow: `e7f527826f833bad7fd8a626f8a35137c7ec12f4`.
+- Workflow `49723983069` deve copiar o atlas aprovado, JSON, mapas auxiliares e QA para `public/assets/characters/protagonist/` e versionar esses arquivos em `refatoramento`.
+- A subtarefa 2.4.2 só será aceita após confirmar os arquivos publicados e testar seu carregamento real no Phaser.
