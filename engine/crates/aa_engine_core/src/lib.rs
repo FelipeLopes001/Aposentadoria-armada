@@ -306,6 +306,7 @@ mod tests {
     #[test]
     fn overflow_does_not_mutate_clock_state() {
         let mut clock = SimulationClock::new(TickRate::new(1).unwrap());
+        clock.advance(Duration::from_secs(1)).unwrap();
         let before = clock.clone();
 
         assert_eq!(
