@@ -26,10 +26,7 @@ pub enum EngineState {
 /// Erros de contrato da engine, independentes de plataforma.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EngineError {
-    InvalidStateTransition {
-        from: EngineState,
-        to: EngineState,
-    },
+    InvalidStateTransition { from: EngineState, to: EngineState },
 }
 
 /// Controla transições de estado sem executar I/O ou acessar o runtime gráfico.
