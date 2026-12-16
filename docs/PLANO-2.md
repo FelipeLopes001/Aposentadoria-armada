@@ -29,16 +29,16 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - [x] **2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.** Inventário documentado acima.
 - [x] **2.2 — Projeto de integração da cena jogável.** Arquitetura nova aprovada e registrada em `docs/ARQUITETURA-PLANO-2.md`; limites de responsabilidade, política de reaproveitamento, fluxo de estado e estratégia de migração definidos.
 - [x] **2.3 — Arte original do protagonista.** Geração final SpriteKiln aprovada visualmente pelo usuário em 16/12/2026; QA sem erros; arte aceita para integração.
-- [~] **2.4 — Controlador e animações do personagem.** Estados de repouso/movimento, orientação e transições coerentes; movimento diagonal normalizado.
-- [ ] **2.5 — Controles desktop e touch.** WASD/setas, teclas 1–9 e scroll quando aplicável; toque no mundo para deslocamento; comandos de interface não podem mover o personagem.
-- [ ] **2.6 — Câmera e limites do mundo.** Seguir o protagonista, respeitar limites e adaptar zoom/viewport sem esconder HUD ou áreas jogáveis.
-- [ ] **2.7 — Colisões do mundo.** Bloquear obstáculos e limites sólidos sem prender o personagem nem permitir atravessamentos; colisores invisíveis quando apropriado.
-- [ ] **2.8 — Interação contextual.** Detectar alvos próximos, indicar ação disponível e aceitar teclado/toque. Ativar apenas interações definidas no GDD e pertencentes ao Plano 2.
-- [ ] **2.9 — HUD principal.** Exibir dados já existentes: dia/estação/horário, vida, vigor e dinheiro. Não implementar avanço do relógio.
-- [ ] **2.10 — Barra rápida.** Nove posições, seleção por teclado/toque, rolagem em mobile e indicação visual; persistir seleção pelo `SaveService`.
-- [ ] **2.11 — Interface de inventário.** Exibir somente itens realmente presentes no estado persistido; categorias, busca, filtros, favoritos e comparação previstos no GDD. Não inventar catálogo, quantidades, receitas, fontes de obtenção ou regras de empilhamento.
-- [ ] **2.12 — Responsividade e navegação por toque.** Validar retrato/paisagem, alvos touch, painéis, foco/teclado e área jogável.
-- [ ] **2.13 — Integração e validação final.** Fluxo de entrada, movimento, colisão, interação, HUD, barra rápida, inventário, salvar/recarregar; testes unitários/E2E, typecheck e build.
+- [~] **2.4 — Controlador e animações do personagem.** 2.4.1 aprovada no CI; atlas aprovado publicado; PlayerView, 16 animações e PlayerController integrados. Sincronização SaveService implementada com autosave de 30 s e gatilho de ação; falta validar E2E/build final.
+- [~] **2.5 — Controles desktop e touch.** Adaptador próprio para WASD/setas, clique/toque para caminhar, E para interação, I para inventário, 1–9 e rolagem; validação E2E pendente.
+- [~] **2.6 — Câmera e limites do mundo.** Bounds baseados em FarmMap (52×36 tiles), follow e zoom responsivo implementados; validação de viewport pendente.
+- [~] **2.7 — Colisões do mundo.** Camada independente criada para perímetro, abertura do portão, cabana, árvores e objetos já definidos; testes de passagem/teardown pendentes.
+- [~] **2.8 — Interação contextual.** Contrato puro de registro/seleção por proximidade e testes unitários criados. Não há alvo/ação funcional especificado pelo GDD que pertença ao Plano 2; não serão inventadas ações de cabana, bancada, veículo ou correio.
+- [~] **2.9 — HUD principal.** Módulo apresenta dia, estação, horário, vida, vigor e dinheiro a partir de GameState; testes visuais pendentes.
+- [~] **2.10 — Barra rápida.** Nove slots visuais (sete ferramentas existentes e dois vazios, sem inventar itens), seleção por teclado/toque/scroll e persistência de selectedTool pelo SaveService; validação E2E pendente.
+- [~] **2.11 — Interface de inventário.** Painel lista apenas quantidades do GameState, com busca, categorias derivadas de IDs existentes e favoritos de sessão; comparação de atributos não foi inventada porque o catálogo não fornece atributos. Validação E2E pendente.
+- [~] **2.12 — Responsividade e navegação por toque.** Layouts de HUD/barra/inventário, toque para deslocamento e resize implementados; testes de retrato/paisagem e aparelho físico pendentes.
+- [~] **2.13 — Integração e validação final.** E2E novos cobrem bootstrap, movimento, HUD, hotbar, inventário, persistência da ferramenta, responsividade e portão; aguardando CI e correções. Não concluída.
 
 ### Fechamento da subtarefa 2.3 — aprovada em 16/12/2026
 
@@ -57,6 +57,20 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - Para integrar o asset aprovado sem cópia manual, o workflow Sprite Studio foi ajustado para publicar PNG, JSON, mapas auxiliares e QA em `public/assets/characters/protagonist/` na branch `refatoramento`. Workflow [49723983069](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49723983069) está em execução; a publicação ainda não é considerada concluída.
 - O build/deploy disparado pelo ajuste do pipeline também está em execução (runs 49723983057 e 49723983082).
 - Próximo passo: confirmar a publicação real dos arquivos; então criar PlayerView, animações e PlayerController usando os metadados reais. A 2.5 permanece bloqueada até o aceite completo da 2.4.
+
+
+
+### Implementação integrada — rodada atual (16/12/2026)
+
+- Publicação do atlas aprovada confirmada no workflow [49724214854](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49724214854), conclusão success; PNG, JSON, normal/emissive maps e QA existem em `public/assets/characters/protagonist/`.
+- Criados `PlayerView` e `PlayerController`; o atlas real fornece os nomes de frames para idle/walk nas oito direções (16 animações), sem presumir frames inexistentes.
+- `BootScene` carrega/migra o slot 1 via `SaveService` antes de iniciar `WorldScene`; `GameState` e versão do save não foram alterados. A rota `?scene=foundation` mantém a regressão do harness.
+- Criado `PlayerInputAdapter` para teclado, clique/toque, atalhos, interação e rolagem; interface DOM é ignorada pela movimentação.
+- Câmera usa as dimensões reais de `FarmMap.ts`; zoom reage ao resize. `FarmCollisionLayer` mantém colisores invisíveis e destrói handles no shutdown.
+- HUD, barra de nove slots e painel de inventário foram separados em módulos. Os dois slots sem ferramenta permanecem vazios; inventário não cria itens/quantidades e favoritos não alteram o save.
+- Criado `InteractionSystem` puro com seleção por alcance e desempate determinístico. O GDD não descreve ação contextual jogável do escopo do Plano 2; os objetos conhecidos pertencem a sistemas futuros. A implementação não deve fingir entrada na cabana, crafting, uso do veículo ou correio.
+- Testes E2E adicionados para a nova cena, hotbar/inventário, persistência de seleção, responsividade e passagem pelo portão. Ainda aguardam execução verde no CI; nenhum desses itens está marcado como concluído.
+- O cenário atual ainda usa geometria temporária para o terreno; a arte final do ambiente não foi gerada/aprovada. Isso permanece um gate visual antes do aceite integral do Plano 2.
 
 ## Limites explícitos do Plano 2
 
