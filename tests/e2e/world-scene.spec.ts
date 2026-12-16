@@ -89,12 +89,14 @@ test('supports portrait and landscape layouts without clipping primary UI', asyn
   expect(portrait).not.toBeNull();
   expect(portrait!.x).toBeGreaterThanOrEqual(0);
   expect(portrait!.x + portrait!.width).toBeLessThanOrEqual(390);
+  expect(portrait!.y).toBeGreaterThanOrEqual(128);
 
   await page.setViewportSize({ width: 844, height: 390 });
   const landscape = await toolbar.boundingBox();
   expect(landscape).not.toBeNull();
   expect(landscape!.x).toBeGreaterThanOrEqual(0);
   expect(landscape!.x + landscape!.width).toBeLessThanOrEqual(844);
+  expect(landscape!.y).toBeGreaterThanOrEqual(128);
   await context.close();
 });
 
