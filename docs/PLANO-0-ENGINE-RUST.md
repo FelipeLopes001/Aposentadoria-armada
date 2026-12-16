@@ -616,6 +616,30 @@ Os gates abaixo serão implementados no workflow dedicado da engine durante 0.2.
 - Não marcar checklist como concluído sem link do workflow, commit SHA, conclusão e resumo dos testes/logs.
 
 - [ ] **0.1.6.5 — Decisões adiadas e proteção de legado:** consolidar o que está fora do escopo de 0.2 e como preservar jogo legado, saves e pipeline de assets.
+#### 0.1.6.5 — Decisões adiadas e proteção do legado
+
+**Fora do escopo de 0.2 (não presumir como decidido):**
+- Escolha final da ECS e scheduler.
+- Formato final de mapas, camadas, regiões, atlas, animações e metadados.
+- Formato físico definitivo de saves, backup, import/export e migração.
+- Backend/mixer final de áudio.
+- Solver de colisão avançado, física dinâmica ou integração Rapier.
+- Hot reload, editor visual, ferramentas genéricas, 3D, multiplayer e WASM multithread.
+- Limites finais de FPS, memória, tamanho de pacote e número de entidades sem profiling em hardware-alvo.
+- Migração do jogo legado para o runtime Rust e alteração do deploy público.
+
+**Proteções obrigatórias:**
+1. Trabalhar apenas na branch refatoramento; main permanece intocada.
+2. Manter o jogo HTML5 legado e seus workflows de build/deploy funcionando durante o desenvolvimento da engine.
+3. Não apagar, renomear ou substituir diretórios/código legado como parte da criação do workspace.
+4. Não sobrescrever nem migrar saves existentes; testes de persistência usam cópias isoladas.
+5. Preservar arquivos-fonte, metadados e histórico de Sprite Studio/SpriteKiln; a engine consome os assets via catálogo/adaptador, sem modificar o pipeline de geração aprovado.
+6. A integração futura será paralela: pacote/entrada Rust separado, validação funcional e plano de rollback antes de qualquer troca do ponto de publicação.
+7. Só remover ou arquivar componentes legados após inventário, prova de equivalência, backup verificável e aprovação explícita do usuário.
+8. Nenhuma alteração de workflow de deploy legado sem motivo técnico concreto e autorização explícita.
+
+**Critério de bloqueio:** se uma tarefa do engine workspace exigir modificar o jogo legado, saves, assets-fonte ou publicação, interromper essa parte e apresentar plano isolado com impacto e rollback antes de agir.
+
 - [ ] **0.1.6.6 — Revisão final da etapa 0.1:** conferir consistência entre GDD, ADRs, riscos, targets e checklist; publicar o gate de entrada para 0.2.
 
 **Aceite da 0.1.6:** riscos importantes têm resposta e etapa de prova; dependências têm critérios de substituição; CI tem gates claros por target; decisões adiadas não são tratadas como aprovadas; nenhuma mudança destrutiva ao legado é autorizada. A etapa 0.2 só começa após revisão final.
