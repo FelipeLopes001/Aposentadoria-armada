@@ -7,6 +7,10 @@ size: 64
 directions: 1
 camera: {pitch: 38, scale: 0.05, center: [0, 0.72, 0]}
 shadow: {rx: 18, ry: 5, alpha: 80}
+animations:
+  idle:
+    frames: 1
+    ms: 100
 brief:
   summary: "Folha de portão de fazenda em madeira, combinando com a cerca sem sugerir animação ou mecanismo."
   must_keep: ["travessas horizontais", "dois montantes verticais", "reforço diagonal", "sem ferragens brilhantes exageradas"]
