@@ -95,7 +95,7 @@ jobs:
           path: |
             engine-spike/target/release/aa_engine_spike
             engine-spike/target/wasm32-unknown-unknown/release/aa_engine_spike.wasm
-            engine-spike/target/release/Cargo.lock
+            engine-spike/Cargo.lock
             engine-spike/web/engine-spike-browser.png
             /tmp/aa-engine-spike-http.log
           if-no-files-found: warn
