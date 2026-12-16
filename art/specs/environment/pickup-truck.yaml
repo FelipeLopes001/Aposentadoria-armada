@@ -7,6 +7,10 @@ size: 128
 directions: 8
 camera: {pitch: 38, scale: 0.05, center: [0, 0.82, 0]}
 shadow: {rx: 35, ry: 9, alpha: 90}
+animations:
+  idle:
+    frames: 1
+    ms: 100
 brief:
   summary: "Picape rural compacta antiga, vista top-down 3/4, sem marca, sem motorista e sem função de veículo."
   must_keep: ["carroceria verde-oliva desbotada", "cabine e caçamba claramente separadas", "quatro rodas escuras", "vidros azul acinzentados", "sem logotipo ou texto"]
