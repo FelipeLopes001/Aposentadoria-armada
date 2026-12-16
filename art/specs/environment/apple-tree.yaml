@@ -17,6 +17,7 @@ brief:
 materials:
   leaf: {ramp: ["#203b2b", "#31583a", "#4d7548", "#71965a", "#9ab875"], finish: soft}
   wood: {ramp: ["#38251a", "#5a3924", "#805333", "#a87343"], finish: soft}
+  leaf_light: {ramp: ["#4d7548", "#71965a", "#9ab875", "#bdd08e"], finish: soft}
   fruit: {ramp: ["#642d26", "#9b3d31", "#c85a43", "#e58a61"], finish: glossy}
 parts:
   trunk:
@@ -36,3 +37,8 @@ parts:
       - sphere: {c: [-0.42, 1.48, 0.54], r: 0.11}
       - sphere: {c: [0.38, 1.72, 0.45], r: 0.10}
       - sphere: {c: [0.04, 1.30, -0.52], r: 0.095}
+  crown_lights:
+    material: leaf_light
+    prims:
+      - ellipsoid: {c: [-0.32, 1.91, 0.32], r: [0.32, 0.16, 0.25]}
+      - ellipsoid: {c: [0.32, 1.75, 0.30], r: [0.29, 0.15, 0.23]}
