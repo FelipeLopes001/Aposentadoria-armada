@@ -21,9 +21,14 @@ export class HouseInteriorScene extends Phaser.Scene {
 
   create(): void {
     this.saveService = this.registry.get('saveService') as SaveService;
-    void this.saveService.load(1).then(() => { this.stateReady = true; }).catch(error => {
+    void this.saveService.initialize().then(report => {
       this.stateReady = true;
-      this.feedback?.setText('Falha ao carregar o salvamento: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
+      if (report.invalid || report.futureVersion || report.conflicts || report.failed) {
+        this.feedback?.setText('Alguns salvamentos legados foram preservados sem alteração. Consulte o relatório de migração.');
+      }
+    }).catch(error => {
+      this.stateReady = true;
+      this.feedback?.setText('Falha ao inicializar os salvamentos: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
     });
     this.cameras.main.setBackgroundColor('#342b25');
     this.add.rectangle(0, 0, 800, 600, 0x4a382b).setOrigin(0);

@@ -609,13 +609,17 @@ export class FarmScene extends Phaser.Scene {
 
   private async loadGame(): Promise<void> {
     try {
+      const migrationReport = await this.saveService.initialize();
       const envelope = await this.saveService.load(1);
       const data = envelope?.state;
+      const migrationNotice = migrationReport.invalid || migrationReport.futureVersion || migrationReport.conflicts || migrationReport.failed
+        ? ' Atenção: ' + migrationReport.invalid + ' inválido(s), ' + migrationReport.futureVersion + ' de versão futura, ' + migrationReport.conflicts + ' conflito(s) e ' + migrationReport.failed + ' falha(s) foram preservados para análise.'
+        : '';
       if (!data) {
         this.saveReady = true;
         this.updateSaveStatus();
         this.drawGarden();
-        this.showHint('Novo jogo. F5 salva seu progresso.');
+        this.showHint('Novo jogo. F5 salva seu progresso.' + migrationNotice);
         return;
       }
       this.player.setPosition(data.player.x, data.player.y);
@@ -636,7 +640,7 @@ export class FarmScene extends Phaser.Scene {
       this.updateClock();
       this.updateSaveStatus(envelope.updatedAt);
       this.drawGarden();
-      this.showHint('Seu progresso foi restaurado.');
+      this.showHint('Seu progresso foi restaurado.' + migrationNotice);
     } catch (error) {
       this.showHint('Não foi possível carregar o salvamento: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
     }
