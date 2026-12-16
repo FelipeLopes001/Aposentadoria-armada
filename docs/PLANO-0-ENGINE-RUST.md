@@ -539,8 +539,8 @@ Escala qualitativa: probabilidade e impacto são estimativas de planejamento (ba
 **Objetivo:** transformar as decisões aprovadas em critérios verificáveis para implementação, sem antecipar decisões que pertencem a etapas posteriores.
 
 Subtarefas:
-- [ ] **0.1.6.1 — Matriz de riscos:** registrar para cada risco probabilidade/impacto qualitativos, sinal de alerta, mitigação, etapa de verificação e contingência.
-- [ ] **0.1.6.2 — Critérios de substituição:** definir evidências que justificam reconsiderar Macroquad, ECS, colisão, áudio, serialização e armazenamento; sem troca por preferência abstrata.
+- [x] **0.1.6.1 — Matriz de riscos:** registrar para cada risco probabilidade/impacto qualitativos, sinal de alerta, mitigação, etapa de verificação e contingência.
+- [x] **0.1.6.2 — Critérios de substituição:** definir evidências que justificam reconsiderar Macroquad, ECS, colisão, áudio, serialização e armazenamento; sem troca por preferência abstrata.
 #### 0.1.6.2 — Critérios objetivos de substituição
 
 Uma dependência não será substituída por preferência pessoal, novidade ou microbenchmark isolado. A revisão exige caso reproduzível, evidência registrada, impacto nos targets e custo de migração.
@@ -562,7 +562,7 @@ Uma dependência não será substituída por preferência pessoal, novidade ou m
 5. Fazer a troca isolada, com regressão e evidência de comportamento equivalente.
 6. Se nenhuma alternativa satisfizer os critérios, manter a opção atual e registrar a limitação.
 
-- [ ] **0.1.6.3 — Matriz de targets/features:** documentar o que compila em nativo e WASM, recursos condicionais e APIs proibidas no core/sim.
+- [x] **0.1.6.3 — Matriz de targets/features:** documentar o que compila em nativo e WASM, recursos condicionais e APIs proibidas no core/sim.
 #### 0.1.6.3 — Matriz de targets, features e limites de plataforma
 
 | Área | Nativo desktop | Browser/WASM | Regra arquitetural |
@@ -588,7 +588,7 @@ Uma dependência não será substituída por preferência pessoal, novidade ou m
 
 **Limite de validação:** esta matriz define a intenção arquitetural. A compatibilidade real de cada dependência será comprovada por cargo check/build e smoke tests na etapa 0.2 e pelas integrações posteriores; não é uma declaração de que todos os adaptadores já existem.
 
-- [ ] **0.1.6.4 — Gates de CI e qualidade:** especificar critérios mínimos para fmt, clippy, testes, builds nativo/WASM, browser smoke, dependências, licenças e artefatos.
+- [x] **0.1.6.4 — Gates de CI e qualidade:** especificar critérios mínimos para fmt, clippy, testes, builds nativo/WASM, browser smoke, dependências, licenças e artefatos.
 #### 0.1.6.4 — Gates de CI e qualidade
 
 Os gates abaixo serão implementados no workflow dedicado da engine durante 0.2. Os workflows legados de build HTML5 e GitHub Pages continuam separados e não serão desativados/modificados como atalho para a migração.
@@ -615,7 +615,7 @@ Os gates abaixo serão implementados no workflow dedicado da engine durante 0.2.
 - Falha de teste/build bloqueia a etapa. Até 20 tentativas por ciclo de correção; depois interromper e solicitar orientação.
 - Não marcar checklist como concluído sem link do workflow, commit SHA, conclusão e resumo dos testes/logs.
 
-- [ ] **0.1.6.5 — Decisões adiadas e proteção de legado:** consolidar o que está fora do escopo de 0.2 e como preservar jogo legado, saves e pipeline de assets.
+- [x] **0.1.6.5 — Decisões adiadas e proteção de legado:** consolidar o que está fora do escopo de 0.2 e como preservar jogo legado, saves e pipeline de assets.
 #### 0.1.6.5 — Decisões adiadas e proteção do legado
 
 **Fora do escopo de 0.2 (não presumir como decidido):**
@@ -640,7 +640,30 @@ Os gates abaixo serão implementados no workflow dedicado da engine durante 0.2.
 
 **Critério de bloqueio:** se uma tarefa do engine workspace exigir modificar o jogo legado, saves, assets-fonte ou publicação, interromper essa parte e apresentar plano isolado com impacto e rollback antes de agir.
 
-- [ ] **0.1.6.6 — Revisão final da etapa 0.1:** conferir consistência entre GDD, ADRs, riscos, targets e checklist; publicar o gate de entrada para 0.2.
+- [x] **0.1.6.6 — Revisão final da etapa 0.1:** conferir consistência entre GDD, ADRs, riscos, targets e checklist; publicar o gate de entrada para 0.2.
+
+#### 0.1.6.6 — Revisão final de consistência (CONCLUÍDA)
+
+Revisão cruzada realizada em 16/12/2026 entre o GDD, os ADRs, a matriz de riscos, a matriz de targets/features, os gates de CI e as proteções do legado.
+
+**Compatibilidade e divergência registrada:**
+- O GDD continua sendo a fonte de verdade de gameplay, conteúdo, sistemas e requisitos funcionais.
+- A seção 18 do GDD ainda lista Phaser 4 + TypeScript + Vite como stack proposta. Essa escolha técnica foi substituída pela decisão posterior do usuário de construir uma engine própria em Rust, registrada neste Plano 0 e nos ADRs.
+- O GDD não foi alterado nesta revisão. A divergência é limitada à stack/implementação; os requisitos de jogo continuam válidos e devem ser mapeados para a engine Rust.
+- A referência do GDD a Tiled/IndexedDB/PWA não autoriza adoção automática: formatos e serviços correspondentes continuam sujeitos aos ADRs e aos gates das etapas 0.2/0.5/0.8.
+- A execução do jogo legado permanece preservada até existir migração paralela aprovada e validada.
+
+**Resultado da revisão:**
+- Arquitetura-base aprovada pelo usuário e registrada em ADR-001 a ADR-010.
+- Riscos principais possuem sinais de alerta, mitigação e etapa de verificação.
+- Substituições de dependências exigem evidência reproduzível e revisão por ADR.
+- Targets nativo e WASM possuem fronteiras e limites explícitos.
+- Gates de qualidade exigem testes reais, smoke browser e evidência; build isolado não basta.
+- Decisões não aprovadas foram mantidas como adiadas.
+- Proteções de branch, jogo legado, saves e pipeline de assets estão registradas.
+- Nenhuma alteração foi feita na branch main, no GDD, nos saves, nos assets-fonte ou nos workflows legados durante esta revisão.
+
+**Gate para 0.2:** autorizado iniciar o workspace Rust em refatoramento, mantendo o jogo legado em paralelo. A etapa 0.2 deve primeiro inventariar a árvore atual e escolher diretórios novos e isolados; não pode substituir o ponto de entrada HTML5 nem alterar deploy legado.
 
 **Aceite da 0.1.6:** riscos importantes têm resposta e etapa de prova; dependências têm critérios de substituição; CI tem gates claros por target; decisões adiadas não são tratadas como aprovadas; nenhuma mudança destrutiva ao legado é autorizada. A etapa 0.2 só começa após revisão final.
 
