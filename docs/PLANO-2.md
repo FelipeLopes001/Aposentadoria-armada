@@ -1,3 +1,5 @@
+> **REINÍCIO GLOBAL — 16/12/2026:** Plano suspenso pela decisão de criar a engine própria em Rust (novo Plano 0). Checklists reiniciados como não iniciados. Conteúdo preservado como histórico/referência; nenhuma entrega anterior conta como concluída na nova execução. Não executar até replanejamento sob a nova numeração.
+
 # Plano 2 — Personagem, mundo e interface
 
 **Branch de trabalho:** `refatoramento`  
@@ -24,21 +26,21 @@ O Plano 2 não antecipa crafting, cozinha, agricultura completa, animais, econom
 
 ## Subtarefas e critérios
 
-Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluída com evidência.
+Legenda: `[ ]` não iniciada · `[ ]` em andamento/validação · `[ ]` concluída com evidência.
 
-- [x] **2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.** Inventário documentado acima.
-- [x] **2.2 — Projeto de integração da cena jogável.** Arquitetura nova aprovada e registrada em `docs/ARQUITETURA-PLANO-2.md`; limites de responsabilidade, política de reaproveitamento, fluxo de estado e estratégia de migração definidos.
-- [x] **2.3 — Arte original do protagonista.** Geração final SpriteKiln aprovada visualmente pelo usuário em 16/12/2026; QA sem erros; arte aceita para integração.
-- [x] **2.4 — Controlador e animações do personagem.** Atlas publicado; 16 animações e PlayerController integrados; E2E confirmou idle/walk cardinal/diagonal e persistência de posição/ferramenta após recarga.
-- [x] **2.5 — Controles desktop e touch.** Teclado, clique/toque, E/I, teclas numéricas e scroll integrados; E2E aprovado.
-- [x] **2.6 — Câmera e limites do mundo.** Bounds X/Y baseados em FarmMap, follow e zoom responsivo; E2E verifica limites e separação HUD/barra em retrato/paisagem.
-- [x] **2.7 — Colisões do mundo.** Camada independente integrada; E2E confirmou passagem pelo portão e bloqueio pela cerca leste.
-- [~] **2.8 — Interação contextual.** Contrato puro de registro/seleção por proximidade e testes unitários criados. Não há alvo/ação funcional especificado pelo GDD que pertença ao Plano 2; não serão inventadas ações de cabana, bancada, veículo ou correio.
-- [x] **2.9 — HUD principal.** Dados do GameState e status de salvamento apresentados; E2E validou os dados do HUD.
-- [x] **2.10 — Barra rápida.** Nove slots, sete ferramentas existentes, seleção por teclado/clique/scroll e persistência de selectedTool; E2E validado.
-- [~] **2.11 — Interface de inventário.** Painel lista apenas quantidades reais do GameState; busca, categorias e favoritos temporários validados por E2E. Comparação de atributos permanece bloqueada pela ausência de catálogo com atributos reais.
-- [x] **2.12 — Responsividade e navegação por toque.** HUD/barra/inventário responsivos, toque para caminhar e captura de input ao abrir painel; E2E desktop/mobile emulado aprovado. Aparelho físico ainda não testado.
-- [~] **2.13 — Integração e validação final.** Nova cena renderiza 14 atlases do ambiente; E2E cobre movimento, HUD, hotbar, inventário, persistência, viewport, portão e câmera. Falta fechar bloqueios de conteúdo e regressão final.
+- [ ] **2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.** Inventário documentado acima.
+- [ ] **2.2 — Projeto de integração da cena jogável.** Arquitetura nova aprovada e registrada em `docs/ARQUITETURA-PLANO-2.md`; limites de responsabilidade, política de reaproveitamento, fluxo de estado e estratégia de migração definidos.
+- [ ] **2.3 — Arte original do protagonista.** Geração final SpriteKiln aprovada visualmente pelo usuário em 16/12/2026; QA sem erros; arte aceita para integração.
+- [ ] **2.4 — Controlador e animações do personagem.** Atlas publicado; 16 animações e PlayerController integrados; E2E confirmou idle/walk cardinal/diagonal e persistência de posição/ferramenta após recarga.
+- [ ] **2.5 — Controles desktop e touch.** Teclado, clique/toque, E/I, teclas numéricas e scroll integrados; E2E aprovado.
+- [ ] **2.6 — Câmera e limites do mundo.** Bounds X/Y baseados em FarmMap, follow e zoom responsivo; E2E verifica limites e separação HUD/barra em retrato/paisagem.
+- [ ] **2.7 — Colisões do mundo.** Camada independente integrada; E2E confirmou passagem pelo portão e bloqueio pela cerca leste.
+- [ ] **2.8 — Interação contextual.** Contrato puro de registro/seleção por proximidade e testes unitários criados. Não há alvo/ação funcional especificado pelo GDD que pertença ao Plano 2; não serão inventadas ações de cabana, bancada, veículo ou correio.
+- [ ] **2.9 — HUD principal.** Dados do GameState e status de salvamento apresentados; E2E validou os dados do HUD.
+- [ ] **2.10 — Barra rápida.** Nove slots, sete ferramentas existentes, seleção por teclado/clique/scroll e persistência de selectedTool; E2E validado.
+- [ ] **2.11 — Interface de inventário.** Painel lista apenas quantidades reais do GameState; busca, categorias e favoritos temporários validados por E2E. Comparação de atributos permanece bloqueada pela ausência de catálogo com atributos reais.
+- [ ] **2.12 — Responsividade e navegação por toque.** HUD/barra/inventário responsivos, toque para caminhar e captura de input ao abrir painel; E2E desktop/mobile emulado aprovado. Aparelho físico ainda não testado.
+- [ ] **2.13 — Integração e validação final.** Nova cena renderiza 14 atlases do ambiente; E2E cobre movimento, HUD, hotbar, inventário, persistência, viewport, portão e câmera. Falta fechar bloqueios de conteúdo e regressão final.
 
 ### Fechamento da subtarefa 2.3 — aprovada em 16/12/2026
 
@@ -118,5 +120,5 @@ O jogador inicia numa área jogável com sprite original, move-se por teclado e 
 
 Plano detalhado: [PLANO-2-CORRECOES-FAZENDA.md](PLANO-2-CORRECOES-FAZENDA.md).
 
-- [~] **2.C — Correções visuais, colisões e ambientação.** Planejada em 16/12/2026 após validação visual no navegador; subtarefas 2.C1–2.C6. A execução será sequencial e cada item só será fechado com evidência.
+- [ ] **2.C — Correções visuais, colisões e ambientação.** Planejada em 16/12/2026 após validação visual no navegador; subtarefas 2.C1–2.C6. A execução será sequencial e cada item só será fechado com evidência.
 - Animais domésticos continuam fora do Plano 2 conforme limites explícitos; serão tratados no plano de manejo animal/vida da fazenda.
