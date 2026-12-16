@@ -205,3 +205,22 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - O artefato SpriteKiln `sprite-output-11` foi baixado e verificado: atlas, JSON, mapas auxiliares e QA estão presentes; 112 frames de 64x64 confirmados.
 - Pipeline Sprite Studio atualizado para publicar assets aprovados no runtime, sem commit manual de binários; workflow `49723983069` está em execução e ainda precisa de confirmação.
 - `main` permanece em `f7bf71aceffd8db7bf3eb30a45c60193ba55dfac`; todas as alterações permanecem na branch `refatoramento`.
+
+
+## 16 de dezembro de 2026 — Plano 2: integração inicial de personagem, mundo e interface
+
+### Implementado na branch `refatoramento`
+- Pipeline SpriteKiln publicou os arquivos aprovados do protagonista; workflow [49724214854](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49724214854) terminou com sucesso.
+- Criados PlayerView e PlayerController usando frames reais do atlas, pivô exportado, idle/walk nas oito direções e movimento normalizado.
+- BootScene carrega/migra SaveService antes de iniciar WorldScene; FoundationScene permanece disponível em `?scene=foundation`.
+- Criado PlayerInputAdapter para teclado, clique/toque, atalhos e rolagem.
+- Criadas camadas de câmera responsiva e colisões invisíveis com dimensões/objetos já declarados em FarmMap.
+- Criados MainHud, Quickbar com nove posições (sete ferramentas existentes e dois espaços vazios), InventoryPanel com dados reais e InteractionSystem puro.
+- Adicionados testes unitários de interação e E2E para cena, movimento, hotbar, inventário, persistência, viewport e portão.
+
+### Validação e estado honesto
+- Builds intermediários encontraram erros de tipo/import não utilizado; as correções foram aplicadas e novos workflows estão em andamento.
+- Os E2E adicionados ainda não foram confirmados verdes; portanto, 2.4–2.13 continuam [~].
+- A cena ainda utiliza geometria temporária para o terreno; o cenário final pixel art precisa de direção, geração SpriteKiln e inspeção visual antes do aceite.
+- O GDD não especifica uma ação contextual pertencente ao escopo atual. O sistema de seleção foi criado, mas não simula ações de cabana, veículo, poço, correio ou bancada que pertencem a planos futuros.
+- Nenhuma alteração foi feita em GameState, versão do save, dados legados ou branch main.
