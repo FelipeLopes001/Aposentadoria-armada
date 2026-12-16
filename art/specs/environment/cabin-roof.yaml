@@ -6,7 +6,6 @@ view: topdown
 size: 128
 directions: 1
 camera: {pitch: 38, scale: 0.05, center: [0, 2.0, 0]}
-shadow: {rx: 36, ry: 9, alpha: 85}
 animations:
   idle:
     frames: 1
