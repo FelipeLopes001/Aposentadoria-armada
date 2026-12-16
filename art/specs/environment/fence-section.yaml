@@ -1,0 +1,29 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: fence_section
+kind: prop
+view: topdown
+size: 64
+directions: 1
+camera: {pitch: 38, scale: 0.05, center: [0, 0.72, 0]}
+shadow: {rx: 20, ry: 5, alpha: 80}
+brief:
+  summary: "Trecho reto de cerca rural de madeira envelhecida, duas travessas e postes quadrados."
+  must_keep: ["madeira castanha quente", "duas travessas horizontais", "três postes", "leitura clara sobre grama"]
+materials:
+  wood: {ramp: ["#38251a", "#5a3924", "#805333", "#a87343", "#c7965d"], finish: soft}
+parts:
+  rail_lower:
+    material: wood
+    prims:
+      - box: {c: [0, 0.52, 0], half: [1.48, 0.075, 0.075], round: 0.025}
+  rail_upper:
+    material: wood
+    prims:
+      - box: {c: [0, 0.90, 0], half: [1.48, 0.075, 0.075], round: 0.025}
+  posts:
+    material: wood
+    prims:
+      - box: {c: [-1.35, 0.56, 0], half: [0.09, 0.58, 0.11], round: 0.025}
+      - box: {c: [0, 0.56, 0], half: [0.09, 0.58, 0.11], round: 0.025}
+      - box: {c: [1.35, 0.56, 0], half: [0.09, 0.58, 0.11], round: 0.025}
