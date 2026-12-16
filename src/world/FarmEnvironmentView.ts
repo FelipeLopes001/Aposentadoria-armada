@@ -162,23 +162,15 @@ export class FarmEnvironmentView {
 
     this.place('cabin_body', centerX, bodyAnchorY, cabinWidth, cabinHeight, centerY + 4);
 
-    // The roof uses its own exported pivot and a deliberate 48-world-pixel
-    // downward adjustment to close the visible gap without changing footprint.
-    const roofMeta = this.scene.cache.json.get('cabin_roof-meta') as {
-      spritekiln?: { frame_size?: number; pivot?: { x: number; y: number } };
-    } | undefined;
-    const roofFrame = roofMeta?.spritekiln?.frame_size ?? 128;
-    const roofPivotY = roofMeta?.spritekiln?.pivot?.y ?? 95.52;
+    // Roof and walls share the same world-space contact anchor. Each sprite
+    // keeps its own SpriteKiln pivot inside place(); no hand-tuned Y offset.
+    // This aligns the roof's lower edge with the wall cap instead of making
+    // the roof appear detached above the cabin.
     const roofHeight = 190;
-    const previousVisualCenterY = CABIN.top * TILE_SIZE + 30;
-    const roofAnchorY = previousVisualCenterY
-      + (roofPivotY / roofFrame - 0.5) * roofHeight
-      + 48;
-
     this.place(
       'cabin_roof',
       centerX,
-      roofAnchorY,
+      bodyAnchorY,
       cabinWidth + 1.2 * TILE_SIZE,
       roofHeight,
       centerY + 20
