@@ -33,8 +33,8 @@ export class WorldScene extends Phaser.Scene {
   constructor() { super('WorldScene'); }
 
   preload(): void {
-    this.load.atlas('protagonist', '/assets/characters/protagonist/protagonist.png',
-      '/assets/characters/protagonist/protagonist.json');
+    this.load.atlas('protagonist', './assets/characters/protagonist/protagonist.png',
+      './assets/characters/protagonist/protagonist.json');
   }
 
   create(data: { state?: GameState } = {}): void {
