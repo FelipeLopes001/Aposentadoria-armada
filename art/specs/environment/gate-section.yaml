@@ -1,0 +1,34 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: gate_section
+kind: prop
+view: topdown
+size: 64
+directions: 1
+camera: {pitch: 38, scale: 0.05, center: [0, 0.72, 0]}
+shadow: {rx: 18, ry: 5, alpha: 80}
+brief:
+  summary: "Folha de portão de fazenda em madeira, combinando com a cerca sem sugerir animação ou mecanismo."
+  must_keep: ["travessas horizontais", "dois montantes verticais", "reforço diagonal", "sem ferragens brilhantes exageradas"]
+materials:
+  wood: {ramp: ["#38251a", "#5a3924", "#805333", "#a87343", "#c7965d"], finish: soft}
+  iron: {ramp: ["#343b3a", "#59635e", "#7c8780"], finish: metal}
+parts:
+  rails:
+    material: wood
+    prims:
+      - box: {c: [0, 0.48, 0], half: [1.12, 0.07, 0.07], round: 0.02}
+      - box: {c: [0, 0.90, 0], half: [1.12, 0.07, 0.07], round: 0.02}
+  uprights:
+    material: wood
+    prims:
+      - box: {c: [-1.02, 0.68, 0], half: [0.09, 0.62, 0.10], round: 0.02}
+      - box: {c: [1.02, 0.68, 0], half: [0.09, 0.62, 0.10], round: 0.02}
+  brace:
+    material: wood
+    prims:
+      - box: {c: [0, 0.68, 0.09], half: [0.07, 0.56, 0.07], rot: [0, 0, -0.72], round: 0.02}
+  hinge:
+    material: iron
+    prims:
+      - box: {c: [-0.99, 0.68, 0.16], half: [0.06, 0.17, 0.025]}
