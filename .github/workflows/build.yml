@@ -1,7 +1,7 @@
 name: Build HTML5 game
 on:
   push:
-    branches: [main, "production/**"]
+    branches: [main, "production/**", "refatoramento"]
   pull_request:
     branches: [main]
   workflow_dispatch:
