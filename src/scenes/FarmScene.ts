@@ -567,18 +567,30 @@ export class FarmScene extends Phaser.Scene {
 
   private saveGame(): void {
     if (!this.player) return;
+    const previous = SaveSystem.load();
     const data: SaveData = {
       version: 2,
-      player: { x: this.player.x, y: this.player.y, facing: this.facing, health: 100, stamina: 100 },
-      world: { day: this.day, season: this.season, hour: this.hour, minute: this.minute, weather: 'sunny' },
-      farm: { tilled: [...this.tilled], watered: [...this.watered], crops: this.crops },
+      player: {
+        ...(previous?.player ?? { x: this.player.x, y: this.player.y, facing: this.facing, health: 100, stamina: 100 }),
+        x: this.player.x, y: this.player.y, facing: this.facing
+      },
+      world: {
+        ...(previous?.world ?? { day: this.day, season: this.season, hour: this.hour, minute: this.minute, weather: 'sunny' as const }),
+        day: this.day, season: this.season, hour: this.hour, minute: this.minute
+      },
+      farm: { tilled: [...this.tilled], watered: [...this.watered], crops: { ...this.crops } },
       selectedTool: this.selectedTool,
-      inventory: { turnip_seed: 8, turnip: 0, wood: 0, stone: 0 },
-      money: 250,
-      vehicle: { x: this.truck?.x ?? 36 * TILE, y: this.truck?.y ?? 11 * TILE, fuel: this.fuel, upgrades: [] },
-      skills: {},
-      house: { stage: 1, unlockedRooms: ['main'], storage: {} },
-      animals: [], creatures: [], spirits: [],
+      inventory: { ...(previous?.inventory ?? {}), ...this.inventory },
+      money: this.money,
+      vehicle: {
+        ...(previous?.vehicle ?? { x: 36 * TILE, y: 11 * TILE, fuel: 100, upgrades: [] }),
+        x: this.truck?.x ?? 36 * TILE, y: this.truck?.y ?? 11 * TILE, fuel: this.fuel
+      },
+      skills: previous?.skills ?? {},
+      house: previous?.house ?? { stage: 1, unlockedRooms: ['main'], storage: {} },
+      animals: previous?.animals ?? [],
+      creatures: previous?.creatures ?? [],
+      spirits: previous?.spirits ?? [],
       updatedAt: new Date().toISOString()
     };
     SaveSystem.write(data);
