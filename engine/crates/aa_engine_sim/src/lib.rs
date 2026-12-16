@@ -99,7 +99,7 @@ mod tests {
 
         assert_eq!(plan.fixed_updates(), 2);
         assert_eq!(plan.pending_ticks(), 1);
-        assert_eq!(runner.current_tick(), Tick(2));
+        assert_eq!(runner.current_tick().get(), 2);
         assert_eq!(runner.pending_ticks(), 1);
     }
 
@@ -117,7 +117,7 @@ mod tests {
             .run_frame(&lifecycle, Duration::from_secs(30))
             .unwrap();
         assert_eq!(paused_plan.fixed_updates(), 0);
-        assert_eq!(paused_plan.current_tick(), Tick(1));
+        assert_eq!(paused_plan.current_tick().get(), 1);
         assert_eq!(runner.pending_ticks(), 0);
 
         lifecycle.transition(EngineState::Running).unwrap();
@@ -125,7 +125,7 @@ mod tests {
             .run_frame(&lifecycle, Duration::from_millis(100))
             .unwrap();
         assert_eq!(resumed_plan.fixed_updates(), 1);
-        assert_eq!(resumed_plan.current_tick(), Tick(2));
+        assert_eq!(resumed_plan.current_tick().get(), 2);
     }
 
     #[test]
@@ -143,7 +143,7 @@ mod tests {
         let second = runner.run_frame(&lifecycle, Duration::ZERO).unwrap();
         assert_eq!(second.fixed_updates(), 2);
         assert_eq!(second.pending_ticks(), 6);
-        assert_eq!(second.current_tick(), Tick(4));
+        assert_eq!(second.current_tick().get(), 4);
     }
 
     #[test]
