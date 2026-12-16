@@ -1,3 +1,5 @@
+> **REINÍCIO GLOBAL — 16/12/2026:** Este plano foi suspenso pela decisão de criar a engine própria em Rust (novo Plano 0). Todos os checklists deste plano foram reiniciados para **não iniciado**. O conteúdo permanece como histórico/requisito de referência; nenhuma entrega anterior conta como concluída na nova execução. Não executar até ser replanejado sob a nova numeração.
+
 # Plano 2.4 — Controlador e animações do protagonista
 
 **Branch:** `refatoramento`  
@@ -12,11 +14,11 @@ O protagonista aprovado foi integrado ao runtime por meio do atlas real SpriteKi
 
 ## Subtarefas e aceite
 
-- [x] **2.4.1 — Contrato puro de movimento:** `PlayerMotion.ts` cobre vetores cardeais/diagonais, vetores inválidos, normalização e idle/walk. Testes unitários aprovados.
-- [x] **2.4.2 — PlayerView e atlas:** atlas, JSON, mapas auxiliares e QA publicados em `public/assets/characters/protagonist/`; o Phaser carrega o atlas por URL relativa ao base path do deploy.
-- [x] **2.4.3 — Animações:** 16 animações registradas (idle/walk × 8 direções), extraídas dos nomes reais dos frames do atlas. E2E valida caminhada cardinal/diagonal e retorno a idle.
-- [x] **2.4.4 — PlayerController:** movimento abstrato, normalização diagonal, velocidade de referência centralizada, sem leitura de input no controlador.
-- [x] **2.4.5 — GameState/SaveService:** posição/direção inicializadas a partir do save; autosave de posição e persistência da ferramenta por ação; E2E confirma posição e ferramenta restauradas após reload. Nenhuma migração/schema alterado.
+- [ ] **2.4.1 — Contrato puro de movimento:** `PlayerMotion.ts` cobre vetores cardeais/diagonais, vetores inválidos, normalização e idle/walk. Testes unitários aprovados.
+- [ ] **2.4.2 — PlayerView e atlas:** atlas, JSON, mapas auxiliares e QA publicados em `public/assets/characters/protagonist/`; o Phaser carrega o atlas por URL relativa ao base path do deploy.
+- [ ] **2.4.3 — Animações:** 16 animações registradas (idle/walk × 8 direções), extraídas dos nomes reais dos frames do atlas. E2E valida caminhada cardinal/diagonal e retorno a idle.
+- [ ] **2.4.4 — PlayerController:** movimento abstrato, normalização diagonal, velocidade de referência centralizada, sem leitura de input no controlador.
+- [ ] **2.4.5 — GameState/SaveService:** posição/direção inicializadas a partir do save; autosave de posição e persistência da ferramenta por ação; E2E confirma posição e ferramenta restauradas após reload. Nenhuma migração/schema alterado.
 
 ## Arquivos principais
 
