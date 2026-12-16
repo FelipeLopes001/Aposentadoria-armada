@@ -1,0 +1,26 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: farm_workbench
+kind: prop
+view: topdown
+size: 64
+directions: 8
+camera: {pitch: 38, scale: 0.05, center: [0, 0.62, 0]}
+shadow: {rx: 18, ry: 5, alpha: 85}
+brief:
+  summary: "Bancada rural de madeira com tampo simples e pernas robustas; prop visual sem crafting funcional."
+  must_keep: ["tampo castanho com bordas legíveis", "quatro pernas", "sem ferramentas soltas ou itens decorativos"]
+materials:
+  wood: {ramp: ["#38251a", "#5a3924", "#805333", "#a87343", "#c7965d"], finish: soft}
+parts:
+  legs:
+    material: wood
+    prims:
+      - box: {c: [-0.72, 0.34, -0.42], half: [0.09, 0.34, 0.09]}
+      - box: {c: [0.72, 0.34, -0.42], half: [0.09, 0.34, 0.09]}
+      - box: {c: [-0.72, 0.34, 0.42], half: [0.09, 0.34, 0.09]}
+      - box: {c: [0.72, 0.34, 0.42], half: [0.09, 0.34, 0.09]}
+  top:
+    material: wood
+    prims:
+      - box: {c: [0, 0.76, 0], half: [0.92, 0.12, 0.62], round: 0.04}
