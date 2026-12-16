@@ -1,6 +1,6 @@
 # Modo Diretor — protagonista
 
-**Estado:** documento diretor aprovado pelo usuário em 16/12/2026; quinta geração concluída e inspecionada; aguardando aprovação visual final.
+**Estado:** documento diretor e arte final aprovados pelo usuário em 16/12/2026; quinta geração concluída, inspecionada e aceita para integração no runtime.
 
 ## O que o teste comprovou
 
@@ -142,6 +142,6 @@ As cicatrizes do peito e das costas não devem ser desenhadas por cima da roupa.
 - [x] Validar e gerar o primeiro protótipo pelo workflow Sprite Studio no GitHub Actions.
 - [x] Inspecionar previews/atlas em escala nativa e escala de jogo; corrigir divergências nas iterações.
 - [x] Gerar a versão completa e validar direções, animações e QA (zero erros; avisos documentados).
-- [ ] Obter aprovação visual do usuário antes de integrar no jogo.
+- [x] Obter aprovação visual do usuário antes de integrar no jogo (aceite confirmado em 16/12/2026).
 
-**Gate atual:** geração técnica e inspeção concluídas; aguarda aprovação visual do usuário. Não integrar no jogo nem fechar 2.3 até esse aceite.
+**Gate encerrado:** usuário aprovou a direção visual final em 16/12/2026. A subtarefa 2.3 está concluída; a integração do atlas no runtime pertence à 2.4.
