@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { WorldCollisionSystem } from '../systems/WorldCollisionSystem';
-import { SaveSystem } from '../systems/SaveSystem';
+import type { SaveService } from '../application/save/SaveService';
 import { CRAFTING_RECIPES, COOKING_RECIPES, ITEM_NAMES, type RecipeDefinition } from '../data/recipes';
 
 type Direction = 'up' | 'down' | 'left' | 'right';
@@ -14,10 +14,17 @@ export class HouseInteriorScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private feedback!: Phaser.GameObjects.Text;
   private stationPanel?: Phaser.GameObjects.DOMElement;
+  private saveService!: SaveService;
+  private stateReady = false;
 
   constructor() { super('HouseInteriorScene'); }
 
   create(): void {
+    this.saveService = this.registry.get('saveService') as SaveService;
+    void this.saveService.load(1).then(() => { this.stateReady = true; }).catch(error => {
+      this.stateReady = true;
+      this.feedback?.setText('Falha ao carregar o salvamento: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
+    });
     this.cameras.main.setBackgroundColor('#342b25');
     this.add.rectangle(0, 0, 800, 600, 0x4a382b).setOrigin(0);
     this.add.rectangle(32, 28, 736, 520, 0xd8bd91).setOrigin(0)
@@ -141,9 +148,11 @@ export class HouseInteriorScene extends Phaser.Scene {
     else this.feedback.setText('Aproxime-se de um móvel ou da porta para interagir.');
   }
 
-  private useObject(id: string): void {
+  private async useObject(id: string): Promise<void> {
     if (id === 'door') { this.tryExit(); return; }
-    const save = SaveSystem.load();
+    if (!this.stateReady) { this.feedback.setText('Aguarde o carregamento do salvamento.'); return; }
+    const envelope = await this.saveService.load(1);
+    const save = envelope?.state;
     if (!save) { this.feedback.setText('Não foi possível carregar seus dados.'); return; }
     if (id === 'bed') {
       Object.entries(save.farm.crops).forEach(([key, crop]) => {
@@ -162,24 +171,25 @@ export class HouseInteriorScene extends Phaser.Scene {
       save.farm.watered = [];
       this.feedback.setText('Você descansou. Um novo dia começou; vida e vigor recuperados.');
     } else if (id === 'stove') {
-      this.openStation('stove');
+      await this.openStation('stove');
       return;
     } else if (id === 'workbench') {
-      this.openStation('workbench');
+      await this.openStation('workbench');
       return;
     } else if (id === 'shelf' || id === 'book') {
       this.openRecipeBook();
       return;
     }
-    SaveSystem.write(save);
+    await this.saveService.save(1, save);
   }
 
 
-  private openStation(station: 'workbench' | 'stove'): void {
+  private async openStation(station: 'workbench' | 'stove'): Promise<void> {
     if (this.stationPanel) return;
     const title = station === 'workbench' ? 'BANCADA DE CRAFTING' : 'COZINHA — FOGÃO';
     const recipes = station === 'workbench' ? CRAFTING_RECIPES : COOKING_RECIPES;
-    const save = SaveSystem.load();
+    const envelope = await this.saveService.load(1);
+    const save = envelope?.state;
     if (!save) { this.feedback.setText('Salvamento indisponível.'); return; }
     const recipeButtons = recipes.map(recipe => {
       const ingredients = recipe.ingredients.map(i => {
@@ -201,14 +211,14 @@ export class HouseInteriorScene extends Phaser.Scene {
       '<p class="station-feedback" data-feedback>Selecione uma receita.</p></section>'
     ).setScrollFactor(0).setDepth(3000);
     this.stationPanel.addListener('click');
-    this.stationPanel.on('click', (event: Event) => {
+    this.stationPanel.on('click', async (event: Event) => {
       event.stopPropagation();
       const target = event.target as HTMLElement;
       if (target.closest('[data-close]')) { this.closeStation(); return; }
       const food = target.closest<HTMLElement>('[data-consume]')?.dataset.consume;
       if (food) {
         const feedback = this.stationPanel?.node.querySelector<HTMLElement>('[data-feedback]');
-        const result = this.consumeFood(food);
+        const result = await this.consumeFood(food);
         if (feedback) feedback.textContent = result;
         return;
       }
@@ -224,15 +234,16 @@ export class HouseInteriorScene extends Phaser.Scene {
           cell.classList.toggle('filled', Boolean(itemId));
         });
       }
-      const result = this.craftOrCook(recipe);
+      const result = await this.craftOrCook(recipe);
       const feedback = this.stationPanel?.node.querySelector<HTMLElement>('[data-feedback]');
       if (feedback) feedback.textContent = result;
-      if (result.startsWith('Concluído')) this.refreshStationMaterials(station);
+      if (result.startsWith('Concluído')) void this.refreshStationMaterials(station);
     });
   }
 
-  private refreshStationMaterials(station: 'workbench' | 'stove'): void {
-    const save = SaveSystem.load();
+  private async refreshStationMaterials(station: 'workbench' | 'stove'): Promise<void> {
+    const envelope = await this.saveService.load(1);
+    const save = envelope?.state;
     if (!save || !this.stationPanel) return;
     const recipes = station === 'workbench' ? CRAFTING_RECIPES : COOKING_RECIPES;
     recipes.forEach(recipe => {
@@ -244,34 +255,46 @@ export class HouseInteriorScene extends Phaser.Scene {
     });
   }
 
-  private craftOrCook(recipe: RecipeDefinition): string {
-    const save = SaveSystem.load();
-    if (!save) return 'Não foi possível carregar o inventário.';
-    const missing = recipe.ingredients.filter(i => (save.inventory[i.itemId] ?? 0) < i.amount);
-    if (missing.length) {
-      return 'Materiais insuficientes: ' + missing.map(i => ITEM_NAMES[i.itemId] + ' (' + (save.inventory[i.itemId] ?? 0) + '/' + i.amount + ')').join(', ') + '.';
+  private async craftOrCook(recipe: RecipeDefinition): Promise<string> {
+    try {
+      await this.saveService.update(1, current => {
+        if (!current) throw new Error('Não foi possível carregar o inventário.');
+        const save = structuredClone(current);
+        const missing = recipe.ingredients.filter(i => (save.inventory[i.itemId] ?? 0) < i.amount);
+        if (missing.length) {
+          throw new Error('Materiais insuficientes: ' + missing.map(i => ITEM_NAMES[i.itemId] + ' (' + (save.inventory[i.itemId] ?? 0) + '/' + i.amount + ')').join(', ') + '.');
+        }
+        recipe.ingredients.forEach(i => { save.inventory[i.itemId] = (save.inventory[i.itemId] ?? 0) - i.amount; });
+        save.inventory[recipe.output.itemId] = (save.inventory[recipe.output.itemId] ?? 0) + recipe.output.amount;
+        return save;
+      });
+      return 'Concluído: ' + recipe.output.amount + ' × ' + ITEM_NAMES[recipe.output.itemId] + '.';
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Não foi possível concluir a fabricação.';
     }
-    recipe.ingredients.forEach(i => { save.inventory[i.itemId] = (save.inventory[i.itemId] ?? 0) - i.amount; });
-    save.inventory[recipe.output.itemId] = (save.inventory[recipe.output.itemId] ?? 0) + recipe.output.amount;
-    SaveSystem.write(save);
-    return 'Concluído: ' + recipe.output.amount + ' × ' + ITEM_NAMES[recipe.output.itemId] + '.';
   }
 
 
-  private consumeFood(itemId: string): string {
-    const save = SaveSystem.load();
-    if (!save) return 'Não foi possível carregar o salvamento.';
-    if ((save.inventory[itemId] ?? 0) < 1) return 'Você não possui ' + (ITEM_NAMES[itemId] ?? itemId) + '.';
-    save.inventory[itemId] = (save.inventory[itemId] ?? 0) - 1;
-    if (itemId === 'simple_meal') {
-      save.player.stamina = Math.min(100, save.player.stamina + 25);
-      save.player.health = Math.min(100, save.player.health + 5);
-    } else {
-      save.player.stamina = Math.min(100, save.player.stamina + 35);
-      save.player.health = Math.min(100, save.player.health + 20);
+  private async consumeFood(itemId: string): Promise<string> {
+    try {
+      const envelope = await this.saveService.update(1, current => {
+        if (!current) throw new Error('Não foi possível carregar o salvamento.');
+        const save = structuredClone(current);
+        if ((save.inventory[itemId] ?? 0) < 1) throw new Error('Você não possui ' + (ITEM_NAMES[itemId] ?? itemId) + '.');
+        save.inventory[itemId] = (save.inventory[itemId] ?? 0) - 1;
+        if (itemId === 'simple_meal') {
+          save.player.stamina = Math.min(100, save.player.stamina + 25);
+          save.player.health = Math.min(100, save.player.health + 5);
+        } else {
+          save.player.stamina = Math.min(100, save.player.stamina + 35);
+          save.player.health = Math.min(100, save.player.health + 20);
+        }
+        return save;
+      });
+      return 'Você consumiu ' + ITEM_NAMES[itemId] + '. Saúde: ' + envelope.state.player.health + '/100 · Vigor: ' + envelope.state.player.stamina + '/100.';
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Não foi possível consumir o item.';
     }
-    SaveSystem.write(save);
-    return 'Você consumiu ' + ITEM_NAMES[itemId] + '. Saúde: ' + save.player.health + '/100 · Vigor: ' + save.player.stamina + '/100.';
   }
 
   private openRecipeBook(): void {
