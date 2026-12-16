@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use aa_engine_platform::FrameTimeTracker;
 use aa_game::GameRuntime;
-use miniquad::{conf::Conf, EventHandler, GlContext, RenderingBackend};
+use miniquad::{EventHandler, GlContext, RenderingBackend, conf::Conf};
 
 const SUSPEND_GAP: Duration = Duration::from_secs(1);
 
