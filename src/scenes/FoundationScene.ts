@@ -182,8 +182,8 @@ export class FoundationScene extends Phaser.Scene {
     }
     this.playerBody.setVelocity(x * this.speed, y * this.speed);
 
-    if (this.ui?.node) {
-      const hudNode = this.ui.node as HTMLElement;
+    const hudNode = this.ui?.node.querySelector<HTMLElement>('[data-testid="foundation-hud"]');
+    if (hudNode) {
       hudNode.dataset.playerX = this.player.x.toFixed(1);
       hudNode.dataset.playerY = this.player.y.toFixed(1);
       hudNode.dataset.selectedTool = String(this.selectedTool);
