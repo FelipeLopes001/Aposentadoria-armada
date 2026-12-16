@@ -1,5 +1,7 @@
 //! Composição específica do jogo; gameplay será implementado nas etapas posteriores.
-pub fn initialize() -> &'static str { aa_engine_core::ENGINE_NAME }
+pub fn initialize() -> &'static str {
+    aa_engine_core::ENGINE_NAME
+}
 #[cfg(test)]
 mod tests {
     #[test]
