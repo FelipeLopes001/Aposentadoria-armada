@@ -27,7 +27,7 @@ export class PlayerInputAdapter {
     this.keys = keyboard.addKeys('W,A,S,D,E,I,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE') as Record<string, Phaser.Input.Keyboard.Key>;
     keyboard.on('keydown-E', this.requestInteraction, this);
     keyboard.on('keydown-I', this.requestInventory, this);
-    keyboard.on('keydown-ESC', this.requestInventory, this);
+    keyboard.on('keydown-ESC', this.requestEscape, this);
     keyboard.on('keydown', this.handleNumber, this);
     scene.input.on('pointerdown', this.handlePointer, this);
     scene.input.on('wheel', this.handleWheel, this);
@@ -74,16 +74,28 @@ export class PlayerInputAdapter {
     this.scene.input.off('wheel', this.handleWheel, this);
     this.scene.input.keyboard?.off('keydown-E', this.requestInteraction, this);
     this.scene.input.keyboard?.off('keydown-I', this.requestInventory, this);
-    this.scene.input.keyboard?.off('keydown-ESC', this.requestInventory, this);
+    this.scene.input.keyboard?.off('keydown-ESC', this.requestEscape, this);
     this.scene.input.keyboard?.off('keydown', this.handleNumber, this);
     this.target = null;
   }
 
-  private requestInteraction(): void { this.interactionPressed = true; }
-  private requestInventory(): void { this.inventoryPressed = true; }
+  private requestInteraction(event?: KeyboardEvent): void {
+    if (this.isTextEntry(event)) return;
+    this.interactionPressed = true;
+  }
+  private requestInventory(event?: KeyboardEvent): void {
+    if (this.isTextEntry(event)) return;
+    this.inventoryPressed = true;
+  }
+  private requestEscape(): void { this.inventoryPressed = true; }
+  private isTextEntry(event?: KeyboardEvent): boolean {
+    const target = event?.target as HTMLElement | null;
+    return Boolean(target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)));
+  }
 
   private handleNumber(event: KeyboardEvent): void {
     const slot = Number(event.key);
+    if (this.isTextEntry(event)) return;
     if (Number.isInteger(slot) && slot >= 1 && slot <= 9) this.selectedSlot = slot;
   }
 
