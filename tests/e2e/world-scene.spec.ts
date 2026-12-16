@@ -90,10 +90,18 @@ test('supports portrait and landscape layouts without clipping primary UI', asyn
 test('persists the selected quickbar tool through SaveService and restores it on reload', async ({ page }) => {
   await page.goto('/');
   const canvas = page.locator('canvas');
+  const initialX = Number(await canvas.getAttribute('data-player-x'));
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(400);
+  await page.keyboard.up('ArrowRight');
+  await page.waitForTimeout(100);
+  const movedX = Number(await canvas.getAttribute('data-player-x'));
+  expect(movedX).toBeGreaterThan(initialX + 20);
   await page.locator('[data-tool="axe"]').click();
   await expect(page.locator('[data-tool="axe"]')).toHaveClass(/active/);
   await expect.poll(async () => canvas.getAttribute('data-save-status')).toContain('Salvo às');
   await page.reload();
   await expect(page.locator('.game-toolbar')).toBeVisible();
   await expect(page.locator('[data-tool="axe"]')).toHaveClass(/active/);
+  await expect.poll(async () => Number(await canvas.getAttribute('data-player-x'))).toBeGreaterThan(initialX + 20);
 });
