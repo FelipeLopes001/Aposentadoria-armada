@@ -86,3 +86,37 @@ canvas { display: block; image-rendering: pixelated; }
 
 .cooking-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .cooking-actions button { padding:10px 12px; border:1px solid #d2b477; border-radius:8px; background:#59432c; color:#fff0cf; }
+
+
+/* Etapa 0: interface de validação da fundação */
+.foundation-hud {
+  width: min(520px, calc(100vw - 24px));
+  padding: 14px;
+  border: 2px solid #d2b477;
+  border-radius: 12px;
+  background: rgba(23, 37, 29, .96);
+  color: #f4f0dc;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .38);
+  font: 13px/1.4 system-ui, sans-serif;
+  pointer-events: auto;
+}
+.foundation-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+.foundation-heading strong { color: #f4d17c; letter-spacing: .04em; }
+.foundation-heading span, .foundation-hud small { color: #c7d4b7; }
+.foundation-hud p { min-height: 36px; margin: 10px 0; color: #fff0cf; }
+.foundation-actions, .foundation-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.foundation-hud button {
+  min-height: 38px; padding: 7px 10px; border: 1px solid #8eaa78;
+  border-radius: 7px; background: #304b34; color: #fff0cf;
+  font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.foundation-hud button:focus-visible { outline: 3px solid #f4d17c; outline-offset: 2px; }
+.foundation-hud button:active, .foundation-hud button.is-active {
+  border-color: #f4d17c; background: #687d49; color: #fff;
+}
+.foundation-tools button { min-width: 38px; }
+.foundation-hud small { display: block; margin-top: 7px; }
+@media (max-width: 520px) {
+  .foundation-hud { padding: 10px; }
+  .foundation-actions button { flex: 1 1 30%; padding-inline: 5px; }
+}
