@@ -1,3 +1,5 @@
+> **REINÍCIO GLOBAL — 16/12/2026:** Plano suspenso pela decisão de criar a engine própria em Rust (novo Plano 0). Checklists reiniciados como não iniciados. Conteúdo preservado como histórico/referência; nenhuma entrega anterior conta como concluída na nova execução. Não executar até replanejamento sob a nova numeração.
+
 # Plano de reinício — Aposentadoria Armada
 
 **Branch de reconstrução:** `refatoramento`  
@@ -18,7 +20,7 @@ A branch `main` permanece intacta. A reconstrução acontece em `refatoramento`;
 3. **Subtarefas verificáveis:** cada subtarefa precisa produzir um resultado observável e testável.
 4. **Integração real:** UI, regras, dados, inventário, economia e salvamento devem funcionar conectados; não aceitar protótipos isolados como sistema concluído.
 5. **Testar além do build:** typecheck/build são necessários, mas também testar o comportamento do jogo e persistência.
-6. **Status honesto:** `[ ]` não iniciado; `[~]` em andamento ou parcialmente validado; `[x]` concluído com evidências.
+6. **Status honesto:** `[ ]` não iniciado; `[ ]` em andamento ou parcialmente validado; `[ ]` concluído com evidências.
 7. **Registrar evidências:** atualizar este plano e o changelog somente após concluir e validar a tarefa.
 8. **Arte própria:** cada objeto/entidade importante terá sprite ou conjunto de sprites próprio, coerente com sua identidade. Formas geométricas podem ser usadas apenas em testes técnicos temporários, nunca como entrega visual final.
 9. **Prioridade de produção:** primeiro garantir mecanismos corretos e conectados; quando viável, criar a arte final junto do mecanismo. A qualidade visual nunca será declarada pronta por usar placeholder.
@@ -30,8 +32,8 @@ As etapas abaixo são o mapa macro. **As subtarefas serão definidas somente qua
 
 | Status | Etapa principal | Resultado esperado |
 |---|---|---|
-| [~] | 0. Reconstrução e fundação técnica | Auditoria, arquitetura limpa, inicialização estável, escala/viewport, input PC/mobile, cenas e testes-base. |
-| [~] | 1. Núcleo de jogo e salvamento | Estado central, relógio, calendário, slots, autosave, backup, importação/exportação e migração segura. |
+| [ ] | 0. Reconstrução e fundação técnica | Auditoria, arquitetura limpa, inicialização estável, escala/viewport, input PC/mobile, cenas e testes-base. |
+| [ ] | 1. Núcleo de jogo e salvamento | Estado central, relógio, calendário, slots, autosave, backup, importação/exportação e migração segura. |
 | [ ] | 2. Personagem, mundo e interface | Movimento, colisão, interação contextual, câmera, HUD, barra rápida, inventário e navegação por toque. |
 | [ ] | 3. Casa, bancada e fabricação | Casa funcional, bancada real, receitas/projetos, grade 3×3, validação/consumo de ingredientes, produção e persistência. |
 | [ ] | 4. Cozinha e alimentação | Fogão e utensílios, receitas, preparo, consumo, efeitos, qualidade e integração com tempo/inventário. |
