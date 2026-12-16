@@ -7,6 +7,10 @@ size: 32
 directions: 1
 camera: {pitch: 38, scale: 0.05, center: [0, 0.12, 0]}
 shadow: null
+animations:
+  idle:
+    frames: 1
+    ms: 100
 brief:
   summary: "Variação de grama para quebrar repetição, sem alterar o tile base."
   must_keep: ["mesma escala e limites de grass_tile", "pequenos tufos e poucas flores", "não criar obstáculo visual alto"]
