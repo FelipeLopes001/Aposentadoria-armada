@@ -13,6 +13,8 @@ export class FoundationInputAdapter {
   private readonly cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
   private readonly keys: DirectionKeys = {};
   private moveTarget: { x: number; y: number } | null = null;
+  private selectedTool: number | null = null;
+  private interactRequested = false;
 
   constructor(private readonly scene: Phaser.Scene) {
     const keyboard = scene.input.keyboard;
@@ -23,6 +25,7 @@ export class FoundationInputAdapter {
       ) as DirectionKeys;
     }
     scene.input.on('pointerdown', this.handlePointer, this);
+    scene.input.keyboard?.on('keydown', this.handleKeyDown, this);
   }
 
   readFrame(playerX: number, playerY: number): FoundationInputFrame {
@@ -53,20 +56,15 @@ export class FoundationInputAdapter {
       moveY *= Math.SQRT1_2;
     }
 
-    const numericKeys = ['ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE'];
-    let selectedTool: number | null = null;
-    numericKeys.forEach((key, index) => {
-      if (this.keys[key] && Phaser.Input.Keyboard.JustDown(this.keys[key]!)) {
-        selectedTool = index + 1;
-      }
-    });
-
-    return {
+    const frame: FoundationInputFrame = {
       x: moveX,
       y: moveY,
-      interact: Boolean(this.keys.E && Phaser.Input.Keyboard.JustDown(this.keys.E)),
-      selectedTool
+      interact: this.interactRequested,
+      selectedTool: this.selectedTool
     };
+    this.interactRequested = false;
+    this.selectedTool = null;
+    return frame;
   }
 
   clearTarget(): void {
@@ -75,7 +73,15 @@ export class FoundationInputAdapter {
 
   destroy(): void {
     this.scene.input.off('pointerdown', this.handlePointer, this);
+    this.scene.input.keyboard?.off('keydown', this.handleKeyDown, this);
     this.moveTarget = null;
+  }
+
+  private handleKeyDown(event: KeyboardEvent): void {
+    const key = event.key.toLowerCase();
+    if (key === 'e') this.interactRequested = true;
+    const tool = Number(key);
+    if (Number.isInteger(tool) && tool >= 1 && tool <= 9) this.selectedTool = tool;
   }
 
   private handlePointer(pointer: Phaser.Input.Pointer): void {
