@@ -69,6 +69,10 @@ test('supports portrait and landscape layouts without clipping primary UI', asyn
   await page.goto('/');
   const toolbar = page.locator('.game-toolbar');
   await expect(toolbar).toBeVisible();
+  const canvas = page.locator('canvas');
+  const initialY = Number(await canvas.getAttribute('data-player-y'));
+  await page.touchscreen.tap(190, 600);
+  await expect.poll(async () => Number(await canvas.getAttribute('data-player-y'))).toBeGreaterThan(initialY + 20);
   const portrait = await toolbar.boundingBox();
   expect(portrait).not.toBeNull();
   expect(portrait!.x).toBeGreaterThanOrEqual(0);
