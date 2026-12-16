@@ -1,6 +1,6 @@
 # Plano 0 — Engine própria em Rust para Aposentadoria Armada
 
-**Estado:** planejamento técnico registrado; implementação ainda não iniciada.
+**Estado:** implementação em andamento; etapas 0.1 concluída e 0.2 parcialmente concluída. Miniquad 0.4.11 passou nos gates automatizados nativo/WASM/Chromium; teste físico ainda pendente.
 **Branch de trabalho:** `refatoramento`
 **Branch preservada:** `main` (não modificar).
 **Produto:** engine 2D exclusiva para Aposentadoria Armada; sem editor visual ou interface de criação genérica.
@@ -38,9 +38,7 @@ A separação em crates será confirmada no 0.1. Não fragmentar em excesso ante
 
 ### 1.2 Backend inicial a validar
 
-Candidato preferencial: Macroquad como backend de janela/renderização 2D multiplataforma, por suportar desktop e HTML5 e fornecer desenho, textura, câmera, input e áudio. A engine encapsulará o backend e não exporá seus tipos às regras do jogo.
-
-Alternativa técnica: wgpu se o protótipo revelar limitações reais de renderização, controle de pipeline ou compatibilidade. Não escolher wgpu apenas por ser mais baixo nível.
+Macroquad 0.4.16 foi suspenso após RUSTSEC-2025-0035. Miniquad 0.4.11 está sendo validado como backend direto, encapsulado nos executáveis; o renderer 2D próprio ainda será implementado em 0.4. wgpu permanece alternativa se Miniquad apresentar limitação comprovada. Ver `docs/DECISAO-BACKEND-GRAFICO.md`.
 
 ### 1.3 Bibliotecas candidatas, sujeitas a protótipos
 
@@ -77,8 +75,8 @@ Nenhuma dependência candidata é considerada aprovada antes da subtarefa de spi
 
 | Status | Etapa | Resultado esperado |
 |---|---|---|
-| [~] | 0.1 — Pesquisa, requisitos e decisões arquiteturais | ADRs, matriz de dependências, riscos e prova de backend nativo/WASM. |
-| [ ] | 0.2 — Workspace Rust e pipeline de compilação | Workspace limpo, lint, testes, builds desktop e wasm no CI. |
+| [x] | 0.1 — Pesquisa, requisitos e decisões arquiteturais | ADRs, matriz de dependências, riscos e prova de backend nativo/WASM. |
+| [~] | 0.2 — Workspace Rust e pipeline de compilação | Workspace limpo, lint, testes, builds desktop e wasm no CI. |
 | [ ] | 0.3 — Núcleo, runtime e relógio | App loop, ciclo de vida, fixed timestep, interpolação e modo headless. |
 | [ ] | 0.4 — Renderização 2D e câmera | Sprites, atlas, pivôs, camadas, ordenação, câmera e resize. |
 | [ ] | 0.5 — Mundo tilemap e recursos | Tilemaps em camadas/chunks, objetos, catálogo e carregador de assets. |
@@ -712,23 +710,23 @@ Evidência: `docs/INVENTARIO-ENGINE-LEGADO.md`. Os executáveis são cascas téc
 #### 0.2.2 — Toolchain e dependências
 - [x] 0.2.2.1 Fixar Rust 1.100.1 e target wasm32-unknown-unknown.
 - [x] 0.2.2.2 Fixar edição 2024 e resolver Cargo v3.
-- [x] 0.2.2.3 Fixar Macroquad 0.4.16 nos pontos de entrada; ECS concreta permanece adiada para 0.6.
-- [~] 0.2.2.4 CI gerou lockfile e confirmou build nativo; validação WASM/browser aguardando decisão segura de backend.
+- [x] 0.2.2.3 Suspender Macroquad 0.4.16 após advisory e substituir nos executáveis por Miniquad 0.4.11; ECS concreta permanece adiada para 0.6.
+- [x] 0.2.2.4 Fixar versões explícitas dos crates internos, gerar lockfile e validar build nativo, WASM e browser no CI.
 
 #### 0.2.3 — Qualidade e auditoria
 - [x] 0.2.3.1 Configurar cargo fmt.
 - [x] 0.2.3.2 Configurar Clippy com warnings como erro.
 - [x] 0.2.3.3 Criar teste de composição das unidades do workspace.
 - [x] 0.2.3.4 Configurar cargo-deny 0.22.3 e política inicial de licenças/advisories/bans/sources.
-- [~] 0.2.3.5 Executar gates: fmt, Clippy, testes, build nativo e grafo passaram; cargo-deny bloqueou por soundness advisory sem correção disponível em Macroquad.
+- [x] 0.2.3.5 Executar gates de qualidade e auditoria com Miniquad: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources) e WASM passaram no CI #49922710119.
 
 #### 0.2.4–0.2.7 — CI, WASM, artefatos e aceite
 - [x] 0.2.4.1 Criar workflow isolado de build nativo.
 - [x] 0.2.5.1 Criar pacote HTML e smoke Playwright WASM/Chromium.
 - [x] 0.2.6.1 Configurar artefatos por commit e retenção de 14 dias.
-- [ ] 0.2.7.1 Validar jobs e corrigir falhas (máximo 20 tentativas por ciclo).
-- [ ] 0.2.7.2 Confirmar que build HTML5, deploy Pages e geração de sprites não foram alterados.
-- [ ] 0.2.7.3 Fechar aceite com links, SHA e logs.
+- [x] 0.2.7.1 Validar jobs e corrigir falhas (máximo 20 tentativas por ciclo).
+- [~] 0.2.7.2 Confirmar que build HTML5, deploy Pages e geração de sprites não foram alterados; Build HTML5 passou no commit `ecfebd9c7b29263779c27c91e247011a16f3f769`, deploy Pages ainda estava em execução na última consulta.
+- [x] 0.2.7.3 Registrar evidência automatizada do engine CI; aceite final de 0.2 aguarda conclusão do deploy Pages e verificação física opcional/documentada.
 
 
 ### Bloqueio de segurança detectado no 0.2.3.5 (16/12/2026)
@@ -751,3 +749,12 @@ Alternativas a validar:
 O erro `bans` separado é de configuração: cargo-deny interpreta dependências path do próprio workspace como wildcard porque `allow-workspace` não estava habilitado. Isso será corrigido explicitamente; não justifica ignorar advisory.
 
 **Regra:** nenhuma supressão de RUSTSEC-2025-0035 será adicionada para fazer CI ficar verde. O trabalho de renderer/runtime fica bloqueado até a decisão do backend. O restante da fundação independente de backend pode prosseguir após essa decisão.
+
+
+### Resultado do protótipo Miniquad direto — CI aprovado (16/12/2026)
+
+O workflow [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), commit `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, terminou com conclusão `success`. Todos os passos foram verificados como concluídos: fmt, Clippy, testes do workspace, build nativo, inspeção do grafo, cargo-deny (advisories, licenças, bans e sources), build WebAssembly, pacote HTML, instalação Chromium, servidor HTTP, smoke WASM Chromium e upload de artefatos. Artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado (254.756 bytes, não expirado na consulta).
+
+**Resultado:** Miniquad 0.4.11 aprovado como backend de prototipagem para prosseguir com a engine; não é uma aprovação irreversível para release. O executável atual só limpa a tela com uma cor sólida; renderer 2D, câmera e gameplay ainda não existem. O runner compilou o binário nativo, mas não executou janela com display. Chromium validou o pacote servido por HTTP, sem substituir teste em dispositivo físico. O smoke automatizado verifica carregamento, canvas/viewport, input, resize e erros JS conforme o script existente.
+
+A branch `refatoramento` avançou dois commits de documentação após o SHA testado; comparação Git confirma que são apenas `docs/DECISAO-BACKEND-GRAFICO.md` e `docs/TAREFA-ATIVA.md`, sem alteração do código testado. Build HTML5 no head SHA documental passou; Deploy Pages estava em execução na última consulta. 
