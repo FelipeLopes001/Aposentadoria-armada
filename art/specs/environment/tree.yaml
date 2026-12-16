@@ -1,0 +1,28 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: farm_tree
+kind: prop
+view: topdown
+size: 64
+directions: 8
+camera: {pitch: 38, scale: 0.05, center: [0, 1.05, 0]}
+shadow: {rx: 17, ry: 5, alpha: 90}
+brief:
+  summary: "Árvore frondosa de fazenda com copa em clusters arredondados, tronco visível e sombra curta."
+  must_keep: ["copa verde natural em camadas", "tronco castanho", "base de contato legível", "silhueta assimétrica orgânica"]
+materials:
+  leaf: {ramp: ["#203b2b", "#31583a", "#4d7548", "#71965a", "#9ab875"], finish: soft}
+  wood: {ramp: ["#38251a", "#5a3924", "#805333", "#a87343"], finish: soft}
+parts:
+  trunk:
+    material: wood
+    prims:
+      - cylinder: {a: [0, 0.04, 0], b: [0, 1.05, 0], r: 0.20, round: 0.04}
+  crown:
+    material: leaf
+    blend: 0.16
+    prims:
+      - ellipsoid: {c: [0, 1.55, 0], r: [0.88, 0.64, 0.82]}
+      - ellipsoid: {c: [-0.43, 1.42, 0.12], r: [0.55, 0.48, 0.58]}
+      - ellipsoid: {c: [0.42, 1.62, -0.18], r: [0.58, 0.52, 0.55]}
+      - ellipsoid: {c: [0.05, 1.90, 0.08], r: [0.54, 0.40, 0.54]}
