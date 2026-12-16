@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { FarmScene } from './scenes/FarmScene';
 import { BootScene } from './scenes/BootScene';
 import { HouseInteriorScene } from './scenes/HouseInteriorScene';
+import { ForestScene } from './scenes/ForestScene';
 import './styles.css';
 
 const config: Phaser.Types.Core.GameConfig = {
@@ -19,7 +20,7 @@ const config: Phaser.Types.Core.GameConfig = {
     min: { width: 320, height: 480 }
   },
   physics: { default: 'arcade', arcade: { debug: false } },
-  scene: [BootScene, FarmScene, HouseInteriorScene]
+  scene: [BootScene, FarmScene, HouseInteriorScene, ForestScene]
 };
 
 new Phaser.Game(config);
