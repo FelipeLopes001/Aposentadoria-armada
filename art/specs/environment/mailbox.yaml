@@ -7,6 +7,10 @@ size: 48
 directions: 8
 camera: {pitch: 38, scale: 0.05, center: [0, 0.62, 0]}
 shadow: {rx: 12, ry: 4, alpha: 80}
+animations:
+  idle:
+    frames: 1
+    ms: 100
 brief:
   summary: "Caixa de correio rural simples sobre poste de madeira, sem texto ou sinalização."
   must_keep: ["caixa azul petróleo", "poste de madeira", "bandeirola lateral pequena", "silhueta legível"]
