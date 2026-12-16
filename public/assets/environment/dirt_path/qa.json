@@ -1,10 +1,8 @@
 {
  "errors": [],
- "warnings": [
-  "idle/s/0: only 1px of margin to the edge"
- ],
+ "warnings": [],
  "info": {
-  "colors_used": 5,
+  "colors_used": 4,
   "palette_size": 8,
   "boil": {
    "idle/s": 0.0
