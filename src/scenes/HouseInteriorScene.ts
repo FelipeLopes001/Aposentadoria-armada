@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { WorldCollisionSystem } from '../systems/WorldCollisionSystem';
 import { SaveSystem } from '../systems/SaveSystem';
+import { CRAFTING_RECIPES, COOKING_RECIPES, ITEM_NAMES, type RecipeDefinition } from '../data/recipes';
 
 type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -12,6 +13,7 @@ export class HouseInteriorScene extends Phaser.Scene {
   private moveTarget: { x: number; y: number } | null = null;
   private hint!: Phaser.GameObjects.Text;
   private feedback!: Phaser.GameObjects.Text;
+  private stationPanel?: Phaser.GameObjects.DOMElement;
 
   constructor() { super('HouseInteriorScene'); }
 
@@ -31,7 +33,10 @@ export class HouseInteriorScene extends Phaser.Scene {
 
     this.add.image(160, 145, 'farm-atlas-image', 'bed').setDisplaySize(150, 118);
     this.add.image(625, 150, 'farm-atlas-image', 'stove').setDisplaySize(92, 110);
+    this.add.text(625, 215, 'FOGÃO', { fontSize: '11px', color: '#fff0cf', backgroundColor: '#493326', padding: { x: 5, y: 3 } }).setOrigin(0.5);
     this.add.image(420, 245, 'farm-atlas-image', 'table').setDisplaySize(118, 86);
+    this.add.image(250, 350, 'farm-atlas-image', 'workbench').setDisplaySize(118, 88).setDepth(10);
+    this.add.text(250, 405, 'BANCADA DE CRAFTING', { fontSize: '11px', color: '#fff0cf', backgroundColor: '#493326', padding: { x: 5, y: 3 } }).setOrigin(0.5);
     this.add.image(330, 245, 'farm-atlas-image', 'chair').setDisplaySize(54, 65);
     this.add.image(520, 390, 'farm-atlas-image', 'shelf').setDisplaySize(90, 112);
     this.add.image(400, 535, 'farm-atlas-image', 'interior-door').setDisplaySize(100, 64);
@@ -51,6 +56,7 @@ export class HouseInteriorScene extends Phaser.Scene {
     collisions.addVerticalWall(768, 28, 548, 16);
     collisions.addBlocker(160, 145, 122, 84);
     collisions.addBlocker(625, 150, 78, 76);
+    collisions.addBlocker(250, 350, 100, 58);
     collisions.addBlocker(420, 245, 84, 48);
     collisions.addBlocker(520, 390, 72, 68);
 
@@ -68,10 +74,11 @@ export class HouseInteriorScene extends Phaser.Scene {
     }
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.stationPanel) return;
       const targets = [
         { id: 'bed', x: 160, y: 145, radius: 78 },
         { id: 'stove', x: 625, y: 150, radius: 64 },
-        { id: 'table', x: 420, y: 245, radius: 70 },
+        { id: 'workbench', x: 250, y: 350, radius: 82 },
         { id: 'shelf', x: 520, y: 390, radius: 72 },
         { id: 'door', x: 400, y: 535, radius: 58 }
       ];
@@ -120,7 +127,7 @@ export class HouseInteriorScene extends Phaser.Scene {
   private interactNearest(): void {
     const targets = [
       { id: 'bed', x: 160, y: 145 }, { id: 'stove', x: 625, y: 150 },
-      { id: 'table', x: 420, y: 245 }, { id: 'shelf', x: 520, y: 390 },
+      { id: 'workbench', x: 250, y: 350 }, { id: 'shelf', x: 520, y: 390 },
       { id: 'door', x: 400, y: 535 }
     ];
     const nearest = targets.map(target => ({ ...target, distance: Phaser.Math.Distance.Between(this.player.x, this.player.y, target.x, target.y) }))
@@ -150,23 +157,115 @@ export class HouseInteriorScene extends Phaser.Scene {
       save.farm.watered = [];
       this.feedback.setText('Você descansou. Um novo dia começou; vida e vigor recuperados.');
     } else if (id === 'stove') {
-      const ingredients = save.inventory.turnip ?? 0;
-      if (ingredients > 0) {
-        save.inventory.turnip = ingredients - 1;
-        save.inventory.simple_meal = (save.inventory.simple_meal ?? 0) + 1;
-        this.feedback.setText('Você preparou uma refeição simples com um nabo.');
-      } else {
-        this.feedback.setText('Fogão: consiga vegetais na fazenda ou compre ingredientes para cozinhar.');
-      }
-    } else if (id === 'table') {
-      this.feedback.setText('Mesa de trabalho: projetos e fabricação serão liberados conforme você aprender receitas.');
+      this.openStation('stove');
+      return;
+    } else if (id === 'workbench') {
+      this.openStation('workbench');
+      return;
     } else if (id === 'shelf') {
-      this.feedback.setText('Livro de projetos: receitas, construções e técnicas aprendidas serão consultadas aqui.');
+      this.openRecipeBook();
+      return;
     }
     SaveSystem.write(save);
   }
 
-  private tryExit(): void {
+
+  private openStation(station: 'workbench' | 'stove'): void {
+    if (this.stationPanel) return;
+    const title = station === 'workbench' ? 'BANCADA DE CRAFTING' : 'COZINHA — FOGÃO';
+    const recipes = station === 'workbench' ? CRAFTING_RECIPES : COOKING_RECIPES;
+    const save = SaveSystem.load();
+    if (!save) { this.feedback.setText('Salvamento indisponível.'); return; }
+    const recipeButtons = recipes.map(recipe => {
+      const ingredients = recipe.ingredients.map(i => {
+        const have = save.inventory[i.itemId] ?? 0;
+        return ITEM_NAMES[i.itemId] + ': ' + have + '/' + i.amount;
+      }).join(' · ');
+      return '<button class="station-recipe" data-recipe="' + recipe.id + '">' +
+        '<b>' + recipe.name + '</b><small>' + recipe.description + '</small><small>' + ingredients + '</small>' +
+        '<span>Produz: ' + recipe.output.amount + ' × ' + ITEM_NAMES[recipe.output.itemId] + '</span></button>';
+    }).join('');
+    const grid = station === 'workbench'
+      ? '<div class="craft-grid">' + Array.from({ length: 9 }, (_, i) => '<div class="craft-cell" data-cell="' + i + '">·</div>').join('') + '</div>'
+      : '<div class="cooking-note">Escolha uma receita conhecida. Os ingredientes só são consumidos quando o preparo é confirmado.</div>';
+    this.stationPanel = this.add.dom(400, 300).createFromHTML(
+      '<section class="station-panel"><header><strong>' + title + '</strong><button data-close="1" aria-label="Fechar">×</button></header>' +
+      '<p class="station-subtitle">Inventário e materiais são compartilhados com a fazenda e salvos automaticamente.</p>' +
+      grid + '<div class="station-recipes">' + recipeButtons + '</div><p class="station-feedback" data-feedback>Selecione uma receita.</p></section>'
+    ).setScrollFactor(0).setDepth(3000);
+    this.stationPanel.addListener('click');
+    this.stationPanel.on('click', (event: Event) => {
+      event.stopPropagation();
+      const target = event.target as HTMLElement;
+      if (target.closest('[data-close]')) { this.closeStation(); return; }
+      const recipeId = target.closest<HTMLElement>('[data-recipe]')?.dataset.recipe;
+      if (!recipeId) return;
+      const recipe = recipes.find(item => item.id === recipeId);
+      if (!recipe) return;
+      if (station === 'workbench' && recipe.grid) {
+        const cells = this.stationPanel?.getChildByID('unused');
+        void cells;
+        this.stationPanel?.node.querySelectorAll<HTMLElement>('[data-cell]').forEach(cell => {
+          const index = Number(cell.dataset.cell);
+          const itemId = recipe.grid?.[index];
+          cell.textContent = itemId ? (ITEM_NAMES[itemId] ?? itemId).slice(0, 3) : '·';
+          cell.classList.toggle('filled', Boolean(itemId));
+        });
+      }
+      const result = this.craftOrCook(recipe);
+      const feedback = this.stationPanel?.node.querySelector<HTMLElement>('[data-feedback]');
+      if (feedback) feedback.textContent = result;
+      if (result.startsWith('Concluído')) this.refreshStationMaterials(station);
+    });
+  }
+
+  private refreshStationMaterials(station: 'workbench' | 'stove'): void {
+    const save = SaveSystem.load();
+    if (!save || !this.stationPanel) return;
+    const recipes = station === 'workbench' ? CRAFTING_RECIPES : COOKING_RECIPES;
+    recipes.forEach(recipe => {
+      const button = this.stationPanel?.node.querySelector<HTMLElement>('[data-recipe="' + recipe.id + '"]');
+      if (!button) return;
+      const line = recipe.ingredients.map(i => ITEM_NAMES[i.itemId] + ': ' + (save.inventory[i.itemId] ?? 0) + '/' + i.amount).join(' · ');
+      const small = button.querySelectorAll('small')[1];
+      if (small) small.textContent = line;
+    });
+  }
+
+  private craftOrCook(recipe: RecipeDefinition): string {
+    const save = SaveSystem.load();
+    if (!save) return 'Não foi possível carregar o inventário.';
+    const missing = recipe.ingredients.filter(i => (save.inventory[i.itemId] ?? 0) < i.amount);
+    if (missing.length) {
+      return 'Materiais insuficientes: ' + missing.map(i => ITEM_NAMES[i.itemId] + ' (' + (save.inventory[i.itemId] ?? 0) + '/' + i.amount + ')').join(', ') + '.';
+    }
+    recipe.ingredients.forEach(i => { save.inventory[i.itemId] = (save.inventory[i.itemId] ?? 0) - i.amount; });
+    save.inventory[recipe.output.itemId] = (save.inventory[recipe.output.itemId] ?? 0) + recipe.output.amount;
+    SaveSystem.write(save);
+    return 'Concluído: ' + recipe.output.amount + ' × ' + ITEM_NAMES[recipe.output.itemId] + '.';
+  }
+
+  private openRecipeBook(): void {
+    if (this.stationPanel) return;
+    const crafting = CRAFTING_RECIPES.map(r => '<li><b>' + r.name + '</b> — ' + r.ingredients.map(i => ITEM_NAMES[i.itemId] + ' × ' + i.amount).join(' + ') + '</li>').join('');
+    const cooking = COOKING_RECIPES.map(r => '<li><b>' + r.name + '</b> — ' + r.ingredients.map(i => ITEM_NAMES[i.itemId] + ' × ' + i.amount).join(' + ') + '</li>').join('');
+    this.stationPanel = this.add.dom(400, 300).createFromHTML(
+      '<section class="station-panel"><header><strong>LIVRO DE RECEITAS E PROJETOS</strong><button data-close="1">×</button></header>' +
+      '<h4>Fabricação</h4><ul>' + crafting + '</ul><h4>Culinária</h4><ul>' + cooking + '</ul>' +
+      '<p class="station-subtitle">Conhecer uma receita não substitui materiais ou proficiência para projetos avançados.</p></section>'
+    ).setScrollFactor(0).setDepth(3000);
+    this.stationPanel.addListener('click');
+    this.stationPanel.on('click', (event: Event) => {
+      event.stopPropagation();
+      if ((event.target as HTMLElement).closest('[data-close]')) this.closeStation();
+    });
+  }
+
+  private closeStation(): void {
+    this.stationPanel?.destroy();
+    this.stationPanel = undefined;
+  }
+\n  private tryExit(): void {
     if (Phaser.Math.Distance.Between(this.player.x, this.player.y, 400, 535) > 112) {
       this.hint.setText('Chegue perto da porta para sair.');
       return;
