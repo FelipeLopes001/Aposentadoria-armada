@@ -1,6 +1,6 @@
 # Arquitetura técnica — Aposentadoria Armada
 
-**Estado:** proposta para a Etapa 0
+**Estado:** aprovada pelo usuário em 16/12/2026; base da Etapa 0 implementada e validada em CI
 **Branch:** refatoramento
 **Fonte de design:** GDD v1.0 e documentos complementares
 
@@ -93,3 +93,33 @@ Build aprovado não substitui teste de execução real. Limitações devem ser r
 5. Validar desktop e mobile antes de encerrar a Etapa 0.
 
 A arquitetura será revista quando implementação e testes demonstrarem necessidade real. Não serão criadas abstrações ou módulos de conteúdo por antecipação.
+
+## Implementação aprovada da fundação — Etapa 0
+
+A estrutura abaixo foi criada sem migrar nem excluir as cenas de gameplay antigas:
+
+| Responsabilidade | Implementação atual | Observação |
+|---|---|---|
+| Composição/bootstrap | `src/core/GameApplication.ts`, `src/core/gameConfig.ts`, `src/main.ts` | A raiz compõe serviços e cria Phaser; o serviço é disponibilizado à cena durante `preBoot`. |
+| Inicialização | `src/scenes/BootScene.ts` | Direciona para a cena técnica da fundação, não para a antiga fazenda. |
+| Cena de validação | `src/scenes/FoundationScene.ts` | Ambiente técnico temporário para validar movimento, colisão, interação, seleção de ferramenta e persistência. Não representa gameplay final nem introduz regras de jogo. |
+| Input de plataforma | `src/platform/input/FoundationInputAdapter.ts` | Converte WASD/setas, teclas 1–9/E e toque/clique no mapa em dados de entrada comuns. Remove listeners no shutdown. |
+| Aplicação | `src/application/foundation/FoundationPersistenceService.ts`, `FoundationSnapshot.ts` | Define o contrato mínimo e encaminha salvar/carregar para um repositório injetado. |
+| Persistência | `src/infrastructure/persistence/IndexedDbFoundationSaveRepository.ts` | Snapshot técnico versionado no IndexedDB. Não substitui ainda o save completo do jogo. |
+| Interface técnica | `src/styles.css` e DOM HUD da cena | Botões grandes e responsivos para interação, salvar/carregar e selecionar ferramentas durante validação. |
+| Testes | `tests/unit`, `tests/e2e`, `vitest.config.ts`, `playwright.config.ts` | Teste unitário do repositório e smoke de navegador desktop/mobile emulado. |
+
+### Limites explícitos da implementação atual
+- A cena é um harness de validação: personagem, ponto de interação e ferramentas são elementos técnicos provisórios, sem efeitos de gameplay.
+- O save IndexedDB armazena somente um snapshot mínimo de posição/ferramenta para comprovar persistência. Slots, backup, exportação/importação e migração completa permanecem para a etapa de núcleo/saves.
+- O `SaveSystem.ts` antigo e seus dados em localStorage foram preservados sem alteração; nenhum dado legado foi apagado ou convertido nesta etapa.
+- A execução mobile validada é em Chromium com viewport/touch emulado; nenhum aparelho físico foi testado nesta rodada.
+- O workflow de build, typecheck, testes unitários, smoke desktop/mobile e build de produção passou. O job separado de deploy do GitHub Pages falhou antes de executar etapas; isso não invalida o resultado de build/testes, mas impede confirmar publicação do site.
+
+### Evidência de validação
+- Commit testado: `862deb0f4d9841ced9f2b367666caf922456fad3`.
+- GitHub Actions build: `49702943716` — concluído com sucesso.
+- GitHub Actions Pages: `49702943721` — build, testes e upload do artefato passaram; job `deploy` falhou sem iniciar etapas.
+- Testes de navegador cobrem movimento por teclado, toque, seleção de ferramenta, feedback de interação, salvar/recarregar em IndexedDB, HUD responsivo e redimensionamento/orientação emulada.
+
+A próxima etapa de produção só deve começar após registrar o aceite das limitações externas (aparelho físico e publicação Pages) e resolver a divergência documental do roadmap sem alterar a ordem por suposição.
