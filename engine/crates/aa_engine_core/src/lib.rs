@@ -168,10 +168,7 @@ impl SimulationClock {
     /// Injeta uma duração e retorna quantos passos fixos ficaram disponíveis.
     ///
     /// Em caso de overflow, o estado do relógio permanece inalterado.
-    pub fn advance(
-        &mut self,
-        elapsed: core::time::Duration,
-    ) -> Result<TickAdvance, ClockError> {
+    pub fn advance(&mut self, elapsed: core::time::Duration) -> Result<TickAdvance, ClockError> {
         const NANOS_PER_SECOND: u128 = 1_000_000_000;
 
         let added_units = elapsed.as_nanos() * u128::from(self.rate.ticks_per_second());
@@ -196,7 +193,10 @@ impl SimulationClock {
 
 #[cfg(test)]
 mod tests {
-    use super::{ClockError, EngineConfig, EngineError, EngineLifecycle, EngineState, SimulationClock, Tick, TickRate};
+    use super::{
+        ClockError, EngineConfig, EngineError, EngineLifecycle, EngineState, SimulationClock, Tick,
+        TickRate,
+    };
     use core::time::Duration;
 
     #[test]
@@ -246,7 +246,6 @@ mod tests {
         assert_eq!(lifecycle.transition(EngineState::Stopped), Ok(()));
         assert!(lifecycle.transition(EngineState::Running).is_err());
     }
-
 
     #[test]
     fn tick_rate_rejects_zero_and_accepts_positive_values() {
@@ -300,9 +299,7 @@ mod tests {
                 .advance(Duration::from_nanos(16_666_666))
                 .unwrap();
         }
-        split_deltas
-            .advance(Duration::from_nanos(40))
-            .unwrap();
+        split_deltas.advance(Duration::from_nanos(40)).unwrap();
 
         assert_eq!(one_delta, split_deltas);
     }
