@@ -60,3 +60,22 @@
 - Build do commit atual `5b4a4d1`: aguardando resultado do GitHub Actions.
 - Teste real no navegador/desktop e em toque: ainda não executado; portanto, os itens permanecem `[~]` no roadmap e não estão marcados como concluídos.
 - Próximo passo: aguardar build atual, corrigir qualquer erro, testar entrada/interação/fabricação/cozinha/consumo/sono/saída e persistência; só então fechar esta etapa.
+
+
+## 16 de dezembro de 2026 — Plano 1.01: auditoria inicial do núcleo e salvamento
+
+### Auditoria realizada
+- Inspecionado o SaveSystem legado: SaveData versão 2, localStorage, operações de leitura/escrita/importação/exportação/limpeza e backup simples do valor anterior.
+- Identificados os pontos de acesso direto: FarmScene e HouseInteriorScene.
+- Identificado que o snapshot IndexedDB da Etapa 0 é um contrato técnico mínimo separado, não o save completo do jogo.
+- Mapeados os requisitos explícitos do GDD: múltiplos slots, autosave, backup manual, exportação/importação, validação/versionamento, resistência a fechamento inesperado e indicação do último salvamento.
+
+### Resultado
+- Criado docs/PLANO-1-01.md com checklist granular, evidências, limites e decisões pendentes.
+- Atualizado docs/TAREFA-ATIVA.md para acompanhar o Plano 1.01.
+- Atualizado o status da Etapa 1 em docs/PLANO-REINICIO.md.
+- Nenhum código de gameplay ou save foi modificado; nenhum dado legado foi gravado, convertido ou apagado.
+- Não foram gerados sprites porque esta tarefa é exclusivamente de persistência e não possui conteúdo visual.
+
+### Próximo bloqueio
+Definir e aprovar o contrato canônico do estado e a estratégia de migração antes de implementar o repositório definitivo. A quantidade de slots, os gatilhos do autosave e a política de backups não foram presumidos.
