@@ -13,15 +13,19 @@
 - [x] 2.2 — Projeto de integração da cena jogável; arquitetura nova modular aprovada.
 - [x] 2.3 — Arte original do protagonista (aprovada visualmente; workflow 49722030520, QA ok=true, 0 erros e 29 avisos documentados).
 - [~] 2.4 — Controlador e animações (atlas publicado; PlayerView/Controller integrados; sincronização e E2E pendentes).
-- [~] 2.5 — Controles desktop e touch (teclado, clique/toque, atalhos e scroll integrados; E2E pendente).
+- [x] 2.5 — Controles desktop e touch (E2E aprovado).
 - [~] 2.6 — Câmera e limites do mundo (FarmMap, follow e zoom responsivo integrados; E2E pendente).
-- [~] 2.7 — Colisões do mundo (perímetro, portão, cabana e obstáculos definidos integrados; testes pendentes).
+- [x] 2.7 — Colisões do mundo (E2E portão/cerca aprovado).
 - [~] 2.8 — Interação contextual (sistema puro criado; sem ações de gameplay aprovadas no escopo atual).
-- [~] 2.9 — HUD principal (dados existentes apresentados; E2E pendente).
-- [~] 2.10 — Barra rápida de nove posições (7 ferramentas reais + 2 vazias; persistência integrada; E2E pendente).
+- [x] 2.9 — HUD principal (E2E aprovado).
+- [x] 2.10 — Barra rápida de nove posições (E2E e persistência aprovados).
 - [~] 2.11 — Interface de inventário (quantidades do GameState, busca/categorias/favoritos de sessão; E2E pendente).
-- [~] 2.12 — Responsividade e navegação por toque (resize e toque integrados; E2E pendente).
+- [x] 2.12 — Responsividade e navegação por toque (E2E retrato/paisagem e toque emulado aprovados).
 - [~] 2.13 — Integração e validação final (testes E2E criados; CI pendente).
+
+## Evidência E2E
+- [49726917853](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726917853): sucesso, 10/10 testes E2E, typecheck, unitários/persistência e build.
+- [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951): validação adicional de posição persistida e URL relativa do atlas em andamento.
 
 ## Implementação atual em validação
 
