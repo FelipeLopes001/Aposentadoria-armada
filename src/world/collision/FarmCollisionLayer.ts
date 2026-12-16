@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { TILE_SIZE, WORLD_WIDTH, WORLD_HEIGHT, FARM, CABIN, TREE_POSITIONS } from '../FarmMap';
 
 export class FarmCollisionLayer {
-  private readonly colliders: Phaser.GameObjects.Rectangle[] = [];
+  private readonly colliders: Phaser.Physics.Arcade.Collider[] = [];
+  private readonly blockers: Phaser.GameObjects.Rectangle[] = [];
 
   constructor(private readonly scene: Phaser.Scene, private readonly actor: Phaser.Physics.Arcade.Sprite) {}
 
@@ -40,20 +41,17 @@ export class FarmCollisionLayer {
   }
 
   destroy(): void {
-    for (const collider of this.colliders) {
-      this.scene.physics.world.removeCollider(this.scene.physics.world.colliders.getActive().find(
-        item => item.object1 === this.actor && item.object2 === collider
-      )!);
-      collider.destroy();
-    }
+    for (const collider of this.colliders) this.scene.physics.world.removeCollider(collider);
+    for (const blocker of this.blockers) blocker.destroy();
     this.colliders.length = 0;
+    this.blockers.length = 0;
   }
 
   private block(x: number, y: number, width: number, height: number): void {
     const object = this.scene.add.rectangle(x, y, width, height, 0, 0).setVisible(false);
     this.scene.physics.add.existing(object, true);
-    this.scene.physics.add.collider(this.actor, object);
-    this.colliders.push(object);
+    this.colliders.push(this.scene.physics.add.collider(this.actor, object));
+    this.blockers.push(object);
   }
 
   private horizontal(left: number, right: number, y: number, thickness: number): void {
