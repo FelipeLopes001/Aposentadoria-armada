@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('boots the foundation, accepts input and persists a test snapshot', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/');
+  await page.goto('/?scene=foundation');
   const hud = page.getByTestId('foundation-hud');
 
   await expect(hud).toBeVisible();
@@ -37,7 +37,7 @@ test('supports the mobile viewport and touch movement', async ({ browser }) => {
     hasTouch: true
   });
   const page = await context.newPage();
-  await page.goto('/');
+  await page.goto('/?scene=foundation');
 
   const hud = page.getByTestId('foundation-hud');
   await expect(hud).toBeVisible();
