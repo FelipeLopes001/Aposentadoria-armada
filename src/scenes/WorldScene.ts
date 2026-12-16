@@ -46,7 +46,7 @@ export class WorldScene extends Phaser.Scene {
     this.playerInput = new PlayerInputAdapter(this);
     this.hud = new MainHud(this);
     this.quickbar = new Quickbar(this, this.state.selectedTool,
-      tool => { this.state.selectedTool = tool; this.dirty = true; },
+      tool => { this.state.selectedTool = tool; this.dirty = true; void this.persist(); },
       () => this.toggleInventory());
     this.inventory = new InventoryPanel(this);
     this.saveEvent = this.time.addEvent({ delay: 30_000, loop: true, callback: () => void this.persist() });
