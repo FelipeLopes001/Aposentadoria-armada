@@ -7,6 +7,10 @@ size: 128
 directions: 1
 camera: {pitch: 38, scale: 0.05, center: [0, 1.65, 0]}
 shadow: {rx: 35, ry: 9, alpha: 95}
+animations:
+  idle:
+    frames: 1
+    ms: 100
 brief:
   summary: "Corpo externo de cabana rural de madeira, frontal simples e proporção baixa, para encaixar na footprint 10x9 tiles já definida."
   must_keep: ["paredes de madeira castanha", "porta frontal centralizada conforme layout", "duas janelas pequenas", "base de pedra cinza quente", "sem interior visível"]
