@@ -52,9 +52,9 @@ A cena de fundação é um harness técnico provisório: o ponto de interação 
 
 ## Validação e evidências
 
-- Commit de código validado: `862deb0f4d9841ced9f2b367666caf922456fad3`.
-- Run build/testes: `49702943716` — sucesso completo: npm ci, typecheck, testes unitários, build, Chromium e smoke desktop/mobile.
-- Run Pages: `49702943721` — job de build, testes e upload do artefato passou; job separado `deploy` falhou antes de iniciar etapas. A falha de publicação não é falha de compilação.
+- Commit de código validado: `1245c4075b36ec0dff9d93c2a3075cc735f2a08c`.
+- Run build/testes: `49703306972` — sucesso completo: npm ci, typecheck, testes unitários, build, Chromium e smoke desktop/mobile; inclui colisão estática e tecla E.
+- Run Pages anterior: `49702943721` — build, testes e upload passaram; job separado `deploy` falhou antes de iniciar etapas. Workflow foi atualizado com `actions/configure-pages@v5` e `upload-pages-artifact@v4`; novo deploy ainda será verificado.
 - Lockfile sincronizado e workflows usam `npm ci`.
 - Branch `main` não foi modificada.
 
