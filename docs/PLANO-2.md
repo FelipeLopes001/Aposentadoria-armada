@@ -30,14 +30,14 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - [x] **2.2 — Projeto de integração da cena jogável.** Arquitetura nova aprovada e registrada em `docs/ARQUITETURA-PLANO-2.md`; limites de responsabilidade, política de reaproveitamento, fluxo de estado e estratégia de migração definidos.
 - [x] **2.3 — Arte original do protagonista.** Geração final SpriteKiln aprovada visualmente pelo usuário em 16/12/2026; QA sem erros; arte aceita para integração.
 - [~] **2.4 — Controlador e animações do personagem.** 2.4.1 aprovada no CI; atlas aprovado publicado; PlayerView, 16 animações e PlayerController integrados. Sincronização SaveService implementada com autosave de 30 s e gatilho de ação; falta validar E2E/build final.
-- [~] **2.5 — Controles desktop e touch.** Adaptador próprio para WASD/setas, clique/toque para caminhar, E para interação, I para inventário, 1–9 e rolagem; validação E2E pendente.
+- [x] **2.5 — Controles desktop e touch.** Teclado, clique/toque, E/I, teclas numéricas e scroll integrados; E2E aprovado.
 - [~] **2.6 — Câmera e limites do mundo.** Bounds baseados em FarmMap (52×36 tiles), follow e zoom responsivo implementados; validação de viewport pendente.
-- [~] **2.7 — Colisões do mundo.** Camada independente criada para perímetro, abertura do portão, cabana, árvores e objetos já definidos; testes de passagem/teardown pendentes.
+- [x] **2.7 — Colisões do mundo.** Camada independente integrada; E2E confirmou passagem pelo portão e bloqueio pela cerca leste.
 - [~] **2.8 — Interação contextual.** Contrato puro de registro/seleção por proximidade e testes unitários criados. Não há alvo/ação funcional especificado pelo GDD que pertença ao Plano 2; não serão inventadas ações de cabana, bancada, veículo ou correio.
-- [~] **2.9 — HUD principal.** Módulo apresenta dia, estação, horário, vida, vigor e dinheiro a partir de GameState; testes visuais pendentes.
-- [~] **2.10 — Barra rápida.** Nove slots visuais (sete ferramentas existentes e dois vazios, sem inventar itens), seleção por teclado/toque/scroll e persistência de selectedTool pelo SaveService; validação E2E pendente.
+- [x] **2.9 — HUD principal.** Dados do GameState e status de salvamento apresentados; E2E validou os dados do HUD.
+- [x] **2.10 — Barra rápida.** Nove slots, sete ferramentas existentes, seleção por teclado/clique/scroll e persistência de selectedTool; E2E validado.
 - [~] **2.11 — Interface de inventário.** Painel lista apenas quantidades do GameState, com busca, categorias derivadas de IDs existentes e favoritos de sessão; comparação de atributos não foi inventada porque o catálogo não fornece atributos. Validação E2E pendente.
-- [~] **2.12 — Responsividade e navegação por toque.** Layouts de HUD/barra/inventário, toque para deslocamento e resize implementados; testes de retrato/paisagem e aparelho físico pendentes.
+- [x] **2.12 — Responsividade e navegação por toque.** HUD/barra/inventário responsivos, toque para caminhar e captura de input ao abrir painel; E2E desktop/mobile emulado aprovado. Aparelho físico ainda não testado.
 - [~] **2.13 — Integração e validação final.** E2E novos cobrem bootstrap, movimento, HUD, hotbar, inventário, persistência da ferramenta, responsividade e portão; aguardando CI e correções. Não concluída.
 
 ### Fechamento da subtarefa 2.3 — aprovada em 16/12/2026
@@ -71,6 +71,14 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - Criado `InteractionSystem` puro com seleção por alcance e desempate determinístico. O GDD não descreve ação contextual jogável do escopo do Plano 2; os objetos conhecidos pertencem a sistemas futuros. A implementação não deve fingir entrada na cabana, crafting, uso do veículo ou correio.
 - Testes E2E adicionados para a nova cena, hotbar/inventário, persistência de seleção, responsividade e passagem pelo portão. Ainda aguardam execução verde no CI; nenhum desses itens está marcado como concluído.
 - O cenário atual ainda usa geometria temporária para o terreno; a arte final do ambiente não foi gerada/aprovada. Isso permanece um gate visual antes do aceite integral do Plano 2.
+
+
+
+### Evidência E2E aprovada — 16/12/2026
+- Workflow [49726917853](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726917853) terminou com sucesso: typecheck, testes unitários/persistência, build de produção e **10/10 testes E2E**.
+- Coberturas: harness FoundationScene, persistência do Plano 1, movimento e animações cardinal/diagonal, portão e cerca, HUD, inventário, bloqueio de atalhos com campo de texto focado, seleção/persistência da ferramenta e viewport retrato/paisagem com toque.
+- Workflow posterior [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951) está em validação para incluir teste adicional de posição do jogador persistida após recarga e caminho relativo do atlas para deploy em subpath.
+- A evidência 10/10 não fecha o Plano 2: interação sem alvo de gameplay definido, comparação de atributos sem catálogo, arte final do ambiente e validação final continuam pendentes.
 
 ## Limites explícitos do Plano 2
 
