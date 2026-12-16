@@ -104,3 +104,32 @@ fn main() {
     assert!(handle_valid, "generation-checked entity handle unexpectedly invalid");
     assert!((bevy_sum - mini_sum).abs() < 100.0, "simulation checksums diverged");
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bevy_and_fixed_layout_produce_matching_simulation_checksums() {
+        let (_, bevy_sum) = run_bevy();
+        let (_, mini_sum, _) = run_mini();
+        assert!((bevy_sum - mini_sum).abs() < 100.0);
+    }
+
+    #[test]
+    fn generation_checked_handle_rejects_recycled_entity() {
+        let mut world = MiniWorld::new();
+        let old_handle = world.handle(0);
+        assert!(world.is_alive(old_handle));
+
+        world.generations[0] = world.generations[0].wrapping_add(1);
+        assert!(!world.is_alive(old_handle));
+    }
+
+    #[test]
+    fn generation_checked_handle_rejects_out_of_bounds_index() {
+        let world = MiniWorld::new();
+        let invalid = Entity { index: ENTITY_COUNT, generation: 1 };
+        assert!(!world.is_alive(invalid));
+    }
+}
