@@ -79,3 +79,14 @@ A direção visual foi aprovada pelo usuário em 16/12/2026. Produção dividida
 - QA obrigatório: screenshot desktop e mobile confirmando que a cobertura encosta/encaixa nas paredes sem flutuar, não cobre porta/janelas indevidamente e não altera colisão ou movimentação.
 
 A implementação inicial foi registrada no commit `726482e`; o ajuste permanece em validação até inspeção do artefato da build.
+
+
+### Ajuste visual adicional — telhado sem sombra suspensa (2.C1)
+
+A inspeção do PNG gerado e da captura E2E revelou que `cabin_roof` contém uma elipse de sombra própria separada dos beirais. Essa elipse é renderizada junto à cobertura e produz a leitura de telhado flutuante. O corpo da cabana já possui sombra de contato própria.
+
+- Remover a sombra projetada do sprite do telhado (`shadow` na spec), preservando telhas, cumeeira, beiral, materiais e silhueta.
+- Não desenhar uma segunda sombra oval sob a cobertura.
+- Regenerar pelo pipeline oficial SpriteKiln; nunca editar o PNG gerado manualmente.
+- Manter a sombra de contato do corpo da cabana como base visual.
+- Aceite: a captura E2E não deve mostrar elipse escura solta entre telhado e paredes; cobertura deve ler como uma peça encaixada.
