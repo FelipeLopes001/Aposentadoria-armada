@@ -7,6 +7,10 @@ size: 64
 directions: 1
 camera: {pitch: 38, scale: 0.05, center: [0, 0.72, 0]}
 shadow: {rx: 20, ry: 5, alpha: 80}
+animations:
+  idle:
+    frames: 1
+    ms: 100
 brief:
   summary: "Trecho reto de cerca rural de madeira envelhecida, duas travessas e postes quadrados."
   must_keep: ["madeira castanha quente", "duas travessas horizontais", "três postes", "leitura clara sobre grama"]
