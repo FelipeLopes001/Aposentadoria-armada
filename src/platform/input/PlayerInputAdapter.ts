@@ -17,6 +17,7 @@ export class PlayerInputAdapter {
   private selectedSlot: number | null = null;
   private inventoryPressed = false;
   private hotbarDelta = 0;
+  private uiCaptured = false;
   private wheelDelta = 0;
 
   constructor(private readonly scene: Phaser.Scene) {
@@ -26,6 +27,7 @@ export class PlayerInputAdapter {
     this.keys = keyboard.addKeys('W,A,S,D,E,I,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE') as Record<string, Phaser.Input.Keyboard.Key>;
     keyboard.on('keydown-E', this.requestInteraction, this);
     keyboard.on('keydown-I', this.requestInventory, this);
+    keyboard.on('keydown-ESC', this.requestInventory, this);
     keyboard.on('keydown', this.handleNumber, this);
     scene.input.on('pointerdown', this.handlePointer, this);
     scene.input.on('wheel', this.handleWheel, this);
@@ -36,8 +38,9 @@ export class PlayerInputAdapter {
       - Number(this.cursors.left.isDown || this.keys.A.isDown);
     const vertical = Number(this.cursors.down.isDown || this.keys.S.isDown)
       - Number(this.cursors.up.isDown || this.keys.W.isDown);
-    let movement = { x: horizontal, y: vertical };
-    if (horizontal !== 0 || vertical !== 0) this.target = null;
+    let movement = this.uiCaptured ? { x: 0, y: 0 } : { x: horizontal, y: vertical };
+    if (this.uiCaptured) this.target = null;
+    else if (horizontal !== 0 || vertical !== 0) this.target = null;
     else if (this.target) {
       const dx = this.target.x - x;
       const dy = this.target.y - y;
@@ -50,7 +53,7 @@ export class PlayerInputAdapter {
       interactionPressed: this.interactionPressed,
       selectedSlot: this.selectedSlot,
       inventoryPressed: this.inventoryPressed,
-      hotbarDelta: this.hotbarDelta
+      hotbarDelta: this.uiCaptured ? 0 : this.hotbarDelta
     };
     this.interactionPressed = false;
     this.selectedSlot = null;
@@ -61,11 +64,17 @@ export class PlayerInputAdapter {
 
   clearTarget(): void { this.target = null; }
 
+  setUiCaptured(captured: boolean): void {
+    this.uiCaptured = captured;
+    if (captured) this.target = null;
+  }
+
   destroy(): void {
     this.scene.input.off('pointerdown', this.handlePointer, this);
     this.scene.input.off('wheel', this.handleWheel, this);
     this.scene.input.keyboard?.off('keydown-E', this.requestInteraction, this);
     this.scene.input.keyboard?.off('keydown-I', this.requestInventory, this);
+    this.scene.input.keyboard?.off('keydown-ESC', this.requestInventory, this);
     this.scene.input.keyboard?.off('keydown', this.handleNumber, this);
     this.target = null;
   }
@@ -79,12 +88,13 @@ export class PlayerInputAdapter {
   }
 
   private handlePointer(pointer: Phaser.Input.Pointer): void {
-    if (pointer.button !== 0 || !pointer.isDown) return;
+    if (this.uiCaptured || pointer.button !== 0 || !pointer.isDown) return;
     if (pointer.event.target instanceof HTMLElement && pointer.event.target !== this.scene.game.canvas) return;
     this.target = { x: pointer.worldX, y: pointer.worldY };
   }
 
   private handleWheel(_pointer: Phaser.Input.Pointer, _objects: Phaser.GameObjects.GameObject[], _dx: number, dy: number): void {
+    if (this.uiCaptured) return;
     this.wheelDelta += dy;
     if (Math.abs(this.wheelDelta) >= 30) {
       this.hotbarDelta = this.wheelDelta > 0 ? 1 : -1;
