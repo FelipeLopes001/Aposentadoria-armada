@@ -26,6 +26,7 @@ export class FarmScene extends Phaser.Scene {
   private facing: Facing = 'down';
   private selectedTool: ToolId = 'hand';
   private day = 1;
+  private season: SaveData['world']['season'] = 'spring';
   private hour = 7;
   private minute = 0;
   private clockAccumulator = 0;
@@ -86,7 +87,7 @@ export class FarmScene extends Phaser.Scene {
         this.moveTarget = { x: worldX, y: worldY };
       }
     });
-    this.events.on(Phaser.Scenes.Events.RESUME, () => this.collectForestLoot());
+    this.events.on(Phaser.Scenes.Events.RESUME, () => { this.loadGame(); this.drawGarden(); this.collectForestLoot(); });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.saveGame());
     this.showHint('Bem-vindo à fazenda. Toque no chão para andar e aproxime-se da porta para entrar.');
   }
@@ -542,7 +543,7 @@ export class FarmScene extends Phaser.Scene {
     const data: SaveData = {
       version: 2,
       player: { x: this.player.x, y: this.player.y, facing: this.facing, health: 100, stamina: 100 },
-      world: { day: this.day, season: 'spring', hour: this.hour, minute: this.minute, weather: 'sunny' },
+      world: { day: this.day, season: this.season, hour: this.hour, minute: this.minute, weather: 'sunny' },
       farm: { tilled: [...this.tilled], watered: [...this.watered], crops: this.crops },
       selectedTool: this.selectedTool,
       inventory: { turnip_seed: 8, turnip: 0, wood: 0, stone: 0 },
@@ -562,6 +563,7 @@ export class FarmScene extends Phaser.Scene {
     this.player.setPosition(data.player.x, data.player.y);
     this.facing = data.player.facing;
     this.day = data.world.day;
+    this.season = data.world.season;
     this.hour = data.world.hour;
     this.minute = data.world.minute;
     this.selectedTool = TOOLS.some(tool => tool.id === data.selectedTool) ? data.selectedTool as ToolId : 'hand';
