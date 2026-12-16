@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** 0.1.3, 0.1.4 e arquitetura-base 0.1.5 aprovadas; ADRs registrados; etapa 0.1.6 em andamento.
+**Status:** Plano 0.1 concluído; arquitetura e ADRs aprovados; gate técnico para 0.2 liberado.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -8,7 +8,7 @@
 Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust independente de plataforma, build nativo e alvo WebAssembly/HTML5 comprovado.
 
 ## Checklist do Plano 0
-- [~] 0.1 — Pesquisa, requisitos e decisões arquiteturais (0.1.1–0.1.5 aprovadas; 0.1.6 em andamento).
+- [x] 0.1 — Pesquisa, requisitos e decisões arquiteturais (0.1.1–0.1.6 concluídas).
 - [ ] 0.2 — Workspace Rust e pipeline de compilação.
 - [ ] 0.3 — Núcleo, runtime e relógio.
 - [ ] 0.4 — Renderização 2D e câmera.
@@ -20,17 +20,22 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.1.6 — Fechar riscos, critérios de substituição e gates técnicos antes do workspace.**
+**0.2.1 — Inventariar o repositório e definir a estrutura isolada do workspace Rust.**
 
 O spike Macroquad foi aprovado no workflow #49903784449. A comparação ECS foi aprovada no workflow #49907358545, com 3 testes unitários, workload nativo, check WASM e smoke Chromium aprovados. Evidências e limitações estão registradas em `docs/PLANO-0-ENGINE-RUST.md`.
 
-## Próximas subtarefas 0.1.5
+## Histórico e aceite da etapa 0.1
 - [x] 0.1.5.1 Registrar fronteiras de crates e dependências permitidas.
 - [x] 0.1.5.2 Registrar tipos/unidades e convenções de coordenadas propostas.
 - [x] 0.1.5.3 Registrar política de dependências, features por target e versionamento.
 - [x] 0.1.5.4 Revisar proposta inicial contra requisitos e riscos do GDD.
 - [x] 0.1.5.5 Revisar e fechar contratos/ADRs com aprovação técnica.
-- [ ] 0.1.6 Consolidar riscos, critérios de substituição e gates técnicos.
+- [x] 0.1.6.1 Matriz de riscos.
+- [x] 0.1.6.2 Critérios de substituição de dependências/backends.
+- [x] 0.1.6.3 Matriz de targets e features.
+- [x] 0.1.6.4 Gates de CI e qualidade.
+- [x] 0.1.6.5 Decisões adiadas e proteção do legado.
+- [x] 0.1.6.6 Revisão final da etapa 0.1.
 
 A arquitetura-base foi aprovada pelo usuário em 16/12/2026 e os ADRs 001–010 foram registrados em `docs/PLANO-0-ENGINE-RUST.md`. Permanecem adiadas as escolhas concretas de ECS, áudio, formatos finais de assets/mapas/saves e detalhes de plataforma. Nenhum workspace de produção foi criado; o próximo gate é concluir 0.1.6 antes de 0.2.
 
