@@ -1,0 +1,30 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: grass_tile
+kind: prop
+view: topdown
+size: 32
+directions: 1
+palette: [gothic]
+camera: {pitch: 38, scale: 0.05, center: [0, 0.12, 0]}
+shadow: null
+brief:
+  summary: "Tile-base de grama rural natural, discreta e sem padrão de tabuleiro; deve repetir sem costuras."
+  must_keep: ["verde natural em rampa curta", "variação orgânica muito sutil", "silhueta quadrada de tile", "sem flores grandes nem objetos que interfiram na leitura"]
+materials:
+  grass: {ramp: ["#243d2b", "#36583a", "#4e7447", "#71935a", "#94ad70"], finish: matte}
+  soil: {ramp: ["#493523", "#69482c", "#89613a", "#a77c4c"], finish: matte}
+parts:
+  ground:
+    material: grass
+    prims:
+      - box: {c: [0, 0.025, 0], half: [0.80, 0.025, 0.80], round: 0.015}
+  variation_a:
+    material: grass
+    prims:
+      - ellipsoid: {c: [-0.34, 0.053, 0.22], r: [0.13, 0.008, 0.07]}
+      - ellipsoid: {c: [0.28, 0.054, -0.31], r: [0.09, 0.008, 0.12]}
+      - ellipsoid: {c: [0.43, 0.054, 0.39], r: [0.055, 0.007, 0.05]}
+review:
+  keep:
+    seamless_grass_tile: {materials: [grass], parts: [ground]}
