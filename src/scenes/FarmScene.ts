@@ -368,6 +368,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private enterHouse(): void {
+    this.saveGame();
     this.autoEnterHouse = false;
     this.moveTarget = null;
     this.scene.pause();
