@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** Plano 0.1 concluído; arquitetura e ADRs aprovados; gate técnico para 0.2 liberado.
+**Status:** Plano 0.1 concluído; Plano 0.2 em validação final. Miniquad 0.4.11 passou no Engine CI nativo/WASM/Chromium; deploy legado Pages ainda precisa concluir.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -9,7 +9,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 
 ## Checklist do Plano 0
 - [x] 0.1 — Pesquisa, requisitos e decisões arquiteturais (0.1.1–0.1.6 concluídas).
-- [~] 0.2 — Workspace Rust e pipeline de compilação (estrutura criada; build nativo validado; backend bloqueado por advisory).
+- [~] 0.2 — Workspace Rust e pipeline de compilação (Miniquad 0.4.11 passou em fmt, Clippy, testes, build nativo, cargo-deny, WASM e smoke Chromium; deploy Pages ainda pendente).
 - [ ] 0.3 — Núcleo, runtime e relógio.
 - [ ] 0.4 — Renderização 2D e câmera.
 - [ ] 0.5 — Mundo tilemap e recursos.
@@ -20,11 +20,11 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.2.3.5.2 — Validar protótipo Miniquad direto e auditar dependências.**
+**0.2.7 — Fechar aceite do workspace e pipeline após validação Miniquad.**
 
-O spike Macroquad foi aprovado no workflow #49903784449. A comparação ECS foi aprovada no workflow #49907358545, com 3 testes unitários, workload nativo, check WASM e smoke Chromium aprovados. Evidências e limitações estão registradas em `docs/PLANO-0-ENGINE-RUST.md`.
+O spike Macroquad #49903784449 e a comparação ECS #49907358545 permanecem como evidências históricas. Macroquad foi suspenso por RUSTSEC-2025-0035, sem supressão do advisory. O protótipo Miniquad 0.4.11 foi implementado nos executáveis desktop/web e validado integralmente no [Engine CI #49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), commit `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, pacote HTML, smoke Chromium via HTTP e upload de artefatos passaram. Artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado (254.756 bytes). A branch avançou depois somente com duas alterações documentais, confirmadas por comparação Git.
 
-O protótipo Miniquad 0.4.11 foi iniciado nos executáveis desktop e web, removendo Macroquad desses manifests. O ponto de entrada usa EventHandler/GlContext e desenha apenas a tela-base. CI run [49921854313](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49921854313) falhou em fmt; a correção foi aplicada. CI run [49922095276](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922095276) confirmou fmt, Clippy, testes do workspace e build nativo, mas falhou no cargo-deny porque dependências internas path não declaravam versão explícita; advisories, licenças e fontes passaram. Versões internas `0.1.0` foram adicionadas a todos os manifests. O run [49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), para o commit mais recente `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, estava pendente na última consulta; outro run intermediário permanecia em execução. Não há ainda evidência final de auditoria, build WASM ou smoke Chromium no commit mais recente. Não marcar como concluída até todos os gates passarem.
+Build HTML5 legado no commit documental `ecfebd9c7b29263779c27c91e247011a16f3f769` passou (#49923467683). Deploy Pages correspondente (#49923467672) estava em execução na última consulta. O runner não executou a janela nativa com display e não houve teste físico em celular; o código atual só apresenta tela de cor sólida, não renderer 2D nem gameplay. A decisão Miniquad é aprovada para continuar prototipagem, não release final. Nenhum código foi alterado em `main`; saves, GDD, assets-fonte e pipeline legado permanecem preservados.
 
 ## Histórico e aceite da etapa 0.1
 - [x] 0.1.5.1 Registrar fronteiras de crates e dependências permitidas.
@@ -52,5 +52,5 @@ A arquitetura-base foi aprovada pelo usuário em 16/12/2026 e os ADRs 001–010 
 A decisão de 16/12/2026 reiniciou os checklists dos planos anteriores para não iniciados. Os documentos antigos foram preservados como referência histórica, mas suas entregas não contam como concluídas na nova execução. Ver [Índice e renumeração](INDICE-PLANOS.md).
 
 
-## Bloqueio atual — backend gráfico
-A decisão Macroquad está suspensa após o CI detectar RUSTSEC-2025-0035. Ver [análise de backend e alternativas](DECISAO-BACKEND-GRAFICO.md) no Plano 0. O próximo passo é escolher a alternativa; não suprimir o advisory.
+## Estado atual — backend gráfico
+Macroquad está suspenso após RUSTSEC-2025-0035, sem supressão. Miniquad 0.4.11 passou no CI completo #49922710119 (fmt, Clippy, testes, build nativo, cargo-deny, WASM, Chromium e artefato). Ver [análise e evidências](DECISAO-BACKEND-GRAFICO.md). O próximo passo após fechar o deploy legado é concluir 0.2 e iniciar 0.3 — núcleo/runtime/relógio. Teste nativo com display e teste físico em aparelho permanecem limitações registradas.
