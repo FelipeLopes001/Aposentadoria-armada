@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 2: personagem, mundo e interface
 
-**Status:** Plano 2.2 concluído; subtarefa 2.3 em andamento — quinta geração completa, QA sem erros; revisão visual final aguardando aceite do usuário.  
+**Status:** 2.3 concluída e aprovada visualmente pelo usuário em 16/12/2026; 2.4 em planejamento/execução conforme `PLANO-2.4-CONTROLADOR.md`.  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
 **Plano detalhado:** [PLANO-2.md](PLANO-2.md)  
@@ -11,8 +11,8 @@
 
 - [x] 2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.
 - [x] 2.2 — Projeto de integração da cena jogável; arquitetura nova modular aprovada.
-- [~] 2.3 — Arte original do protagonista (geração completa; QA ok=true, 0 erros e 29 avisos; aprovação visual pendente).
-- [ ] 2.4 — Controlador e animações do personagem.
+- [x] 2.3 — Arte original do protagonista (aprovada visualmente; workflow 49722030520, QA ok=true, 0 erros e 29 avisos documentados).
+- [~] 2.4 — Controlador e animações do personagem (planejamento registrado; implementação modular e testes em andamento).
 - [ ] 2.5 — Controles desktop e touch.
 - [ ] 2.6 — Câmera e limites do mundo.
 - [ ] 2.7 — Colisões do mundo.
@@ -52,4 +52,4 @@ Sem relógio avançando, agricultura, crafting, cozinha, economia, NPCs, animais
 
 ## Próxima ação
 
-Revisar a prévia final do protagonista e confirmar se a direção visual está aprovada. Após o aceite, fechar 2.3 e iniciar a auditoria/planejamento da 2.4 (controlador e animações).
+Executar a primeira subtarefa de 2.4 conforme `PLANO-2.4-CONTROLADOR.md`. Não iniciar 2.5 até que controlador, sprite e animações passem nos critérios e testes.
