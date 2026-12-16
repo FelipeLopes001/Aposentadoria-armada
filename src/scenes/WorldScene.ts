@@ -45,9 +45,13 @@ export class WorldScene extends Phaser.Scene {
     this.controller = new PlayerController(
       this.playerView, this.playerView.sprite.body as Phaser.Physics.Arcade.Body, this.state.player.facing
     );
-    this.cameras.main.setBounds(0, 0, 2048, 1536);
+    const worldWidth = WORLD_WIDTH * TILE_SIZE;
+    const worldHeight = WORLD_HEIGHT * TILE_SIZE;
+    this.cameras.main.setBounds(0, 0, worldWidth, worldHeight);
     this.cameras.main.startFollow(this.playerView.sprite, true, 0.12, 0.12);
-    this.physics.world.setBounds(0, 0, 2048, 1536);
+    this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
+    this.collisionLayer = new FarmCollisionLayer(this, this.playerView.sprite);
+    this.collisionLayer.create();
     this.playerInput = new PlayerInputAdapter(this);
     this.hud = new MainHud(this);
     this.quickbar = new Quickbar(this, this.state.selectedTool,
@@ -56,6 +60,8 @@ export class WorldScene extends Phaser.Scene {
     this.inventory = new InventoryPanel(this);
     this.interactionSystem = new InteractionSystem();
     this.interactionPrompt = new InteractionPrompt(this);
+    this.scale.on('resize', this.handleResize, this);
+    this.handleResize();
     this.saveEvent = this.time.addEvent({ delay: 30_000, loop: true, callback: () => void this.persist() });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
     this.game.events.emit('world-ready');
