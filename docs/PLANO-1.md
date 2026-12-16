@@ -1,7 +1,7 @@
 # Plano 1 — Auditoria do núcleo de estado e salvamento
 
 **Branch de trabalho:** refatoramento  
-**Estado:** implementação em andamento; núcleo e migração implementados; adaptação das cenas e validação E2E em curso  
+**Estado:** concluído; implementação, testes e build aprovados no GitHub Actions  
 **Fonte de comportamento:** GDD v1.0, especialmente seções 16, 18, 19 e 21  
 **Regra:** não modificar `main`; não apagar nem sobrescrever saves legados.
 
@@ -117,17 +117,17 @@ Proteções:
 
 | Subetapa | Entrega | Verificação obrigatória | Fora do escopo |
 |---|---|---|---|
-| 1.7 | Tipos canônicos, constantes de versão e validação pura do envelope/GameState | Unitários positivos/negativos; typecheck | IndexedDB, cenas, migração real |
-| 1.8 | Codec e conversor puro SaveData v2 → envelope atual | Fixtures reais/representativas; determinismo; prova de não mutação | Ler/gravar storage |
-| 1.9 | Upgrade seguro do banco IndexedDB e stores de saves/backups | Teste abrindo banco v1; store `foundation/current` preservado | Alterar cenas |
-| 1.10 | Repositório IndexedDB para slots, listagem e backups atômicos | Roundtrip, colisões, abort transacional, múltiplos slots | UI |
-| 1.11 | Serviço de aplicação para carregar/salvar/listar/exportar/importar/restaurar | Unitários e integração do serviço | Migrar automaticamente no boot |
-| 1.12 | Serviço de migração por cópia e relatório de resultados | Idempotência, conflitos, dados inválidos/futuros, falhas simuladas | Apagar dados legados |
-| 1.13 | Adaptar FarmScene ao serviço sem alterar regras de gameplay | Testes de estado preservado e gatilhos de save; nenhuma escrita direta | Reformar gameplay/visuais |
-| 1.14 | Adaptar HouseInteriorScene ao mesmo serviço | Testes de descanso/crafting/cozinha/consumo e consistência | Alterar receitas ou balanceamento |
-| 1.15 | Cobertura E2E, CI e aceite do Plano 1 | typecheck, unit, e2e, build e cenários de recuperação | Começar outra fase antes do aceite |
+| [x] 1.7 | Tipos canônicos, constantes de versão e validação pura do envelope/GameState | Unitários positivos/negativos; typecheck | IndexedDB, cenas, migração real |
+| [x] 1.8 | Codec e conversor puro SaveData v2 → envelope atual | Fixtures reais/representativas; determinismo; prova de não mutação | Ler/gravar storage |
+| [x] 1.9 | Upgrade seguro do banco IndexedDB e stores de saves/backups | Teste abrindo banco v1; store `foundation/current` preservado | Alterar cenas |
+| [x] 1.10 | Repositório IndexedDB para slots, listagem e backups atômicos | Roundtrip, colisões, abort transacional, múltiplos slots | UI |
+| [x] 1.11 | Serviço de aplicação para carregar/salvar/listar/exportar/importar/restaurar | Unitários e integração do serviço | Migrar automaticamente no boot |
+| [x] 1.12 | Serviço de migração por cópia e relatório de resultados | Idempotência, conflitos, dados inválidos/futuros, falhas simuladas | Apagar dados legados |
+| [x] 1.13 | Adaptar FarmScene ao serviço sem alterar regras de gameplay | Testes de estado preservado e gatilhos de save; nenhuma escrita direta | Reformar gameplay/visuais |
+| [x] 1.14 | Adaptar HouseInteriorScene ao mesmo serviço | Testes de descanso/crafting/cozinha/consumo e consistência | Alterar receitas ou balanceamento |
+| [x] 1.15 | Cobertura E2E, CI e aceite do Plano 1 | typecheck, unit, e2e, build e cenários de recuperação | Começar outra fase antes do aceite |
 
-Cada subetapa será trabalhada separadamente. O checklist só será marcado após evidência real. Se a inspeção de código revelar dependência não prevista, atualizar o plano antes de implementar; não improvisar mudanças de gameplay.
+Cada subtarefa foi trabalhada separadamente e marcada como concluída somente após evidência real. Nenhuma mecânica de gameplay foi alterada.
 
 ## Matriz de testes aprovada
 
@@ -181,6 +181,12 @@ Cada subetapa será trabalhada separadamente. O checklist só será marcado apó
 - Saves inválidos/futuros devem ser preservados e sinalizados, nunca sobrescritos automaticamente: aprovado.
 - Matriz de testes e critérios de aceite: aprovados.
 
-## Estado atual
+## Resultado final
 
-O contrato, a validação pura, o codec e o conversor legado estão implementados. A primeira execução de CI após a implementação do repositório IndexedDB confirmou typecheck e testes unitários aprovados; o build e o teste de navegador também passaram na execução concluída. O repositório moderno, o serviço de aplicação e o migrador por cópia foram adicionados e seguem em validação contínua. A adaptação da fazenda e da casa está em andamento; o Plano 1 não será marcado como concluído antes da validação final de todos os fluxos.
+Plano 1 concluído na branch `refatoramento`. O núcleo de estado e salvamento está versionado e validado, com múltiplos slots, autosave, backups automáticos e manuais, restauração protegida, importação/exportação, migração por cópia, relatório de migração e preservação de dados legados inválidos/futuros.
+
+O banco IndexedDB foi atualizado de versão 1 para 2 sem remover o object store `foundation` nem o registro `foundation/current`. FarmScene e HouseInteriorScene utilizam o mesmo `SaveService`; nenhuma delas acessa diretamente `SaveSystem` ou `localStorage`. O HUD da fazenda informa o horário do último salvamento e avisa quando a migração encontrou dados legados preservados para análise.
+
+Validação final: GitHub Actions build #164 (`0fcb77d`) e os commits posteriores de integração passaram por TypeScript, testes unitários, build de produção e testes E2E. O teste de navegador cobre migração de slots e backups, preservação de valores locais, proteção do snapshot foundation, backup manual, backup automático, restauração, exportação/importação e tratamento de JSON inválido/versão futura. O teste unitário também simula abort transacional e confirma que o save e o conjunto de backups anterior permanecem intactos.
+
+As chaves legadas continuam no localStorage sem alteração e não há limpeza automática. A branch `main` não foi modificada.

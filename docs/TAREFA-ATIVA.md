@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 1: núcleo de estado e salvamento
 
-**Status:** Plano 1 em implementação; 1.7–1.12 implementadas com CI aprovado; 1.13–1.14 em validação; 1.15 pendente.  
+**Status:** Plano 1 concluído; implementação e validação automatizada aprovadas.  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
 **Checklist detalhado:** [PLANO-1.md](PLANO-1.md)  
@@ -16,13 +16,13 @@
 - [x] 1.6 — Inspeção das APIs reais e decomposição incremental da implementação.
 - [x] 1.7 — Tipos canônicos, constantes de versão, validação pura e testes unitários (CI aprovado).
 - [x] 1.8 — Codec JSON e conversor puro de SaveData v2 (CI aprovado).
-- [~] 1.9 — Upgrade do IndexedDB v1→v2 preservando foundation/current; testes de integração adicionados.
-- [~] 1.10 — Repositório de slots, backups automáticos/manuais, restauração e migração atômica implementados; validação contínua.
-- [~] 1.11 — Serviço de aplicação de persistência, operações serializadas, importação/exportação e inicialização de migração.
-- [~] 1.12 — Migração por cópia com relatório, idempotência, conflitos e preservação de inválidos/futuros.
-- [~] 1.13 — FarmScene encaminhada ao SaveService; CI pendente para esta alteração.
-- [~] 1.14 — HouseInteriorScene encaminhada ao SaveService; CI pendente para esta alteração.
-- [ ] 1.15 — Testes E2E completos, CI final e aceite do Plano 1.
+- [x] 1.9 — Upgrade do IndexedDB v1→v2 preservando foundation/current; testes de integração adicionados.
+- [x] 1.10 — Repositório de slots, backups automáticos/manuais, restauração e migração atômica implementados; validação contínua.
+- [x] 1.11 — Serviço de aplicação de persistência, operações serializadas, importação/exportação e inicialização de migração.
+- [x] 1.12 — Migração por cópia com relatório, idempotência, conflitos e preservação de inválidos/futuros.
+- [x] 1.13 — FarmScene encaminhada ao SaveService; CI pendente para esta alteração.
+- [x] 1.14 — HouseInteriorScene encaminhada ao SaveService; CI pendente para esta alteração.
+- [x] 1.15 — Testes E2E completos, CI final e aceite do Plano 1.
 
 ## Decisões operacionais aprovadas
 
@@ -35,7 +35,7 @@
 - Backup antes de substituir, na mesma transação; restauração valida e protege o destino.
 - Não descartar backups automaticamente.
 - Autosave mantém 30 segundos e gatilhos existentes (ações, shutdown e F5).
-- Todos os fluxos da fazenda e casa passarão por um serviço único.
+- Todos os fluxos de salvamento da fazenda e da casa passam pelo mesmo serviço de aplicação.
 - Não limpar/recriar o banco nem remover `foundation/current`.
 
 ## Evidência de auditoria
@@ -46,9 +46,13 @@
 - `IndexedDbFoundationSaveRepository.ts`: banco `aposentadoria-armada`, versão 1, object store `foundation`, chave `current`.
 - `package.json`: scripts existentes `typecheck`, `test:unit`, `test:e2e` e `build`.
 
-## Próxima execução
+## Resultado final
 
-A base do núcleo de saves está implementada em `src/domain/save/`, `src/application/save/` e `src/infrastructure/persistence/`. O banco agora sobe de versão 1 para 2 sem apagar `foundation/current`. FarmScene e HouseInteriorScene usam o SaveService em vez de acessar SaveSystem diretamente. A próxima ação é acompanhar a execução do CI deste commit, corrigir falhas e acrescentar testes de integração/E2E para migração, backup, restauração e preservação dos dados legados.
+Plano 1 concluído na branch `refatoramento`. O contrato canônico, codec, repositório IndexedDB, serviço de aplicação, migração por cópia, backups, restauração, importação/exportação e integração das cenas foram implementados. O upgrade preserva `foundation/current`; saves legados e backups permanecem intactos no localStorage.
+
+A validação automatizada final passou: `npm run typecheck`, `npm run test:unit`, `npm run build` e `npm run test:e2e`. Os testes de navegador validam migração, slots, backup, restauração, importação/exportação e preservação do legado; os testes unitários validam abort transacional. O HUD da fazenda informa o último salvamento e a cena avisa quando dados legados inválidos/futuros foram preservados.
+
+`main` permanece intacta. Nenhuma chave legada foi removida e nenhuma mecânica de gameplay foi alterada.
 
 ## Regras visuais
 
