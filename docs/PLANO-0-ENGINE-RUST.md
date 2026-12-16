@@ -517,6 +517,23 @@ Essas convenções são propostas para discussão. O tamanho de tile de referên
 9. Cada dependência crítica deve ter alternativa e custo de substituição documentados.
 10. Evitar plugins de editor, reflexão ou hot reload como dependências obrigatórias da primeira versão.
 
+#### 0.1.6.1 — Matriz de riscos arquiteturais
+
+Escala qualitativa: probabilidade e impacto são estimativas de planejamento (baixa/média/alta), não medições estatísticas. Reavaliar quando houver evidência de implementação.
+
+| Risco | Prob. | Impacto | Sinal de alerta | Mitigação/prevenção | Verificação / contingência |
+|---|---|---|---|---|---|
+| WASM compila, mas falha em execução real | Média | Alta | Smoke test falha, APIs indisponíveis, erro JS ou input/resize quebrado | Manter browser smoke no CI desde o início; core/sim sem APIs de sistema; adaptadores web explícitos | 0.2 e cada etapa de plataforma; bloquear release web e corrigir adaptador antes de avançar |
+| Dependência gráfica vaza para gameplay/simulação | Média | Alta | Tipos Macroquad em APIs de aa_game/aa_engine_sim, ou testes headless exigem janela | Dependência permitida apenas no adaptador privado; revisar grafo e cargo tree; testes headless | 0.2/0.3/0.4; reverter a fronteira e introduzir contrato neutro antes de expandir |
+| ECS escolhida é pesada, difícil de usar ou incompatível com WASM | Média | Média-alta | Ergonomia força tipos ECS em gameplay, custo de build/execução alto ou WASM quebra | Isolar ECS em aa_engine_sim; manter teste headless e alternativa documentada | Decisão em 0.6; trocar implementação por trás de adaptadores internos se critérios de 0.1.6.2 forem atingidos |
+| Formato de assets/mapas não representa conteúdo real | Média | Alta | Off-grid, pivôs, camadas, regiões ou atlas exigem exceções/offsets mágicos | Validar formatos com mapas/sprites reais antes de congelar schema; manter pipeline Sprite Studio/SpriteKiln | 0.4/0.5; versionar formato e criar conversor não destrutivo, sem editar fontes originais |
+| Persistência nova ameaça saves legados | Baixa-média | Crítico | Escrita sobrescreve save original, migração sem round-trip ou ausência de backup | Não implementar migração em 0.2; envelope versionado, escrita segura, backup e testes com cópias | 0.8/0.9; interromper migração, preservar original e voltar a leitura compatível |
+| Escopo da engine cresce além do jogo | Média | Média-alta | Editor, 3D, multiplayer, plugin genérico ou sistema sem requisito GDD entra no plano | Rastrear cada sistema a requisito do GDD; ADR explícito para expansão | Revisão em cada etapa; retirar do escopo ou pedir aprovação antes de implementar |
+| Pipeline/CI verde sem validar comportamento relevante | Média | Alta | Build passa sem teste funcional, teste vazio ou artefato não executável | Exigir teste com asserts, browser smoke e evidência; não aceitar compilação isolada | Em todo PR/etapa; corrigir gate e reabrir checklist se a evidência não sustentar aceite |
+| Performance inadequada em celulares intermediários | Média | Alta | Queda de frame, memória crescente ou travamentos em mapas/entidades reais | Medir antes de otimizar; chunks, culling, atlas e limites só quando sustentados por profiling | 0.9/0.10 e teste em aparelho; reduzir custo medido ou rever subsistema específico |
+
+**Regra de tratamento:** risco crítico ou alto sem mitigação/teste definido bloqueia o aceite da etapa que o introduz. Um risco não é considerado resolvido apenas porque o CI está verde; exige a evidência descrita na coluna de verificação. Nenhuma contingência autoriza apagar saves, assets ou código legado.
+
 #### 0.1.6 — Riscos, critérios de substituição e gates técnicos
 
 **Objetivo:** transformar as decisões aprovadas em critérios verificáveis para implementação, sem antecipar decisões que pertencem a etapas posteriores.
