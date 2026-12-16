@@ -111,6 +111,28 @@ URL: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/4990378
 
 **Limitações ainda abertas:** o runner compilou o binário nativo, mas não executou a janela nativa em desktop com display; Chromium validou o browser, mas não substitui teste em aparelho físico. O smoke test exercita teclado e resize; não faz análise de pixels para provar deslocamento do marcador. Macroquad fica aprovado como backend candidato para continuar a prototipagem, não como decisão arquitetural irreversível.
 
+
+
+### 0.1.4 — Comparação prática de ECS (em validação)
+
+**Objetivo:** avaliar o custo de usar `bevy_ecs` isolado versus um núcleo ECS mínimo próprio, sem incorporar ainda qualquer opção à engine definitiva.
+
+Subtarefas:
+- [x] 0.1.4.1 Registrar versão candidata atual de bevy_ecs e verificar disponibilidade do pacote/documentação.
+- [x] 0.1.4.2 Criar harness isolado de comparação, sem dependência do jogo.
+- [x] 0.1.4.3 Modelar workload representativo com Position, Velocity, Health e Kind.
+- [x] 0.1.4.4 Incluir baseline de arrays densos e handle com geração.
+- [x] 0.1.4.5 Integrar teste, execução comparativa e verificação WASM ao GitHub Actions.
+- [ ] 0.1.4.6 Acompanhar CI e corrigir falhas (máximo de 20 tentativas).
+- [ ] 0.1.4.7 Analisar tempo, checksum, build/WASM, ergonomia, lifecycle e lacunas do baseline.
+- [ ] 0.1.4.8 Registrar recomendação e decisão pendente, sem assumir que o microbenchmark escolhe sozinho.
+
+**Arquivos:** `engine-spike/ecs-comparison/Cargo.toml`, `src/main.rs`, `README.md`; workflow `.github/workflows/engine-spike.yml`.
+
+**Referência de versão:** docs.rs lista `bevy_ecs 0.20.1` como release publicada em 28/10/2026, usada no spike. Isso é uma dependência experimental isolada; não significa adoção do Bevy completo.
+
+**Limitação metodológica:** o baseline próprio é um layout fixo especializado, não um ECS genérico completo. Tem custo de query/iteração comparável no workload, mas não implementa registro dinâmico, composição arbitrária, remoção/reciclagem completa, comandos, eventos ou scheduler. Resultados serão tratados como dados exploratórios, não como benchmark universal.
+
 ### 0.1 — Pesquisa, requisitos e decisões arquiteturais
 - 0.1.1 Inventariar requisitos do GDD que dependem de engine: top-down 2D, tilemap, entidades, animações, colisão, UI, áudio, salvamento e plataformas.
 - 0.1.2 Comparar Macroquad, wgpu+windowing e outras opções Rust relevantes, usando critérios explícitos: desktop, WASM, maturidade, manutenção, licença, renderização, input, áudio e risco.
