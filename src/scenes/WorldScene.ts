@@ -6,7 +6,8 @@ import { PlayerController } from '../character/PlayerController';
 import { PlayerView } from '../character/PlayerView';
 import { PlayerInputAdapter } from '../platform/input/PlayerInputAdapter';
 import { FarmCollisionLayer } from '../world/collision/FarmCollisionLayer';
-import { TILE_SIZE, WORLD_WIDTH, WORLD_HEIGHT } from '../world/FarmMap';
+import { WORLD_WIDTH, WORLD_HEIGHT } from '../world/FarmMap';
+import { FarmEnvironmentView } from '../world/FarmEnvironmentView';
 import { MainHud } from '../ui/hud/MainHud';
 import { Quickbar } from '../ui/hotbar/Quickbar';
 import { InventoryPanel } from '../ui/inventory/InventoryPanel';
@@ -20,6 +21,7 @@ export class WorldScene extends Phaser.Scene {
   private controller!: PlayerController;
   private playerInput!: PlayerInputAdapter;
   private collisionLayer!: FarmCollisionLayer;
+  private environmentView!: FarmEnvironmentView;
   private hud!: MainHud;
   private quickbar!: Quickbar;
   private inventory!: InventoryPanel;
@@ -33,6 +35,7 @@ export class WorldScene extends Phaser.Scene {
   constructor() { super('WorldScene'); }
 
   preload(): void {
+    FarmEnvironmentView.preload(this);
     this.load.atlas('protagonist', './assets/characters/protagonist/protagonist.png',
       './assets/characters/protagonist/protagonist.json');
   }
@@ -40,7 +43,8 @@ export class WorldScene extends Phaser.Scene {
   create(data: { state?: GameState } = {}): void {
     this.saveService = this.registry.get('saveService') as SaveService;
     this.state = data.state ?? createDefaultGameState();
-    this.createWorld();
+    this.environmentView = new FarmEnvironmentView(this);
+    this.environmentView.create();
     this.playerView = new PlayerView(this, this.state.player.x, this.state.player.y);
     this.controller = new PlayerController(
       this.playerView, this.playerView.sprite.body as Phaser.Physics.Arcade.Body, this.state.player.facing
@@ -110,14 +114,6 @@ export class WorldScene extends Phaser.Scene {
     this.hud.update(this.state, this.saveLabel);
   }
 
-  private createWorld(): void {
-    const width = WORLD_WIDTH * TILE_SIZE;
-    const height = WORLD_HEIGHT * TILE_SIZE;
-    this.add.rectangle(0, 0, width, height, 0x34543a).setOrigin(0);
-    this.add.rectangle(width / 2, height / 2, 42 * TILE_SIZE, 25 * TILE_SIZE, 0x66834d).setStrokeStyle(8, 0xc1a36b);
-    this.add.rectangle(width / 2, height / 2, 900, 680, 0x77965b).setStrokeStyle(4, 0x9dbb78);
-  }
-
   private handleResize(): void {
     const width = this.scale.width;
     const height = this.scale.height;
@@ -167,6 +163,7 @@ export class WorldScene extends Phaser.Scene {
     this.saveEvent?.remove(false);
     this.scale.off('resize', this.handleResize, this);
     this.collisionLayer?.destroy();
+    this.environmentView?.destroy();
     this.hud?.destroy();
     this.quickbar?.destroy();
     this.inventory?.destroy();
