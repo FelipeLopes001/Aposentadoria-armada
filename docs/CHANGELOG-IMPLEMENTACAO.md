@@ -195,3 +195,13 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - A 2.4 separa regras puras de movimento, view Phaser, integração do atlas/animações e sincronização segura com o estado de jogo; não antecipa input de jogador, câmera, colisões, mundo ou UI das subtarefas seguintes.
 - Branch de trabalho permanece `refatoramento`; `main` preservada.
 - Workflows do commit documental anterior concluíram: build 49722396934 (typecheck, testes, build e browser smoke) e deploy 49722396976 (build e deploy Pages) com sucesso.
+
+
+## 16 de dezembro de 2026 — Validação da 2.4.1 e preparação da integração do atlas
+
+- A aprovação visual do usuário encerrou 2.3; o checklist foi corrigido para remover o status antigo de aprovação pendente.
+- Implementadas regras puras de movimento em `src/domain/player/PlayerMotion.ts` e oito grupos de testes em `tests/unit/PlayerMotion.test.ts`.
+- CI `49723295385` passou typecheck, testes unitários/persistência, build de produção e browser smoke test.
+- O artefato SpriteKiln `sprite-output-11` foi baixado e verificado: atlas, JSON, mapas auxiliares e QA estão presentes; 112 frames de 64x64 confirmados.
+- Pipeline Sprite Studio atualizado para publicar assets aprovados no runtime, sem commit manual de binários; workflow `49723983069` está em execução e ainda precisa de confirmação.
+- `main` permanece em `f7bf71aceffd8db7bf3eb30a45c60193ba55dfac`; todas as alterações permanecem na branch `refatoramento`.
