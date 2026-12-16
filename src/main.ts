@@ -10,4 +10,7 @@ if (!parent) {
 const application = new GameApplication();
 application.mount(parent);
 
-window.addEventListener('pagehide', () => application.destroy(), { once: true });
+window.addEventListener('pagehide', () => application.destroy());
+window.addEventListener('pageshow', event => {
+  if (event.persisted) application.mount(parent);
+});
