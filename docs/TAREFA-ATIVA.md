@@ -20,16 +20,18 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.1.5.1 — Definir fronteiras de crates, contratos públicos e convenções de unidades/coordenadas.**
+**0.1.5.5 — Revisar e fechar a proposta de arquitetura com aprovação técnica.**
 
 O spike Macroquad foi aprovado no workflow #49903784449. A comparação ECS foi aprovada no workflow #49907358545, com 3 testes unitários, workload nativo, check WASM e smoke Chromium aprovados. Evidências e limitações estão registradas em `docs/PLANO-0-ENGINE-RUST.md`.
 
 ## Próximas subtarefas 0.1.5
-- [ ] 0.1.5.1 Definir fronteiras de crates e dependências permitidas.
-- [ ] 0.1.5.2 Definir tipos/unidades e convenções de coordenadas.
-- [ ] 0.1.5.3 Definir política de dependências, features por target e versionamento.
-- [ ] 0.1.5.4 Revisar arquitetura proposta contra requisitos e riscos do GDD.
-- [ ] 0.1.5.5 Registrar contratos e decisões candidatas para ADRs.
+- [x] 0.1.5.1 Registrar fronteiras de crates e dependências permitidas.
+- [x] 0.1.5.2 Registrar tipos/unidades e convenções de coordenadas propostas.
+- [x] 0.1.5.3 Registrar política de dependências, features por target e versionamento.
+- [x] 0.1.5.4 Revisar proposta inicial contra requisitos e riscos do GDD.
+- [ ] 0.1.5.5 Revisar e fechar contratos/ADRs com aprovação técnica.
+
+A proposta está em `docs/PLANO-0-ENGINE-RUST.md`, seção 0.1.5. As fronteiras são intencionalmente poucas e provisórias. Nenhum workspace definitivo foi criado e nenhuma dependência de produção foi adotada. A aprovação do modelo de coordenadas, grafo de crates e ECS é o gate antes de 0.1.6/0.2.
 
 ## Regras operacionais
 - Limite de 20 tentativas por ciclo de verificação/correção.
