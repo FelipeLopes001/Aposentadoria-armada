@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "cap:sync": "npm run build && cap sync android",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "android:prepare": "npm run build && cap add android && cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
