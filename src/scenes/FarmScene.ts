@@ -340,7 +340,13 @@ export class FarmScene extends Phaser.Scene {
     const doorDistance = Phaser.Math.Distance.Between(
       this.player.x, this.player.y, CABIN.doorX * TILE, CABIN.doorY * TILE + 8
     );
-    if (this.player.y > (FARM.bottom + 1) * TILE && this.player.x > FARM.gateLeft * TILE && this.player.x < FARM.gateRight * TILE) {\n      this.player.setVelocity(0, 0);\n      this.scene.pause();\n      this.scene.launch('ForestScene');\n      return;\n    }\n    if (this.autoEnterHouse && doorDistance < 72) {
+    if (this.player.y > (FARM.bottom + 1) * TILE && this.player.x > FARM.gateLeft * TILE && this.player.x < FARM.gateRight * TILE) {
+      this.player.setVelocity(0, 0);
+      this.scene.pause();
+      this.scene.launch('ForestScene');
+      return;
+    }
+    if (this.autoEnterHouse && doorDistance < 72) {
       this.autoEnterHouse = false;
       this.moveTarget = null;
       this.enterHouse();
@@ -460,7 +466,10 @@ export class FarmScene extends Phaser.Scene {
     this.minute = data.world.minute;
     this.selectedTool = TOOLS.some(tool => tool.id === data.selectedTool) ? data.selectedTool as ToolId : 'hand';
     this.tilled = new Set(data.farm.tilled);
-    this.watered = new Set(data.farm.watered);\n    this.crops = data.farm.crops;\n    this.inventory = data.inventory;\n    this.money = data.money;
+    this.watered = new Set(data.farm.watered);
+    this.crops = data.farm.crops;
+    this.inventory = data.inventory;
+    this.money = data.money;
     this.updateClock();
     this.showHint('Seu progresso foi restaurado.');
   }
