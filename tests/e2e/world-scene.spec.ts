@@ -5,6 +5,7 @@ test('boots the playable world with the approved protagonist and nine-slot quick
   await page.goto('/');
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveAttribute('data-environment-assets', '14');
   await expect(page.locator('.game-toolbar')).toBeVisible();
   await expect(page.locator('.tool-slot')).toHaveCount(9);
   await expect(canvas).toHaveAttribute('data-world-day', '1');
