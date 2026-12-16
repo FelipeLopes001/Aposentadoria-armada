@@ -4,6 +4,7 @@ all-features = true
 version = 2
 ignore = []
 [bans]
+allow-workspace = true
 multiple-versions = "warn"
 wildcards = "deny"
 highlight = "all"

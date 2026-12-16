@@ -9,7 +9,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 
 ## Checklist do Plano 0
 - [x] 0.1 — Pesquisa, requisitos e decisões arquiteturais (0.1.1–0.1.6 concluídas).
-- [~] 0.2 — Workspace Rust e pipeline de compilação (estrutura criada; CI em validação).
+- [~] 0.2 — Workspace Rust e pipeline de compilação (estrutura criada; build nativo validado; backend bloqueado por advisory).
 - [ ] 0.3 — Núcleo, runtime e relógio.
 - [ ] 0.4 — Renderização 2D e câmera.
 - [ ] 0.5 — Mundo tilemap e recursos.
@@ -20,7 +20,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.2.2.4 — Gerar Cargo.lock com CI e validar compatibilidade nativa/WASM.**
+**0.2.3.5.1 — Selecionar backend gráfico após advisory RUSTSEC-2025-0035.**
 
 O spike Macroquad foi aprovado no workflow #49903784449. A comparação ECS foi aprovada no workflow #49907358545, com 3 testes unitários, workload nativo, check WASM e smoke Chromium aprovados. Evidências e limitações estão registradas em `docs/PLANO-0-ENGINE-RUST.md`.
 
@@ -37,7 +37,7 @@ O spike Macroquad foi aprovado no workflow #49903784449. A comparação ECS foi 
 - [x] 0.1.6.5 Decisões adiadas e proteção do legado.
 - [x] 0.1.6.6 Revisão final da etapa 0.1.
 
-A arquitetura-base foi aprovada pelo usuário em 16/12/2026 e os ADRs 001–010 foram registrados em `docs/PLANO-0-ENGINE-RUST.md`. Permanecem adiadas as escolhas concretas de ECS, áudio, formatos finais de assets/mapas/saves e detalhes de plataforma. O inventário foi concluído e o workspace isolado foi criado em `engine/`. O próximo gate é gerar Cargo.lock e executar fmt, clippy, testes, build nativo, build WASM e smoke Chromium. Nenhum gameplay foi implementado. O jogo legado, saves, assets-fonte, deploy, pipeline Sprite Studio/SpriteKiln e a branch main permanecem protegidos.
+A arquitetura-base foi aprovada pelo usuário em 16/12/2026 e os ADRs 001–010 foram registrados em `docs/PLANO-0-ENGINE-RUST.md`. Permanecem adiadas as escolhas concretas de ECS, áudio, formatos finais de assets/mapas/saves e detalhes de plataforma. O inventário foi concluído e o workspace isolado foi criado em `engine/`. O CI passou em fmt, Clippy, teste de composição, build nativo e grafo. O gate de dependências bloqueou Macroquad por RUSTSEC-2025-0035 (soundness/use-after-free sem versão corrigida). O build WASM/browser está suspenso até decidir entre Miniquad direto ou wgpu; o advisory não será ignorado. Nenhum gameplay foi implementado. O jogo legado, saves, assets-fonte, deploy, pipeline Sprite Studio/SpriteKiln e a branch main permanecem protegidos.
 
 ## Regras operacionais
 - Limite de 20 tentativas por ciclo de verificação/correção.
@@ -48,3 +48,7 @@ A arquitetura-base foi aprovada pelo usuário em 16/12/2026 e os ADRs 001–010 
 
 ## Reinício dos planos anteriores
 A decisão de 16/12/2026 reiniciou os checklists dos planos anteriores para não iniciados. Os documentos antigos foram preservados como referência histórica, mas suas entregas não contam como concluídas na nova execução. Ver [Índice e renumeração](INDICE-PLANOS.md).
+
+
+## Bloqueio atual — backend gráfico
+A decisão Macroquad está suspensa após o CI detectar RUSTSEC-2025-0035. Ver [análise de backend e alternativas](DECISAO-BACKEND-GRAFICO.md) no Plano 0. O próximo passo é escolher a alternativa; não suprimir o advisory.

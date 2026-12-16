@@ -713,14 +713,14 @@ Evidência: `docs/INVENTARIO-ENGINE-LEGADO.md`. Os executáveis são cascas téc
 - [x] 0.2.2.1 Fixar Rust 1.100.1 e target wasm32-unknown-unknown.
 - [x] 0.2.2.2 Fixar edição 2024 e resolver Cargo v3.
 - [x] 0.2.2.3 Fixar Macroquad 0.4.16 nos pontos de entrada; ECS concreta permanece adiada para 0.6.
-- [ ] 0.2.2.4 Gerar Cargo.lock com CI e validar compatibilidade nativa/WASM.
+- [~] 0.2.2.4 CI gerou lockfile e confirmou build nativo; validação WASM/browser aguardando decisão segura de backend.
 
 #### 0.2.3 — Qualidade e auditoria
 - [x] 0.2.3.1 Configurar cargo fmt.
 - [x] 0.2.3.2 Configurar Clippy com warnings como erro.
 - [x] 0.2.3.3 Criar teste de composição das unidades do workspace.
 - [x] 0.2.3.4 Configurar cargo-deny 0.22.3 e política inicial de licenças/advisories/bans/sources.
-- [ ] 0.2.3.5 Executar e ajustar gates com evidência real.
+- [~] 0.2.3.5 Executar gates: fmt, Clippy, testes, build nativo e grafo passaram; cargo-deny bloqueou por soundness advisory sem correção disponível em Macroquad.
 
 #### 0.2.4–0.2.7 — CI, WASM, artefatos e aceite
 - [x] 0.2.4.1 Criar workflow isolado de build nativo.
@@ -729,3 +729,25 @@ Evidência: `docs/INVENTARIO-ENGINE-LEGADO.md`. Os executáveis são cascas téc
 - [ ] 0.2.7.1 Validar jobs e corrigir falhas (máximo 20 tentativas por ciclo).
 - [ ] 0.2.7.2 Confirmar que build HTML5, deploy Pages e geração de sprites não foram alterados.
 - [ ] 0.2.7.3 Fechar aceite com links, SHA e logs.
+
+
+### Bloqueio de segurança detectado no 0.2.3.5 (16/12/2026)
+
+O primeiro CI do workspace passou em formatação, Clippy, teste de composição, build nativo e inspeção do grafo. O gate de dependências detectou o advisory **RUSTSEC-2025-0035** para Macroquad: múltiplos problemas de soundness, uso disseminado de `static mut` e possibilidade de use-after-free alcançável por código Rust seguro. A base RustSec informa que não há versão corrigida. O cargo-deny interrompeu corretamente o workflow antes do build WASM/browser.
+
+Evidências:
+- CI: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49915618729
+- Advisory RustSec: https://rustsec.org/advisories/RUSTSEC-2025-0035.html
+- Macroquad docs: https://docs.rs/macroquad/latest/macroquad/
+- Miniquad docs: https://docs.rs/miniquad/latest/miniquad/
+- wgpu docs web: https://wgpu.rs/doc/wgpu/documentation/platforms/web/index.html
+
+**Decisão técnica pendente:** não ignorar o advisory nem declarar Macroquad aprovado para produção. O ADR-004 continua registrado historicamente, mas sua adoção está suspensa até selecionar e testar um backend sem bloqueio de soundness.
+
+Alternativas a validar:
+1. **Miniquad direto 0.4.11:** camada gráfica mais baixa, Windows/Linux/macOS, Android/iOS e WASM/WebGL1; exige implementar a camada 2D da engine por conta própria, o que se alinha ao escopo de engine própria. Ainda precisa passar cargo-deny e spikes nativo/WASM/Chromium.
+2. **wgpu 31.x:** API gráfica segura e multiplataforma, WebGPU/WebGL2 no browser; mais complexa e com maior custo de integração, especialmente fallback WebGL2 em aparelhos/browser antigos. Precisa protótipo e auditoria próprias.
+
+O erro `bans` separado é de configuração: cargo-deny interpreta dependências path do próprio workspace como wildcard porque `allow-workspace` não estava habilitado. Isso será corrigido explicitamente; não justifica ignorar advisory.
+
+**Regra:** nenhuma supressão de RUSTSEC-2025-0035 será adicionada para fazer CI ficar verde. O trabalho de renderer/runtime fica bloqueado até a decisão do backend. O restante da fundação independente de backend pode prosseguir após essa decisão.
