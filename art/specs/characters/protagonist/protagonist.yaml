@@ -52,7 +52,13 @@ parts:
 
 review:
   keep:
-    - "dark brown short hair"
-    - "natural green clothing"
-    - "warm brown leather boots"
-    - "adult human silhouette"
+    dark_brown_hair:
+      materials: [hair]
+    natural_green_clothing:
+      materials: [cloth]
+      parts: [torso, arm_L, leg_L]
+    warm_brown_leather_boots:
+      materials: [leather]
+      parts: [boot_L]
+    adult_human_silhouette:
+      parts: [torso, arm_L, leg_L]
