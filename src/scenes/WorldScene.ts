@@ -44,7 +44,7 @@ export class WorldScene extends Phaser.Scene {
     this.saveService = this.registry.get('saveService') as SaveService;
     this.state = data.state ?? createDefaultGameState();
     this.environmentView = new FarmEnvironmentView(this);
-    this.environmentView.create();
+    this.game.canvas.dataset.environmentAssets = String(this.environmentView.create());
     this.playerView = new PlayerView(this, this.state.player.x, this.state.player.y);
     this.controller = new PlayerController(
       this.playerView, this.playerView.sprite.body as Phaser.Physics.Arcade.Body, this.state.player.facing
