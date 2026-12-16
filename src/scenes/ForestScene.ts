@@ -29,11 +29,13 @@ export class ForestScene extends Phaser.Scene {
     }
     this.add.rectangle(800, 1120, 260, 130, 0x9b8052).setDepth(1);
     this.add.text(800, 1150, 'CAMINHO DE VOLTA À FAZENDA', { fontFamily: 'system-ui', fontSize: '16px', color: '#fff0cf', backgroundColor: '#3a2b22', padding: { x: 10, y: 6 } }).setOrigin(0.5).setDepth(2);
+    const treeObstacles: Phaser.GameObjects.Image[] = [];
     for (let i = 0; i < 28; i++) {
       const x = 50 + ((i * 283) % 1500);
       const y = 50 + ((i * 173) % 1000);
       const tree = this.add.image(x, y, 'farm-atlas-image', i % 2 ? 'pine' : 'tree').setDisplaySize(86, 100).setDepth(y + 4);
       this.physics.add.existing(tree, true);
+      treeObstacles.push(tree);
     }
     this.resources = [
       { x: 260, y: 270, kind: 'wood', amount: 3 }, { x: 520, y: 430, kind: 'herb', amount: 2 },
@@ -52,6 +54,7 @@ export class ForestScene extends Phaser.Scene {
     this.add.text(1120, 480, 'SLIME SELVAGEM', { fontSize: '11px', color: '#fff' }).setOrigin(0.5).setDepth(531);
     this.player = this.physics.add.sprite(800, 1010, 'farm-atlas-image', 'hero-up').setDisplaySize(44, 52).setDepth(1020);
     this.player.setCollideWorldBounds(true);
+    treeObstacles.forEach(tree => this.physics.add.collider(this.player, tree));
     (this.player.body as Phaser.Physics.Arcade.Body).setSize(20, 24).setOffset(22, 34);
     this.physics.world.setBounds(0, 0, 1600, 1200);
     this.cameras.main.setBounds(0, 0, 1600, 1200);
