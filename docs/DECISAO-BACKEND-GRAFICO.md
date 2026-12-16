@@ -1,7 +1,7 @@
 # Decisão pendente — backend gráfico da engine
 
 **Data:** 16/12/2026  
-**Estado:** protótipo Miniquad direto em andamento; decisão de produção condicionada a CI real.  
+**Estado:** Miniquad 0.4.11 aprovado para continuar a prototipagem após CI completo; não é aprovação de release final.  
 **Branch:** `refatoramento`  
 **Bloqueio original:** [CI run 49915618729](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49915618729)
 
@@ -56,4 +56,4 @@ Até a evidência desses gates, não declarar backend aprovado, não publicar re
 - [Run 49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119): disparado para o commit `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`; estava pendente na última consulta. O run intermediário #49922696437 ainda estava em execução, portanto não existe resultado final verificável para o commit mais recente.
 - Tentativa de clonar e executar localmente não foi possível porque o ambiente de execução não resolveu `github.com`; não foi apresentada como teste.
 
-**Estado:** backend Miniquad ainda não aprovado. Nenhum advisory foi ignorado. A etapa aguarda resultado do workflow mais recente e evidência do smoke WASM/Chromium.
+**Resultado:** Miniquad 0.4.11 aprovado para continuar a prototipagem. Não é aprovação de release final: o renderer 2D ainda não existe, o runner não executou janela nativa com display e falta teste físico em aparelho. Nenhum advisory foi ignorado. Build HTML5 legado no commit documental mais recente passou (#49923467683); Deploy Pages #49923467672 ainda estava em execução na última consulta. A comparação Git confirmou que os dois commits documentais após o SHA do Engine CI alteraram somente `docs/DECISAO-BACKEND-GRAFICO.md` e `docs/TAREFA-ATIVA.md`.
