@@ -1,0 +1,34 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: grass_variant
+kind: prop
+view: topdown
+size: 32
+directions: 1
+camera: {pitch: 38, scale: 0.05, center: [0, 0.12, 0]}
+shadow: null
+brief:
+  summary: "Variação de grama para quebrar repetição, sem alterar o tile base."
+  must_keep: ["mesma escala e limites de grass_tile", "pequenos tufos e poucas flores", "não criar obstáculo visual alto"]
+materials:
+  grass: {ramp: ["#243d2b", "#36583a", "#4e7447", "#71935a", "#94ad70"], finish: matte}
+  leaf: {ramp: ["#36583a", "#4e7447", "#71935a", "#a7bb79"], finish: matte}
+  flower: {ramp: ["#9c7440", "#d5b65f", "#ead88a"], finish: matte}
+parts:
+  ground:
+    material: grass
+    prims:
+      - box: {c: [0, 0.025, 0], half: [0.80, 0.025, 0.80], round: 0.015}
+  tufts:
+    material: leaf
+    prims:
+      - cone: {a: [-0.42, 0.05, -0.18], b: [-0.48, 0.16, -0.20], r: [0.035, 0.002]}
+      - cone: {a: [-0.39, 0.05, -0.18], b: [-0.34, 0.13, -0.22], r: [0.03, 0.002]}
+      - cone: {a: [0.30, 0.05, 0.28], b: [0.35, 0.14, 0.30], r: [0.03, 0.002]}
+  flower:
+    material: flower
+    prims:
+      - sphere: {c: [0.12, 0.06, -0.25], r: 0.035}
+review:
+  keep:
+    subtle_grass_detail: {materials: [grass, leaf, flower], parts: [ground, tufts, flower]}
