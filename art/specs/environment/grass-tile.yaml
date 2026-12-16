@@ -6,7 +6,7 @@ view: topdown
 size: 32
 directions: 1
 palette: [gothic]
-camera: {pitch: 38, scale: 0.05, center: [0, 0.12, 0]}
+camera: {pitch: 38, scale: 0.055, center: [0, 0.12, 0]}
 shadow: null
 animations:
   idle:
@@ -22,7 +22,7 @@ parts:
   ground:
     material: grass
     prims:
-      - box: {c: [0, 0.025, 0], half: [0.80, 0.025, 0.80], round: 0.015}
+      - box: {c: [0, 0.025, 0], half: [0.87, 0.025, 0.87], round: 0.015}
   variation_a:
     material: grass
     prims:
