@@ -113,7 +113,7 @@ URL: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/4990378
 
 
 
-### 0.1.4 — Comparação prática de ECS (em validação)
+### 0.1.4 — Comparação prática de ECS (CONCLUÍDA)
 
 **Objetivo:** avaliar o custo de usar `bevy_ecs` isolado versus um núcleo ECS mínimo próprio, sem incorporar ainda qualquer opção à engine definitiva.
 
@@ -123,11 +123,17 @@ Subtarefas:
 - [x] 0.1.4.3 Modelar workload representativo com Position, Velocity, Health e Kind.
 - [x] 0.1.4.4 Incluir baseline de arrays densos e handle com geração.
 - [x] 0.1.4.5 Integrar teste, execução comparativa e verificação WASM ao GitHub Actions.
-- [ ] 0.1.4.6 Acompanhar CI e corrigir falhas (máximo de 20 tentativas).
-- [ ] 0.1.4.7 Analisar tempo, checksum, build/WASM, ergonomia, lifecycle e lacunas do baseline.
-- [ ] 0.1.4.8 Registrar recomendação e decisão pendente, sem assumir que o microbenchmark escolhe sozinho.
+- [x] 0.1.4.6 Acompanhar CI e corrigir falhas (máximo de 20 tentativas).
+- [x] 0.1.4.7 Analisar tempo, checksum, build/WASM, ergonomia, lifecycle e lacunas do baseline.
+- [x] 0.1.4.8 Registrar recomendação e decisão pendente, sem assumir que o microbenchmark escolhe sozinho.
 
 **Arquivos:** `engine-spike/ecs-comparison/Cargo.toml`, `src/main.rs`, `README.md`; workflow `.github/workflows/engine-spike.yml`.
+
+**Evidência CI:** execução #49907358545, conclusão `success`. Três testes unitários passaram (checksum equivalente, handle reciclado rejeitado e índice fora dos limites rejeitado); workload nativo executado; `cargo check` WASM aprovado; smoke test Chromium `PASS`, sem erros JS; artefatos enviados. URL: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49907358545
+
+**Medição observada nesta execução:** 20.000 entidades × 120 atualizações: `bevy_ecs 0.20.1` = 8.081 µs; baseline arrays fixos = 3.756 µs; checksum de ambos = 200979380.3675. O baseline é especializado e não implementa a semântica completa de ECS genérica; os números não são comparáveis como prova de superioridade geral. A medição é exploratória e não seleciona sozinha a arquitetura.
+
+**Recomendação provisória:** manter `bevy_ecs` isolado como candidato real e construir um protótipo próprio apenas se os requisitos de lifecycle/ergonomia justificarem. A decisão fica para ADR após 0.1.5/0.1.6.
 
 **Referência de versão:** docs.rs lista `bevy_ecs 0.20.1` como release publicada em 28/10/2026, usada no spike. Isso é uma dependência experimental isolada; não significa adoção do Bevy completo.
 
