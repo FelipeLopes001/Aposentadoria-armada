@@ -64,6 +64,7 @@ export class WorldScene extends Phaser.Scene {
     this.game.canvas.dataset.money = String(this.state.money);
     this.game.canvas.dataset.health = String(this.state.player.health);
     this.game.canvas.dataset.stamina = String(this.state.player.stamina);
+    this.game.canvas.dataset.saveStatus = this.saveLabel;
     const frame = this.playerInput.readFrame(this.playerView.sprite.x, this.playerView.sprite.y);
     const motion = this.controller.update(frame.movement);
     const body = this.playerView.sprite.body as Phaser.Physics.Arcade.Body;
