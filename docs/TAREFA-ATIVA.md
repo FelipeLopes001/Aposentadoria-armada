@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** 0.1.3 aprovada; harness ECS 0.1.4 criado e aguardando CI.
+**Status:** 0.1.3 e 0.1.4 aprovadas; iniciando definição de fronteiras e contratos da arquitetura.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -8,7 +8,7 @@
 Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust independente de plataforma, build nativo e alvo WebAssembly/HTML5 comprovado.
 
 ## Checklist do Plano 0
-- [~] 0.1 — Pesquisa, requisitos e decisões arquiteturais (0.1.1, 0.1.2 e 0.1.3 concluídas; 0.1.4 em andamento).
+- [~] 0.1 — Pesquisa, requisitos e decisões arquiteturais (0.1.1–0.1.4 concluídas; 0.1.5 em andamento).
 - [ ] 0.2 — Workspace Rust e pipeline de compilação.
 - [ ] 0.3 — Núcleo, runtime e relógio.
 - [ ] 0.4 — Renderização 2D e câmera.
@@ -20,9 +20,16 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.1.4.6 — Validar CI do harness ECS e analisar evidências.**
+**0.1.5.1 — Definir fronteiras de crates, contratos públicos e convenções de unidades/coordenadas.**
 
-O spike Macroquad foi aprovado no workflow #49903784449: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49903784449. O harness ECS está em `engine-spike/ecs-comparison/` e foi incluído no workflow para testes, workload nativo e check WASM. A comparação ainda não foi aceita até haver execução e análise dos resultados.
+O spike Macroquad foi aprovado no workflow #49903784449. A comparação ECS foi aprovada no workflow #49907358545, com 3 testes unitários, workload nativo, check WASM e smoke Chromium aprovados. Evidências e limitações estão registradas em `docs/PLANO-0-ENGINE-RUST.md`.
+
+## Próximas subtarefas 0.1.5
+- [ ] 0.1.5.1 Definir fronteiras de crates e dependências permitidas.
+- [ ] 0.1.5.2 Definir tipos/unidades e convenções de coordenadas.
+- [ ] 0.1.5.3 Definir política de dependências, features por target e versionamento.
+- [ ] 0.1.5.4 Revisar arquitetura proposta contra requisitos e riscos do GDD.
+- [ ] 0.1.5.5 Registrar contratos e decisões candidatas para ADRs.
 
 ## Regras operacionais
 - Limite de 20 tentativas por ciclo de verificação/correção.
