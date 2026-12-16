@@ -20,6 +20,14 @@ jobs:
       - name: Persist synchronized npm lockfile
         if: github.event_name == 'push' && github.ref == 'refs/heads/refatoramento'
         run: |
+          cp package-lock.json /tmp/generated-package-lock.json
+          git fetch origin refatoramento
+          if ! git show origin/refatoramento:package.json | cmp -s - package.json; then
+            echo "package.json changed during this run; lockfile sync will be retried on the next push."
+            exit 0
+          fi
+          git reset --hard origin/refatoramento
+          cp /tmp/generated-package-lock.json package-lock.json
           if ! git diff --quiet -- package-lock.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
