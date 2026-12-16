@@ -1,0 +1,31 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: rock_cluster
+kind: prop
+view: topdown
+size: 64
+render: {outline: selective, shading: soft}
+directions: 1
+camera: {pitch: 38, scale: 0.05, center: [0, 0.30, 0]}
+shadow: {rx: 18, ry: 6, alpha: 70}
+animations:
+  idle: {frames: 1, ms: 100}
+brief:
+  summary: "Conjunto irregular de pedras naturais espalhadas, três tamanhos, encaixadas parcialmente no solo; evitar aparência de pedras empilhadas em bloco."
+  must_keep: ["pedras cinza quente e marrom frio", "facetas pixeladas com highlights discretos", "sombras de contato", "silhueta baixa"]
+materials:
+  stone: {ramp: ["#49443b", "#70695a", "#918875", "#b2a58c", "#d0c4a8"], finish: matte}
+  shadow: {ramp: ["#24302a", "#39443a", "#59604e"], finish: matte}
+parts:
+  large_rock:
+    material: stone
+    prims:
+      - ellipsoid: {c: [-0.34, 0.20, 0.06], r: [0.43, 0.25, 0.34]}
+  medium_rock:
+    material: stone
+    prims:
+      - ellipsoid: {c: [0.35, 0.13, -0.22], r: [0.27, 0.16, 0.23]}
+  small_rock:
+    material: stone
+    prims:
+      - ellipsoid: {c: [0.42, 0.08, 0.30], r: [0.16, 0.10, 0.13]}
