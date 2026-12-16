@@ -1,0 +1,58 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: protagonist
+kind: character
+extends: humanoid
+remove:
+  - use.sword
+  - parts.coat
+size: 64
+directions: 8
+mirror: false
+palette: gothic
+camera: {pitch: 38, scale: 0.03667, center: [0, 0.95, 0]}
+shadow: {rx: 10, ry: 3.5, alpha: 105}
+
+brief:
+  summary: "Protagonista humano de Aposentadoria Armada: antigo grande herói que deixou a vida de aventuras e agora vive uma rotina rural acolhedora. Esta é a primeira interpretação visual de trabalho, não um design final aprovado."
+  head: "Rosto simples e legível, cabelo castanho escuro curto e organizado; expressão serena e experiente."
+  must_keep:
+    - "silhueta humana adulta, atlética mas sem exagero heroico"
+    - "cabelo castanho escuro reconhecível nas oito direções"
+    - "roupa rural prática em verde natural e tons de terra"
+    - "botas e cinto de couro marrom"
+  simplify:
+    - "sem armadura ou armas nesta versão cotidiana"
+    - "sem pequenos acessórios que virem ruído em 48 px"
+    - "sem detalhes faciais abaixo da escala legível"
+
+materials:
+  skin: {ramp: ["#4b2d25", "#87533e", "#bd8060", "#e0aa83", "#f0c8a4"], gamma: 0.75}
+  cloth: {ramp: ["#263a2b", "#3d5940", "#5f7c50", "#8da36b", "#b6c58b"]}
+  leather: {ramp: ["#302018", "#513322", "#765034", "#9b7048", "#c19a68"], bands: [1, 3]}
+  hair: {ramp: ["#211a18", "#342521", "#50372b", "#76513a", "#987052"]}
+  steel: {ramp: ["#34383a", "#555e5e", "#7e8983", "#b0b8a7", "#d8d9c4"], finish: metal}
+
+parts:
+  shirt_collar:
+    material: cloth
+    space: pelvis
+    prims:
+      - ellipsoid: {c: [0, 0.48, 0.105], r: [0.12, 0.045, 0.035]}
+  belt_buckle:
+    material: steel
+    space: pelvis
+    prims:
+      - box: {c: [0, 0.145, 0.198], half: [0.045, 0.025, 0.012]}
+  boot_trim_L:
+    material: leather
+    space: sole_L
+    prims:
+      - cylinder: {a: [0, 0.015, 0], b: [0, 0.045, 0], r: 0.061}
+
+review:
+  keep:
+    - "dark brown short hair"
+    - "natural green clothing"
+    - "warm brown leather boots"
+    - "adult human silhouette"

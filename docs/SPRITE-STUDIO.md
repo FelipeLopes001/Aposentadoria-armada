@@ -18,6 +18,18 @@ O SpriteKiln modela personagens e props por especificações declarativas, rende
 - `art/specs/`: especificações autorais, materiais, kits e paletas.
 - `art/generated/`: destino futuro dos assets aprovados para integração; arquivos brutos de trabalho permanecem nas pastas `out/` de cada especificação.
 
+## Direção de arte aprovada — 2026-12-16
+
+O usuário aprovou a direção visual global. Ela foi registrada em `spritekiln.toml` e será compartilhada por todos os assets:
+- Top-down 3/4, oito direções, sem espelhamento automático.
+- Personagem humano com 48 px de altura visual em quadro de 64 px.
+- Pixel art HD detalhada, proporções stylized, rosto minimalista.
+- Paleta descrita como terrosa, quente e acolhedora, com verdes naturais, marrons quentes e acentos dourados discretos.
+- Contorno seletivo, shading soft, linhas de profundidade, highlights, sem dithering, luz classic superior-esquerda.
+- Animação fluida; caminhada com oito quadros e repouso com seis a oito.
+
+A paleta `gothic` permanece como base técnica da ferramenta; materiais do protagonista recebem rampas autorais quentes. A aparência do protagonista nesta primeira spec é uma interpretação visual de trabalho para inspeção, não uma aprovação final do personagem.
+
 ## Direção de arte inicial
 
 A referência aprovada pelo usuário apresenta pixel art HD com:
@@ -51,7 +63,7 @@ python -m pip install -r requirements-sprites.txt
 python tools/sprite-studio/generate.py art/specs/characters/protagonist/protagonist.yaml --dirs all
 ```
 
-A especificação do protagonista ainda será criada e revisada na subtarefa 2.3. O workflow manual não deve ser executado antes de esse arquivo existir.
+A especificação inicial do protagonista está em `art/specs/characters/protagonist/protagonist.yaml`. A configuração global está em `spritekiln.toml`. A CLI real ainda precisa validar a configuração e a spec, gerar a folha de poses e permitir a revisão visual.
 
 ## Limites e segurança
 

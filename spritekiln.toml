@@ -1,0 +1,40 @@
+# SpriteKiln project settings for Aposentadoria Armada.
+# Shared visual density and rendering style for every game asset.
+
+[project]
+specs = "art/specs"
+engine = "generic"
+ai = ["generic"]
+
+[export]
+dir = "art/generated"
+
+[defaults]
+view = "topdown"
+size = 64
+palette = "gothic"
+camera = { pitch = 38, scale = 0.03667 }
+
+[style]
+recorded = 2026-12-16
+view = "topdown"
+height = 48
+scale = 0.03667
+size = 64
+directions = 8
+mirror = false
+palette = "gothic"
+colors = "warm, earthy, welcoming natural tones; muted greens, warm browns and restrained golden accents; protagonist must remain clearly readable against the environment"
+outline = "selective"
+outline_color = ""
+shading = "soft"
+lines = "depth"
+highlights = true
+dither = "none"
+light = "classic"
+proportions = "stylized"
+face = "minimal"
+animation = "fluid"
+snap = false
+references = []
+notes = "HD pixel art; top-down 3/4; readable on small mobile screens; consistent world lighting; no noisy dithering; warm rural atmosphere; keep the protagonist silhouette distinct from farm foliage and ground."

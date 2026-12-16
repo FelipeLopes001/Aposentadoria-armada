@@ -40,14 +40,16 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - [ ] **2.12 — Responsividade e navegação por toque.** Validar retrato/paisagem, alvos touch, painéis, foco/teclado e área jogável.
 - [ ] **2.13 — Integração e validação final.** Fluxo de entrada, movimento, colisão, interação, HUD, barra rápida, inventário, salvar/recarregar; testes unitários/E2E, typecheck e build.
 
-### Andamento da subtarefa 2.3 — pipeline de produção criada
+### Andamento da subtarefa 2.3 — pipeline e primeira especificação criadas
 
 - Criado `tools/sprite-studio/generate.py`, wrapper determinístico que valida a especificação, renderiza poses, exporta atlas e metadados e verifica os arquivos de saída.
 - Criado `requirements-sprites.txt` com SpriteKiln `0.4.0` fixado, sem adicionar dependências ao runtime do jogo.
 - Criado workflow manual `.github/workflows/generate-sprites.yml`, isolado do build normal, para gerar e publicar artefatos.
 - Criado `docs/SPRITE-STUDIO.md` com direção de arte, processo de produção e QA; `art/specs/README.md` define a organização das especificações.
 - Teste local do wrapper: `py_compile` aprovado e fluxo validate → pose → render → verificação PNG/JSON aprovado com CLI simulada. A CLI real ainda não foi instalada/executada neste ambiente.
-- Ainda falta criar e revisar a especificação YAML autoral do protagonista, executar o SpriteKiln real, inspecionar visualmente os quadros e aprovar os assets. Portanto, 2.3 permanece em andamento.
+- Direção visual global aprovada pelo usuário e registrada em `spritekiln.toml`.
+- Criada a primeira spec autoral `art/specs/characters/protagonist/protagonist.yaml`, como interpretação visual de trabalho: roupa rural verde, couro marrom e cabelo castanho. O design ainda não está aprovado.
+- Próximo: instalar/executar SpriteKiln real, validar a spec, gerar pose de oito direções, inspecionar e iterar. A CLI real ainda não foi executada; nenhum sprite final foi aprovado. Portanto, 2.3 permanece em andamento.
 
 ## Limites explícitos do Plano 2
 
