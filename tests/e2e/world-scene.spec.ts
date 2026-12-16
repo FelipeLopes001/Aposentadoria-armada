@@ -61,9 +61,8 @@ test('persists the selected quickbar tool through SaveService and restores it on
   await page.goto('/');
   await page.locator('[data-tool="axe"]').click();
   await expect(page.locator('[data-tool="axe"]')).toHaveClass(/active/);
-  await expect.poll(async () => {
-    await page.reload();
-    await page.waitForSelector('.game-toolbar');
-    return page.locator('[data-tool="axe"]').getAttribute('class');
-  }).toContain('active');
+  await page.waitForTimeout(300);
+  await page.reload();
+  await expect(page.locator('.game-toolbar')).toBeVisible();
+  await expect(page.locator('[data-tool="axe"]')).toHaveClass(/active/);
 });
