@@ -1,6 +1,12 @@
 name: Prepare Android project
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - '.github/workflows/prepare-android.yml'
   workflow_dispatch:
 
 permissions:
