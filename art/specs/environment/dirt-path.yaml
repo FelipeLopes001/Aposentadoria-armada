@@ -7,6 +7,10 @@ size: 32
 directions: 1
 camera: {pitch: 38, scale: 0.05, center: [0, 0.12, 0]}
 shadow: null
+animations:
+  idle:
+    frames: 1
+    ms: 100
 brief:
   summary: "Tile de terra batida clara para caminho rural, com bordas orgânicas e sem contorno duro."
   must_keep: ["ocre e marrom quente", "textura contida", "sem pedras grandes", "mesma escala de 32px da grama"]
