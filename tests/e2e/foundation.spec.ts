@@ -64,7 +64,7 @@ test('supports the mobile viewport and touch movement', async ({ browser }) => {
 
 test('blocks movement against static obstacles and handles the E interaction key', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/');
+  await page.goto('/?scene=foundation');
   const hud = page.getByTestId('foundation-hud');
   await expect(hud).toBeVisible();
 
