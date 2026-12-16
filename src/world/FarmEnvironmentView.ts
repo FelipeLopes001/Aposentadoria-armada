@@ -147,19 +147,42 @@ export class FarmEnvironmentView {
   private drawCabin(): void {
     const centerX = (CABIN.left + CABIN.right) * TILE_SIZE / 2;
     const centerY = (CABIN.top + CABIN.bottom) * TILE_SIZE / 2;
-    const body = this.scene.add.image(centerX, centerY, 'cabin_body', 'idle_s_0')
-      .setOrigin(0.5, 0.5).setDisplaySize(
-        (CABIN.right - CABIN.left) * TILE_SIZE,
-        (CABIN.bottom - CABIN.top) * TILE_SIZE
-      ).setDepth(centerY + 4);
-    this.objects.push(body);
+    const cabinWidth = (CABIN.right - CABIN.left) * TILE_SIZE;
+    const cabinHeight = (CABIN.bottom - CABIN.top) * TILE_SIZE;
 
-    const roof = this.scene.add.image(centerX, CABIN.top * TILE_SIZE + 30, 'cabin_roof', 'idle_s_0')
-      .setOrigin(0.5, 0.5).setDisplaySize(
-        (CABIN.right - CABIN.left + 1.2) * TILE_SIZE,
-        190
-      ).setDepth(centerY + 20);
-    this.objects.push(roof);
+    // Each cabin piece is anchored by its SpriteKiln ground pivot, not by
+    // the center of its transparent 128x128 canvas. The roof anchor is lower
+    // than its previous placement so its eaves overlap the wall cap.
+    const bodyMeta = this.scene.cache.json.get('cabin_body-meta') as {
+      spritekiln?: { frame_size?: number; pivot?: { x: number; y: number } };
+    } | undefined;
+    const bodyFrame = bodyMeta?.spritekiln?.frame_size ?? 128;
+    const bodyPivotY = bodyMeta?.spritekiln?.pivot?.y ?? 90;
+    const bodyAnchorY = centerY + (bodyPivotY / bodyFrame - 0.5) * cabinHeight;
+
+    this.place('cabin_body', centerX, bodyAnchorY, cabinWidth, cabinHeight, centerY + 4);
+
+    // The roof uses its own exported pivot and a deliberate 48-world-pixel
+    // downward adjustment to close the visible gap without changing footprint.
+    const roofMeta = this.scene.cache.json.get('cabin_roof-meta') as {
+      spritekiln?: { frame_size?: number; pivot?: { x: number; y: number } };
+    } | undefined;
+    const roofFrame = roofMeta?.spritekiln?.frame_size ?? 128;
+    const roofPivotY = roofMeta?.spritekiln?.pivot?.y ?? 95.52;
+    const roofHeight = 190;
+    const previousVisualCenterY = CABIN.top * TILE_SIZE + 30;
+    const roofAnchorY = previousVisualCenterY
+      + (roofPivotY / roofFrame - 0.5) * roofHeight
+      + 48;
+
+    this.place(
+      'cabin_roof',
+      centerX,
+      roofAnchorY,
+      cabinWidth + 1.2 * TILE_SIZE,
+      roofHeight,
+      centerY + 20
+    );
   }
 
   private drawVegetation(): void {
