@@ -89,7 +89,7 @@ jobs:
           git pull --rebase origin refatoramento
           for spec in "${specs[@]}"; do
             spec_dir="$(dirname "$spec")"
-            spec_name="$(basename "$spec" .yaml)"
+            spec_name="$(python -c 'import sys,yaml; print(yaml.safe_load(open(sys.argv[1]))["name"])' "$spec")"
             source="$spec_dir/out/$spec_name"
             if [[ "$spec" == art/specs/environment/* ]]; then
               destination="public/assets/environment/$spec_name"
