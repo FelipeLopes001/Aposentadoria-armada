@@ -28,8 +28,8 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 
 - [x] **2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.** Inventário documentado acima.
 - [x] **2.2 — Projeto de integração da cena jogável.** Arquitetura nova aprovada e registrada em `docs/ARQUITETURA-PLANO-2.md`; limites de responsabilidade, política de reaproveitamento, fluxo de estado e estratégia de migração definidos.
-- [~] **2.3 — Arte original do protagonista.** Geração completa e QA sem erros; aguarda aprovação visual do usuário antes da integração.
-- [ ] **2.4 — Controlador e animações do personagem.** Estados de repouso/movimento, orientação e transições coerentes; movimento diagonal normalizado.
+- [x] **2.3 — Arte original do protagonista.** Geração final SpriteKiln aprovada visualmente pelo usuário em 16/12/2026; QA sem erros; arte aceita para integração.
+- [~] **2.4 — Controlador e animações do personagem.** Estados de repouso/movimento, orientação e transições coerentes; movimento diagonal normalizado.
 - [ ] **2.5 — Controles desktop e touch.** WASD/setas, teclas 1–9 e scroll quando aplicável; toque no mundo para deslocamento; comandos de interface não podem mover o personagem.
 - [ ] **2.6 — Câmera e limites do mundo.** Seguir o protagonista, respeitar limites e adaptar zoom/viewport sem esconder HUD ou áreas jogáveis.
 - [ ] **2.7 — Colisões do mundo.** Bloquear obstáculos e limites sólidos sem prender o personagem nem permitir atravessamentos; colisores invisíveis quando apropriado.
