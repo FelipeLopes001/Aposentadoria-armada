@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 1.01: núcleo de estado e salvamento
 
-**Status:** planejamento aprovado; implementação ainda não iniciada.  
+**Status:** planejamento aprovado; subetapa 1.01.7 em implementação, validação automatizada pendente.  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
 **Checklist detalhado:** [PLANO-1-01.md](PLANO-1-01.md)  
@@ -14,7 +14,7 @@
 - [x] 1.01.4 — Estratégia de migração por cópia e proteção aprovada.
 - [x] 1.01.5 — Matriz de testes e critérios de aceite aprovados.
 - [x] 1.01.6 — Inspeção das APIs reais e decomposição incremental da implementação.
-- [ ] 1.01.7 — Implementar tipos canônicos, constantes de versão e validação pura.
+- [~] 1.01.7 — Tipos canônicos, constantes de versão, validação pura e testes adicionados; typecheck/testes pendentes.
 - [ ] 1.01.8 — Codec e conversor puro do SaveData v2.
 - [ ] 1.01.9 — Upgrade seguro do IndexedDB preservando foundation/current.
 - [ ] 1.01.10 — Repositório de slots e backups atômicos.
@@ -48,7 +48,7 @@
 
 ## Próxima execução
 
-Iniciar exclusivamente a subetapa 1.01.7. Criar tipos e validador puro em uma camada de domínio/aplicação adequada à estrutura existente. Não alterar ainda armazenamento, SaveSystem legado, cenas ou dados persistidos. Criar testes unitários próprios para o contrato antes de marcar a subtarefa como concluída.
+A subetapa 1.01.7 já tem implementação inicial em `src/domain/save/GameState.ts`, `SaveEnvelope.ts` e `SaveEnvelopeValidator.ts`, com testes em `tests/unit/SaveEnvelopeValidator.test.ts`. Próxima ação: obter execução real de `npm run typecheck` e `npm run test:unit`, corrigir qualquer falha e só então marcar [x]. Nenhum armazenamento, SaveSystem legado, cena ou dado persistido foi alterado.
 
 ## Regras visuais
 
