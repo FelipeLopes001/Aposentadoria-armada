@@ -27,6 +27,7 @@ test('moves with keyboard, selects existing tools and opens inventory with real 
 
   await page.keyboard.press('2');
   await expect(page.locator('[data-tool="hoe"]')).toHaveClass(/active/);
+  await page.locator('[data-tool="axe"]').click();
   await page.keyboard.press('i');
   const inventory = page.getByTestId('inventory-panel');
   await expect(inventory).toBeVisible();
@@ -39,6 +40,7 @@ test('moves with keyboard, selects existing tools and opens inventory with real 
   await expect(inventory).toBeVisible();
   await expect(search).toHaveValue('turnip');
   await page.keyboard.press('2');
+  await expect(page.locator('[data-tool="axe"]')).toHaveClass(/active/);
   await expect(page.locator('[data-tool="hoe"]')).not.toHaveClass(/active/);
   const lockedX = Number(await canvas.getAttribute('data-player-x'));
   await page.keyboard.down('ArrowRight');
