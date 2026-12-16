@@ -21,6 +21,7 @@ export class FarmScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private truck!: Phaser.GameObjects.Image;
   private isDriving = false;
+  private fuel = 100;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
   private facing: Facing = 'down';
@@ -338,6 +339,10 @@ export class FarmScene extends Phaser.Scene {
       else { x = dx / distance; y = dy / distance; }
     } else if (x !== 0 || y !== 0) this.moveTarget = null;
     if (x && y) { x *= 0.7071; y *= 0.7071; }
+    if (this.isDriving && (x !== 0 || y !== 0)) {
+      this.fuel = Math.max(0, this.fuel - 0.002 * 16);
+      if (this.fuel <= 0) { this.toggleVehicle(); this.showHint('A caminhonete ficou sem combustível. Compre combustível no catálogo.'); }
+    }
     body.setVelocity(x * (this.isDriving ? 205 : 142), y * (this.isDriving ? 205 : 142));
     if (this.isDriving) {
       this.truck.setPosition(this.player.x, this.player.y);
@@ -392,6 +397,7 @@ export class FarmScene extends Phaser.Scene {
       '<button data-buy="turnip_seed">Comprar 5 sementes — 10 moedas</button>' +
       '<button data-buy="wood">Comprar 5 madeiras — 50 moedas</button>' +
       '<button data-buy="stone">Comprar 5 pedras — 40 moedas</button>' +
+      '<button data-buy="fuel">Comprar 25% de combustível — 30 moedas</button>' +
       '<button data-sell="turnip">Vender todos os nabos — 12 moedas/un.</button>' +
       '<button data-close="1">Fechar</button></div>';
     this.shopPanel = this.add.dom(this.scale.width / 2, this.scale.height / 2).createFromHTML(html)
@@ -405,6 +411,7 @@ export class FarmScene extends Phaser.Scene {
       if (buy === 'turnip_seed' && this.money >= 10) { this.money -= 10; this.inventory.turnip_seed = (this.inventory.turnip_seed ?? 0) + 5; }
       else if (buy === 'wood' && this.money >= 50) { this.money -= 50; this.inventory.wood = (this.inventory.wood ?? 0) + 5; }
       else if (buy === 'stone' && this.money >= 40) { this.money -= 40; this.inventory.stone = (this.inventory.stone ?? 0) + 5; }
+      else if (buy === 'fuel' && this.money >= 30) { this.money -= 30; this.fuel = Math.min(100, this.fuel + 25); }
       else if (sell === 'turnip' && (this.inventory.turnip ?? 0) > 0) {
         const count = this.inventory.turnip ?? 0; this.inventory.turnip = 0; this.money += count * 12;
       } else { this.showHint('Saldo insuficiente ou nenhum item disponível para vender.'); }
@@ -550,7 +557,7 @@ export class FarmScene extends Phaser.Scene {
       selectedTool: this.selectedTool,
       inventory: { turnip_seed: 8, turnip: 0, wood: 0, stone: 0 },
       money: 250,
-      vehicle: { x: this.truck?.x ?? 36 * TILE, y: this.truck?.y ?? 11 * TILE, fuel: 100, upgrades: [] },
+      vehicle: { x: this.truck?.x ?? 36 * TILE, y: this.truck?.y ?? 11 * TILE, fuel: this.fuel, upgrades: [] },
       skills: {},
       house: { stage: 1, unlockedRooms: ['main'], storage: {} },
       animals: [], creatures: [], spirits: [],
@@ -575,6 +582,7 @@ export class FarmScene extends Phaser.Scene {
     this.inventory = data.inventory;
     this.money = data.money;
     this.truck?.setPosition(data.vehicle.x, data.vehicle.y);
+    this.fuel = data.vehicle.fuel;
     this.updateClock();
     this.showHint('Seu progresso foi restaurado.');
   }
