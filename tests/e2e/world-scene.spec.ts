@@ -31,6 +31,14 @@ test('moves with keyboard, selects existing tools and opens inventory with real 
   await expect(inventory).toBeVisible();
   await expect(inventory).toContainText('turnip seed');
   await expect(inventory).toContainText('8');
+  const search = inventory.locator('[data-search]');
+  await search.fill('turnip');
+  await search.focus();
+  await page.keyboard.press('i');
+  await expect(inventory).toBeVisible();
+  await expect(search).toHaveValue('turnip');
+  await page.keyboard.press('2');
+  await expect(page.locator('[data-tool="hoe"]')).not.toHaveClass(/active/);
   const lockedX = Number(await canvas.getAttribute('data-player-x'));
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(250);
