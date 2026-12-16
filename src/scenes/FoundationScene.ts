@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { FoundationPersistenceService } from '../application/foundation/FoundationPersistenceService';
-import type { FoundationSnapshot } from '../infrastructure/persistence/IndexedDbFoundationSaveRepository';
+import type { FoundationSnapshot } from '../application/foundation/FoundationSnapshot';
 import { FoundationInputAdapter } from '../platform/input/FoundationInputAdapter';
 
 export class FoundationScene extends Phaser.Scene {
