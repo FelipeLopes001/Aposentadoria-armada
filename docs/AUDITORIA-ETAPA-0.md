@@ -146,7 +146,7 @@ Após a aprovação do pacote técnico pelo usuário, a fundação foi implement
 
 ### Resultado de validação
 
-No commit `862deb0f4d9841ced9f2b367666caf922456fad3`, GitHub Actions run `49702943716` concluiu com sucesso:
+No commit `1245c4075b36ec0dff9d93c2a3075cc735f2a08c`, GitHub Actions run `49703306972` concluiu com sucesso:
 - instalação com lockfile;
 - typecheck;
 - testes unitários;
@@ -154,7 +154,7 @@ No commit `862deb0f4d9841ced9f2b367666caf922456fad3`, GitHub Actions run `497029
 - smoke em Chromium desktop;
 - smoke em viewport mobile com touch e resize/orientação emulada.
 
-O run Pages `49702943721` passou por build, testes e upload do artefato, mas o job separado `deploy` falhou sem iniciar etapas. O log de job não expôs a causa; a publicação do site não pode ser declarada como concluída.
+O run Pages `49702943721` passou por build, testes e upload do artefato, mas o job separado `deploy` falhou sem iniciar etapas. O workflow foi atualizado com `configure-pages@v5` e `upload-pages-artifact@v4`; novo resultado ainda pendente. O log de job não expôs a causa; a publicação do site não pode ser declarada como concluída.
 
 ### Limitações de aceite
 
