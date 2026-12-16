@@ -10,6 +10,8 @@ import { TILE_SIZE, WORLD_WIDTH, WORLD_HEIGHT } from '../world/FarmMap';
 import { MainHud } from '../ui/hud/MainHud';
 import { Quickbar } from '../ui/hotbar/Quickbar';
 import { InventoryPanel } from '../ui/inventory/InventoryPanel';
+import { InteractionSystem, type InteractionTarget } from '../domain/interaction/InteractionSystem';
+import { InteractionPrompt } from '../interaction/InteractionPrompt';
 
 export class WorldScene extends Phaser.Scene {
   private saveService!: SaveService;
@@ -21,6 +23,8 @@ export class WorldScene extends Phaser.Scene {
   private hud!: MainHud;
   private quickbar!: Quickbar;
   private inventory!: InventoryPanel;
+  private interactionSystem!: InteractionSystem;
+  private interactionPrompt!: InteractionPrompt;
   private saveEvent?: Phaser.Time.TimerEvent;
   private dirty = false;
   private saveLabel = 'Autosave: aguardando';
@@ -50,6 +54,8 @@ export class WorldScene extends Phaser.Scene {
       tool => { this.state.selectedTool = tool; this.dirty = true; void this.persist(); },
       () => this.toggleInventory());
     this.inventory = new InventoryPanel(this);
+    this.interactionSystem = new InteractionSystem();
+    this.interactionPrompt = new InteractionPrompt(this);
     this.saveEvent = this.time.addEvent({ delay: 30_000, loop: true, callback: () => void this.persist() });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
     this.game.events.emit('world-ready');
@@ -87,7 +93,10 @@ export class WorldScene extends Phaser.Scene {
       const current = this.quickbar.getSelectedIndex();
       this.quickbar.selectIndex((current + frame.hotbarDelta + count) % count);
     }
-    if (frame.interactionPressed) this.game.events.emit('world-interaction-requested');
+    const nearby = this.interactionSystem.findNearest(this.playerView.sprite.x, this.playerView.sprite.y);
+    if (nearby) this.interactionPrompt.show(nearby.label, this.scale.width, this.scale.height);
+    else this.interactionPrompt.hide();
+    if (frame.interactionPressed && nearby) this.game.events.emit('world-interaction-requested', nearby.id);
     this.hud.update(this.state, this.saveLabel);
   }
 
@@ -106,6 +115,14 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setZoom(zoom);
     this.quickbar?.layout(width, height);
     this.inventory?.layout(width, height);
+  }
+
+  registerInteractionTarget(target: InteractionTarget): void {
+    this.interactionSystem.register(target);
+  }
+
+  unregisterInteractionTarget(id: string): void {
+    this.interactionSystem.unregister(id);
   }
 
   private toggleInventory(): void {
@@ -139,6 +156,8 @@ export class WorldScene extends Phaser.Scene {
     this.hud?.destroy();
     this.quickbar?.destroy();
     this.inventory?.destroy();
+    this.interactionPrompt?.destroy();
+    this.interactionSystem?.clear();
     this.controller?.stop();
     this.playerInput?.destroy();
     this.playerView?.destroy();
