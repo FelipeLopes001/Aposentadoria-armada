@@ -77,9 +77,7 @@ impl FrameRunner {
 #[cfg(test)]
 mod tests {
     use super::{FrameRunner, FrameRunnerError};
-    use aa_engine_core::{
-        CatchUpLimit, EngineLifecycle, EngineState, FramePhase, Tick, TickRate,
-    };
+    use aa_engine_core::{CatchUpLimit, EngineLifecycle, EngineState, FramePhase, Tick, TickRate};
     use core::time::Duration;
 
     fn running_lifecycle() -> EngineLifecycle {
@@ -92,10 +90,8 @@ mod tests {
     #[test]
     fn headless_runner_processes_only_the_configured_frame_budget() {
         let lifecycle = running_lifecycle();
-        let mut runner = FrameRunner::new(
-            TickRate::new(10).unwrap(),
-            CatchUpLimit::new(2).unwrap(),
-        );
+        let mut runner =
+            FrameRunner::new(TickRate::new(10).unwrap(), CatchUpLimit::new(2).unwrap());
 
         let plan = runner
             .run_frame(&lifecycle, Duration::from_millis(350))
@@ -148,9 +144,7 @@ mod tests {
         assert_eq!(first.fixed_updates(), 2);
         assert_eq!(first.pending_ticks(), 8);
 
-        let second = runner
-            .run_frame(&lifecycle, Duration::ZERO)
-            .unwrap();
+        let second = runner.run_frame(&lifecycle, Duration::ZERO).unwrap();
         assert_eq!(second.fixed_updates(), 2);
         assert_eq!(second.pending_ticks(), 6);
         assert_eq!(second.current_tick(), Tick(4));
@@ -160,10 +154,8 @@ mod tests {
     fn paused_frame_still_has_update_and_render_phases() {
         let mut lifecycle = running_lifecycle();
         lifecycle.transition(EngineState::Paused).unwrap();
-        let mut runner = FrameRunner::new(
-            TickRate::new(60).unwrap(),
-            CatchUpLimit::new(4).unwrap(),
-        );
+        let mut runner =
+            FrameRunner::new(TickRate::new(60).unwrap(), CatchUpLimit::new(4).unwrap());
 
         let plan = runner.run_frame(&lifecycle, Duration::from_secs(1)).unwrap();
         assert_eq!(
