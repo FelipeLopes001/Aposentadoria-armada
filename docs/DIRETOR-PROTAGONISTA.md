@@ -1,6 +1,6 @@
 # Modo Diretor — protagonista
 
-**Estado:** documento diretor aprovado pelo usuário em 16/12/2026; especificação YAML inicial produzida; geração técnica e revisão visual em andamento.
+**Estado:** documento diretor aprovado pelo usuário em 16/12/2026; quinta geração concluída e inspecionada; aguardando aprovação visual final.
 
 ## O que o teste comprovou
 
@@ -70,6 +70,15 @@ A paleta abaixo é uma proposta de produção, não uma nova regra narrativa:
 - Quarta renderização (workflow 49721755898, artefato sprite-output-10) concluiu com QA ok=true e zero erros. A gola foi movida para a base do pescoço e ficou mais próxima da leitura de colarinho; as marcas de antebraço aparecem, mas a inspeção ampliada mostrou que o tom claro ainda as fazia parecer reflexos de luz. A cicatriz facial também pode ganhar contraste.
 - Quinta iteração submetida para escurecer o material de cicatriz, preservando a aparência de marcas antigas cicatrizadas. A geração ainda precisa ser inspecionada; não é aprovação visual final.
 
+### Quinta renderização e revisão técnica — 16/12/2026
+
+- Workflow 49722030520 concluiu SpriteKiln 0.4.0 e publicou sprite-output-11.
+- QA: ok=true, zero erros e 29 avisos. Os avisos remanescentes são margens de 1 px em algumas poses e oclusão/baixa contagem de pixels em direções nas quais rosto, cicatriz, gola ou trigo ficam parcialmente ocultos.
+- A rampa de cicatriz foi escurecida; as marcas de antebraço ficam mais contrastantes e a cicatriz facial destaca melhor o olho esquerdo cego. O chapéu menor/inclinado revela o rosto nas vistas frontais. A gola quadriculada foi simplificada em pequenos blocos na base do pescoço.
+- Exportação: atlas 512x1024 RGBA; JSON com 112 frames de 64x64; oito direções; idle com seis quadros por direção; walk com oito quadros por direção; normal map; emissive map; contact sheets e GIFs de preview.
+- Build 49722030569 passou TypeScript, testes unitários/persistência, build de produção e browser smoke test. O sprite ainda não foi integrado ao jogo.
+- A aprovação visual do usuário continua pendente; não fechar 2.3 nem integrar o asset antes desse aceite.
+
 ### Direção de pixel art
 - Permanecer em 2D pixel art HD, oito direções, com a densidade e câmera globais já aprovadas no projeto.
 - Formas definidas por clusters de pixels, contorno seletivo e sombreamento controlado. Evitar acabamento de miniatura 3D, reflexos plásticos, microtextura e dithering.
@@ -130,9 +139,9 @@ As cicatrizes do peito e das costas não devem ser desenhadas por cima da roupa.
 - [x] Direção física e roupa cotidiana definidas pelo usuário.
 - [x] Consolidar e aprovar este documento diretor.
 - [x] Atualizar a especificação YAML inicial a partir do documento aprovado.
-- [~] Validar e gerar o primeiro protótipo pelo workflow Sprite Studio no GitHub Actions.
-- [ ] Inspecionar previews/atlas em escala nativa e escala de jogo; corrigir divergências.
-- [ ] Gerar a versão completa e validar camadas, direções, animações e QA.
+- [x] Validar e gerar o primeiro protótipo pelo workflow Sprite Studio no GitHub Actions.
+- [x] Inspecionar previews/atlas em escala nativa e escala de jogo; corrigir divergências nas iterações.
+- [x] Gerar a versão completa e validar direções, animações e QA (zero erros; avisos documentados).
 - [ ] Obter aprovação visual do usuário antes de integrar no jogo.
 
-**Gate atual:** documento aprovado; YAML inicial submetido à validação/geração automatizada. A arte continua sem aprovação visual até inspeção dos artefatos e aceite do usuário.
+**Gate atual:** geração técnica e inspeção concluídas; aguarda aprovação visual do usuário. Não integrar no jogo nem fechar 2.3 até esse aceite.

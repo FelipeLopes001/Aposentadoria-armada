@@ -28,7 +28,7 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 
 - [x] **2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.** Inventário documentado acima.
 - [x] **2.2 — Projeto de integração da cena jogável.** Arquitetura nova aprovada e registrada em `docs/ARQUITETURA-PLANO-2.md`; limites de responsabilidade, política de reaproveitamento, fluxo de estado e estratégia de migração definidos.
-- [~] **2.3 — Arte original do protagonista.** Criar e validar sprites individuais/spritesheet para direções e animações necessárias. Referência GDD: tiles 32×32; protagonista inicialmente entre 48×64 e 64×80, ajustado após teste de leitura. Não usar placeholders como entrega final.
+- [~] **2.3 — Arte original do protagonista.** Geração completa e QA sem erros; aguarda aprovação visual do usuário antes da integração.
 - [ ] **2.4 — Controlador e animações do personagem.** Estados de repouso/movimento, orientação e transições coerentes; movimento diagonal normalizado.
 - [ ] **2.5 — Controles desktop e touch.** WASD/setas, teclas 1–9 e scroll quando aplicável; toque no mundo para deslocamento; comandos de interface não podem mover o personagem.
 - [ ] **2.6 — Câmera e limites do mundo.** Seguir o protagonista, respeitar limites e adaptar zoom/viewport sem esconder HUD ou áreas jogáveis.
@@ -40,7 +40,7 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - [ ] **2.12 — Responsividade e navegação por toque.** Validar retrato/paisagem, alvos touch, painéis, foco/teclado e área jogável.
 - [ ] **2.13 — Integração e validação final.** Fluxo de entrada, movimento, colisão, interação, HUD, barra rápida, inventário, salvar/recarregar; testes unitários/E2E, typecheck e build.
 
-### Andamento da subtarefa 2.3 — pipeline comprovada; design final em Modo Diretor
+### Andamento da subtarefa 2.3 — geração completa; aguardando aprovação visual
 
 - Criado `tools/sprite-studio/generate.py`, wrapper determinístico que valida a especificação, renderiza poses, exporta atlas e metadados e verifica os arquivos de saída.
 - Criado `requirements-sprites.txt` com SpriteKiln `0.4.0` fixado, sem adicionar dependências ao runtime do jogo.
@@ -59,7 +59,10 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - Segunda geração (workflow 49721158704, artefato sprite-output-8) concluiu com QA ok=true, 0 erros e 24 avisos; o chapéu passou a revelar o rosto e eliminou os cortes de topo. Inspeção ampliada ainda apontou leitura insuficiente das cicatrizes de antebraço e do padrão quadriculado da gola.
 - Terceira geração (workflow 49721484549, artefato sprite-output-9) concluiu com QA ok=true, zero erros e avisos esperados de oclusão/margem. Inspeção ampliada mostrou que a gola quadriculada estava baixa demais e a cicatriz do antebraço ainda discreta.
 - Quarta geração (workflow 49721755898, artefato sprite-output-10) concluiu com QA ok=true e zero erros; gola está na base do pescoço, e marcas de antebraço estão presentes. Inspeção ampliada identificou contraste insuficiente nas cicatrizes, que podiam parecer highlights.
-- Quinta iteração submetida para escurecer o material de cicatriz no rosto e nos braços. 2.3 permanece em andamento.
+- Quinta geração concluída no workflow 49722030520; artefato sprite-output-11. QA: ok=true, zero erros e 29 avisos documentados (margens de 1 px e oclusão/baixa contagem de pixels em direções onde os detalhes ficam parcialmente ocultos).
+- Inspeção visual confirmou o chapéu menor e inclinado, olho esquerdo cego e cicatriz facial mais legíveis nas vistas frontais, cicatrizes dos antebraços com maior contraste e gola quadriculada simplificada na base do pescoço.
+- Exportação: atlas 512x1024 RGBA, JSON com 112 frames de 64x64, oito direções, idle (6 quadros/direção) e walk (8 quadros/direção), normal/emissive maps, contact sheets e GIFs.
+- Build 49722030569 passou TypeScript, testes unitários/persistência, build de produção e browser smoke test. Não houve integração do sprite no jogo. A subtarefa 2.3 aguarda aprovação visual do usuário; após o aceite, iniciar 2.4.
 
 ## Limites explícitos do Plano 2
 

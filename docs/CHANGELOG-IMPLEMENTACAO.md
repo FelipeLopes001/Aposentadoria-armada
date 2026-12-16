@@ -168,3 +168,13 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - A gola quadriculada foi movida e reduzida para a base do pescoço; a inspeção mostra um colarinho discreto, em vez do patch maior no centro do peito.
 - As cicatrizes do antebraço aparecem na camada corporal, mas o tom claro escolhido ainda se confundia com reflexos de luz. A cicatriz facial também merece contraste maior.
 - Quinta iteração: escurecer a rampa de cicatriz (face e braços) para destacar as marcas sem recorrer a ferida aberta ou gore.
+
+
+## 16 de dezembro de 2026 — Plano 2.3: geração do protagonista pronta para aprovação visual
+
+- Quinta geração Sprite Studio/SpriteKiln: workflow 49722030520, artefato sprite-output-11.
+- QA: ok=true, 0 erros e 29 avisos documentados; avisos remanescentes são margens de 1 px e oclusão/baixa contagem em direções onde detalhes ficam naturalmente escondidos.
+- Exportação: atlas PNG 512x1024 RGBA, JSON com 112 frames de 64x64, oito direções, idle (6 quadros/direção), walk (8 quadros/direção), normal map, emissive map, contact sheets e GIFs.
+- Inspeção: chapéu ajustado para revelar o rosto; olho esquerdo cego e cicatriz facial legíveis nas vistas frontais; marcas de antebraço mais contrastantes; gola quadriculada simplificada na base do pescoço. Cicatrizes de peito e costas continuam na camada corporal e ficam ocultas pela roupa.
+- Build 49722030569 passou TypeScript, testes unitários/persistência, build de produção e browser smoke test.
+- Não integrar nem marcar 2.3 como concluída antes da aprovação visual do usuário. Próxima subtarefa após o aceite: 2.4 — controlador e animações do personagem.
