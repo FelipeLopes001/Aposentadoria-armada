@@ -2,7 +2,7 @@
 
 **Branch de trabalho:** refatoramento  
 **Base documental atual:** commit 081d5e50fed1429802a4c973b44176fe7b1ff75c  
-**Estado:** [~] auditoria concluída; proposta de contrato preparada para aprovação; migração e testes ainda pendentes  
+**Estado:** [~] contrato aprovado pelo usuário; estratégia de migração e matriz de testes propostas; aguardando decisões operacionais antes da implementação  
 **Fonte de comportamento:** GDD v1.0, especialmente as seções 16, 18, 19 e 21  
 **Regra:** não modificar main; não apagar nem sobrescrever saves legados.
 
@@ -37,9 +37,9 @@ Esta tarefa não implementa ainda um novo formato de save nem executa migração
 - [x] Mapear os campos atualmente persistidos e seus pontos de escrita/leitura.
 - [x] Preparar proposta de envelope versionado e estado de jogo.
 - [x] Preparar proposta de validação e tratamento de dados inválidos.
-- [ ] Obter aprovação do usuário para o contrato antes da implementação.
+- [x] Obter aprovação do usuário para o contrato antes da implementação.
 
-**Evidência parcial:** inspeção integral de `SaveSystem.ts`, dos pontos de persistência de `FarmScene.ts` e `HouseInteriorScene.ts`, e dos requisitos do GDD. Proposta detalhada abaixo; ainda não aprovada.
+**Evidência:** inspeção integral de `SaveSystem.ts`, dos pontos de persistência de `FarmScene.ts` e `HouseInteriorScene.ts`, requisitos do GDD e aprovação expressa do usuário nesta conversa.
 
 ### 1.01.4 — Estratégia de migração e proteção dos saves
 - [ ] Definir como detectar e preservar os slots localStorage existentes.
@@ -83,9 +83,9 @@ Esta tarefa não implementa ainda um novo formato de save nem executa migração
 - Indicação do último salvamento.
 - IndexedDB como tecnologia de persistência-alvo na seção 18.
 
-## Proposta para o contrato canônico — aguardando aprovação
+## Contrato canônico aprovado pelo usuário
 
-Esta seção é uma proposta técnica, não uma implementação nem uma decisão já aprovada. Os campos de gameplay existentes são mantidos semanticamente; a proposta não cria mecânicas novas.
+O usuário aprovou esta estrutura como base do novo salvamento. Ela ainda não foi implementada. Os campos de gameplay existentes são mantidos semanticamente; a proposta não cria mecânicas novas.
 
 ### 1. Separar envelope de armazenamento e estado do jogo
 
@@ -152,6 +152,88 @@ O primeiro contrato deve cobrir os dados já persistidos no SaveData v2, sem ant
 - `GameState` deve ser serializável e independente de Phaser, DOM e APIs de armazenamento.
 - Cenas não devem escrever diretamente no repositório; casos de uso/serviços de aplicação coordenam leitura, alteração e persistência.
 
+
+## 1.01.4 — Estratégia de migração e proteção (proposta para aprovação operacional)
+
+### Migração sem perda
+
+1. Descobrir todas as chaves legadas `aposentadoria-armada:save:slot-N` e respectivas cópias `:backup`; não presumir que somente o slot 1 exista.
+2. Ler cada valor legado sem chamar `SaveSystem.load()`, pois esse método pode normalizar e regravar dados antigos.
+3. Fazer parse e validar o formato original sem modificar o conteúdo de `localStorage`.
+4. Converter uma cópia válida para o envelope canônico por função pura e determinística.
+5. Gravar no IndexedDB apenas se o destino correspondente ainda não existir; nunca sobrescrever silenciosamente um slot moderno.
+6. Registrar origem e resultado da migração em metadados, distinguindo migrado, já migrado, inválido e conflito.
+7. Confirmar a transação IndexedDB antes de registrar sucesso.
+8. Manter as chaves legadas intactas após a migração. Nenhuma limpeza automática.
+
+Se o processo for interrompido, uma nova execução poderá inspecionar o estado novamente. A presença de um destino moderno não autoriza sobrescrevê-lo. Um conflito será reportado para resolução explícita.
+
+### Saves inválidos e versões desconhecidas
+
+- Slot ausente: permanece vazio.
+- Save v2 válido: elegível para migração por cópia.
+- JSON malformado ou estrutura inválida: não migrar; preservar a string original e reportar.
+- Versão futura/desconhecida: não tentar normalizar nem sobrescrever; preservar original e reportar como não suportada.
+- Erro de quota ou falha IndexedDB: abortar a migração do registro e manter a origem legada.
+- Nunca substituir um save válido por um registro vazio ou padrão durante recuperação.
+
+### Backup e recuperação
+
+- A cópia legada original funciona como fonte de recuperação e permanece no `localStorage`.
+- No IndexedDB, manter uma cópia anterior antes de substituir um slot existente, dentro da mesma transação que grava a nova versão.
+- Backup manual/exportado deve produzir arquivo independente do banco local.
+- Restauração deve validar o arquivo antes de gravar e criar backup do destino antes de substituí-lo.
+- Retenção e quantidade de backups não serão limitadas até decisão explícita; não descartar cópias silenciosamente.
+
+### Slots
+
+- Preservar o número do slot legado na correspondência de migração (slot 1 continua slot 1, etc.).
+- O identificador do slot é metadado de armazenamento, não parte do `GameState`.
+- O GDD pede múltiplos slots, mas a auditoria disponível não confirmou um número máximo. A implementação não deve inventar um limite antes da decisão do usuário.
+
+### Autosave
+
+A `FarmScene` atual chama `saveGame()` em intervalo de 30 segundos, além de eventos de ação, shutdown e tecla F5. A proposta é preservar inicialmente esses gatilhos no novo fluxo, mas encaminhar tudo por um serviço único de aplicação. A cena da casa também grava em ações de descanso, crafting, cozinha e consumo; essas alterações deverão passar pelo mesmo serviço. Não criar dois autosaves concorrentes nem gravar diretamente de cenas.
+
+O intervalo e os gatilhos devem ser confirmados antes da implementação final. O salvamento deve serializar uma fotografia consistente do estado, impedir gravações concorrentes conflitantes e expor resultado/erro ao chamador.
+
+## 1.01.5 — Matriz de testes e aceite (proposta)
+
+### Unitários
+- Validar envelope válido e rejeitar formato incorreto.
+- Rejeitar versões futuras, campos obrigatórios ausentes, tipos incorretos, números não finitos e valores fora dos limites do domínio.
+- Validar migração v2 → envelope atual sem mutar o objeto/string de origem.
+- Confirmar migração determinística para a mesma entrada.
+- Distinguir slot vazio, válido, inválido, legado migrável e versão não suportada.
+
+### Integração IndexedDB
+- Abrir banco existente versão 1 e confirmar que o object store `foundation` e seu registro `current` continuam legíveis.
+- Criar/ler/listar slots sem colisão de IDs.
+- Gravar novo save e confirmar leitura roundtrip.
+- Substituir save com backup atômico.
+- Simular erro/abort da transação e confirmar que o valor anterior permanece.
+- Migração idempotente: rodar duas vezes não duplica nem sobrescreve.
+- Conflito de slot moderno não destrói o registro existente.
+- Falha de quota/IndexedDB não altera `localStorage`.
+
+### Navegador / fluxo completo
+- Novo jogo sem save.
+- Migrar um slot legado válido e restaurar estado.
+- Migrar múltiplos slots mantendo numeração.
+- Importar/exportar e restaurar backup.
+- Interromper/forçar falha durante migração e retomar sem perda.
+- Dados inválidos e versões futuras permanecem intactos e são sinalizados.
+- Confirmar que o fluxo da casa e da fazenda usa o mesmo serviço de estado/persistência.
+- Confirmar que o snapshot técnico `foundation` permanece preservado durante upgrade do banco.
+
+### Critérios de aceite
+- Todos os testes acima passam no CI.
+- `npm run typecheck`, `npm run test:unit`, `npm run test:e2e` e `npm run build` passam.
+- Evidência automatizada demonstra preservação do store `foundation` e dos valores legados.
+- Nenhuma cena escreve diretamente no repositório IndexedDB.
+- Nenhuma chave legada é removida ou alterada pela migração.
+- A branch `main` permanece intocada.
+
 ## Limites desta tarefa
 
 - Não alterar `SaveSystem.ts` nesta fase de definição.
@@ -163,13 +245,13 @@ O primeiro contrato deve cobrir os dados já persistidos no SaveData v2, sem ant
 
 ## Decisões pendentes do usuário
 
-1. Aprovar ou ajustar o envelope e o mapa de campos do `GameState`.
+1. Contrato envelope/GameState: aprovado.
 2. Confirmar se a localização atual deve permanecer x/y nesta primeira migração ou se o contrato já deve reservar um identificador de região/mapa (sem inventar regiões ainda).
-3. Definir política de migração dos saves localStorage para IndexedDB.
-4. Definir quantidade/organização dos slots.
-5. Definir frequência e gatilhos do autosave.
-6. Definir política de backup e recuperação.
-7. Definir comportamento diante de dados inválidos ou versões futuras.
+3. Aprovar a migração por cópia descrita na seção 1.01.4.
+4. Definir quantidade de slots exibidos/permitidos; a proposta preserva todos os slots legados e evita limite arbitrário.
+5. Confirmar preservação do intervalo atual de 30 segundos e dos gatilhos de ação, shutdown e F5.
+6. Aprovar backup anterior transacional, exportação independente e restauração validada; definir se haverá limite de retenção.
+7. Aprovar preservar e sinalizar dados inválidos/futuros sem sobrescrever.
 
 ## Critérios de conclusão do Plano 1.01
 
