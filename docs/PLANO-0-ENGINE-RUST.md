@@ -541,6 +541,27 @@ Escala qualitativa: probabilidade e impacto são estimativas de planejamento (ba
 Subtarefas:
 - [ ] **0.1.6.1 — Matriz de riscos:** registrar para cada risco probabilidade/impacto qualitativos, sinal de alerta, mitigação, etapa de verificação e contingência.
 - [ ] **0.1.6.2 — Critérios de substituição:** definir evidências que justificam reconsiderar Macroquad, ECS, colisão, áudio, serialização e armazenamento; sem troca por preferência abstrata.
+#### 0.1.6.2 — Critérios objetivos de substituição
+
+Uma dependência não será substituída por preferência pessoal, novidade ou microbenchmark isolado. A revisão exige caso reproduzível, evidência registrada, impacto nos targets e custo de migração.
+
+| Componente atual/candidato | Gatilho que autoriza reavaliar | Evidência mínima exigida | Alternativa a investigar |
+|---|---|---|---|
+| Macroquad 0.4.16 | Falha reproduzível em desktop/WASM; requisito do GDD impossível/instável; controle insuficiente de pixel art, input, resize ou lifecycle | Projeto mínimo reproduzível, logs e teste no target afetado; comparação funcional | Miniquad diretamente ou wgpu+winit, somente no subsistema afetado |
+| bevy_ecs 0.20.1 (candidata) | WASM incompatível; tipos ECS vazam para gameplay; lifecycle/queries dificultam sistemas do GDD; build/runtime excede orçamento medido | Protótipo com workload realista, testes headless e build WASM; medir build e execução | ECS mínima própria atrás da fronteira de simulação |
+| Colisão própria mínima | Casos exigidos pelo GDD falham ou custo de manutenção/CPU excede limites medidos | Suíte reproduzível de cantos, diagonais, sensores, layers e carga representativa | Rapier2D, após confirmar WASM/licença e APIs necessárias |
+| Backend de áudio inicial | Formatos/latência/volume necessários não funcionam consistentemente em desktop e browser | Testes por formato/target, autoplay/foco, fallback silencioso e profiling | Kira, Rodio/CPAL ou backend específico por target |
+| Serde e formatos de dados | Formato não atende versionamento/validação/tamanho ou impede migração segura | Corpus real, round-trip, compatibilidade, tamanho e tempo medidos | Outro formato apenas na fronteira; nunca serializar structs ECS diretamente |
+| Storage nativo/browser | Falha de gravação segura, backup, recuperação ou compatibilidade; limite real do navegador | Testes de interrupção, corrupção, import/export e recuperação em cópias de saves | Adaptador alternativo mantendo StorageBackend |
+
+**Regras obrigatórias para qualquer substituição:**
+1. Registrar ADR novo ou revisão antes de trocar dependência de produção.
+2. Comparar alternativas no mesmo workload e targets; não comparar benchmarks de naturezas diferentes.
+3. Verificar licença, manutenção, versões, transitivas e suporte WASM.
+4. Planejar compatibilidade e rollback; não sobrescrever saves/assets de origem.
+5. Fazer a troca isolada, com regressão e evidência de comportamento equivalente.
+6. Se nenhuma alternativa satisfizer os critérios, manter a opção atual e registrar a limitação.
+
 - [ ] **0.1.6.3 — Matriz de targets/features:** documentar o que compila em nativo e WASM, recursos condicionais e APIs proibidas no core/sim.
 - [ ] **0.1.6.4 — Gates de CI e qualidade:** especificar critérios mínimos para fmt, clippy, testes, builds nativo/WASM, browser smoke, dependências, licenças e artefatos.
 - [ ] **0.1.6.5 — Decisões adiadas e proteção de legado:** consolidar o que está fora do escopo de 0.2 e como preservar jogo legado, saves e pipeline de assets.
