@@ -16,6 +16,7 @@ export class ForestScene extends Phaser.Scene {
   private enemyHp = 12;
   private enemyActive = true;
   private attackCooldown = 0;
+  private moveTarget: { x: number; y: number } | null = null;
 
   constructor() { super('ForestScene'); }
 
@@ -66,10 +67,7 @@ export class ForestScene extends Phaser.Scene {
     }
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (Phaser.Math.Distance.Between(p.worldX, p.worldY, this.player.x, this.player.y) < 100) this.interact();
-      else this.player.setVelocity(
-        Phaser.Math.Clamp(p.worldX - this.player.x, -1, 1) * 130,
-        Phaser.Math.Clamp(p.worldY - this.player.y, -1, 1) * 130
-      );
+      else this.moveTarget = { x: p.worldX, y: p.worldY };
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.removeAllListeners());
   }
@@ -81,6 +79,13 @@ export class ForestScene extends Phaser.Scene {
     if (this.cursors?.right.isDown || this.keys?.D?.isDown) x++;
     if (this.cursors?.up.isDown || this.keys?.W?.isDown) y--;
     if (this.cursors?.down.isDown || this.keys?.S?.isDown) y++;
+    if (x === 0 && y === 0 && this.moveTarget) {
+      const dx = this.moveTarget.x - this.player.x;
+      const dy = this.moveTarget.y - this.player.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 10) this.moveTarget = null;
+      else { x = dx / distance; y = dy / distance; }
+    } else if (x !== 0 || y !== 0) this.moveTarget = null;
     if (x && y) { x *= 0.7071; y *= 0.7071; }
     body.setVelocity(x * 145, y * 145);
     if (x < 0) this.facing = 'left'; else if (x > 0) this.facing = 'right'; else if (y < 0) this.facing = 'up'; else if (y > 0) this.facing = 'down';
@@ -95,9 +100,10 @@ export class ForestScene extends Phaser.Scene {
   private interact(): void {
     const nearest = this.resources.find(r => Phaser.Math.Distance.Between(this.player.x, this.player.y, r.x, r.y) < 76);
     if (nearest) {
-      this.registry.set('forestLoot', { kind: nearest.kind, amount: nearest.amount });
-      const loot = this.registry.get('forestLoot') as { kind: string; amount: number };
-      this.hint.setText('Coletou ' + loot.amount + ' de ' + loot.kind + '. Volte à fazenda para guardar os recursos.');
+      const bag = (this.registry.get('forestInventory') as Record<string, number> | undefined) ?? {};
+      bag[nearest.kind] = (bag[nearest.kind] ?? 0) + nearest.amount;
+      this.registry.set('forestInventory', bag);
+      this.hint.setText('Coletou ' + nearest.amount + ' de ' + nearest.kind + '. Volte à fazenda para guardar os recursos.');
       const index = this.resources.indexOf(nearest);
       this.resources.splice(index, 1);
       this.resourceViews[index]?.destroy();
@@ -121,12 +127,15 @@ export class ForestScene extends Phaser.Scene {
     if (this.enemyHp <= 0) {
       this.enemyActive = false;
       this.enemy.destroy();
-      this.registry.set('forestLoot', { kind: 'slime_gel', amount: 1 });
+      const bag = (this.registry.get('forestInventory') as Record<string, number> | undefined) ?? {};
+      bag.slime_gel = (bag.slime_gel ?? 0) + 1;
+      this.registry.set('forestInventory', bag);
       this.hint.setText('Slime derrotado! Você encontrou gel viscoso. Volte à fazenda pela trilha sul.');
     }
   }
 
   private returnToFarm(): void {
+    this.moveTarget = null;
     this.scene.stop();
     this.scene.resume('FarmScene');
   }
