@@ -203,8 +203,6 @@ export class HouseInteriorScene extends Phaser.Scene {
       const recipe = recipes.find(item => item.id === recipeId);
       if (!recipe) return;
       if (station === 'workbench' && recipe.grid) {
-        const cells = this.stationPanel?.getChildByID('unused');
-        void cells;
         this.stationPanel?.node.querySelectorAll<HTMLElement>('[data-cell]').forEach(cell => {
           const index = Number(cell.dataset.cell);
           const itemId = recipe.grid?.[index];
@@ -265,7 +263,8 @@ export class HouseInteriorScene extends Phaser.Scene {
     this.stationPanel?.destroy();
     this.stationPanel = undefined;
   }
-\n  private tryExit(): void {
+
+  private tryExit(): void {
     if (Phaser.Math.Distance.Between(this.player.x, this.player.y, 400, 535) > 112) {
       this.hint.setText('Chegue perto da porta para sair.');
       return;
