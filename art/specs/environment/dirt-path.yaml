@@ -5,7 +5,7 @@ kind: prop
 view: topdown
 size: 48
 directions: 1
-camera: {pitch: 38, scale: 0.04, center: [0, 0.12, 0]}
+camera: {pitch: 38, scale: 0.05, center: [0, 0.12, 0]}
 shadow: null
 animations:
   idle:
@@ -21,7 +21,7 @@ parts:
   ground:
     material: dirt
     prims:
-      - box: {c: [0, 0.025, 0], half: [0.90, 0.025, 0.90], round: 0.02}
+      - box: {c: [0, 0.025, 0], half: [1.12, 0.025, 1.12], round: 0.02}
   worn_center:
     material: dirt
     prims:
