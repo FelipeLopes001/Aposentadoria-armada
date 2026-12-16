@@ -15,7 +15,6 @@ export class WorldScene extends Phaser.Scene {
   private saveEvent?: Phaser.Time.TimerEvent;
   private dirty = false;
   private saving: Promise<unknown> = Promise.resolve();
-  private selectedSlot = 1;
 
   constructor() { super('WorldScene'); }
 
@@ -51,7 +50,12 @@ export class WorldScene extends Phaser.Scene {
       this.state.player.facing = motion.persistedFacing;
       this.dirty = true;
     }
-    if (frame.selectedSlot !== null && frame.selectedSlot > 0) this.selectedSlot = frame.selectedSlot;
+    if (frame.selectedSlot !== null && frame.selectedSlot > 0) {
+      const tools = ['hand', 'hoe', 'watering-can', 'axe', 'pickaxe', 'sword', 'seed-bag'];
+      const selected = tools[frame.selectedSlot - 1];
+      if (selected) this.state.selectedTool = selected;
+      this.game.events.emit('hotbar-selection-changed', frame.selectedSlot);
+    }
     if (frame.interactionPressed) this.game.events.emit('world-interaction-requested');
   }
 
