@@ -5,14 +5,17 @@ export class Quickbar {
   private readonly element: Phaser.GameObjects.DOMElement;
   private selected: ToolId;
   private readonly onSelect: (tool: ToolId) => void;
+  private readonly onInventory: () => void;
 
-  constructor(scene: Phaser.Scene, initial: string, onSelect: (tool: ToolId) => void) {
+  constructor(scene: Phaser.Scene, initial: string, onSelect: (tool: ToolId) => void, onInventory: () => void) {
     this.selected = TOOLS.some(tool => tool.id === initial) ? initial as ToolId : 'hand';
     this.onSelect = onSelect;
+    this.onInventory = onInventory;
     this.element = scene.add.dom(0, 0).createFromHTML(this.markup())
       .setOrigin(0.5, 1).setScrollFactor(0).setDepth(1200);
     this.element.addListener('click');
     this.element.on('click', (event: Event) => {
+      if ((event.target as HTMLElement).closest('[data-action="inventory"]')) { this.onInventory(); return; }
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-tool]');
       if (!button) return;
       const tool = TOOLS.find(item => item.id === button.dataset.tool);
@@ -28,6 +31,13 @@ export class Quickbar {
     });
     this.onSelect(tool);
   }
+
+  selectIndex(index: number): void {
+    const tool = TOOLS[index];
+    if (tool) this.select(tool.id);
+  }
+
+  getSelectedIndex(): number { return TOOLS.findIndex(tool => tool.id === this.selected); }
 
   layout(width: number, height: number): void {
     this.element.setPosition(width / 2, height - 12);
