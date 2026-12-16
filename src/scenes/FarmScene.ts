@@ -53,6 +53,7 @@ export class FarmScene extends Phaser.Scene {
     this.createHud();
     this.setupInput();
     this.loadGame();
+    this.drawGarden();
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.cameras.main.setZoom(Math.min(1.25, Math.max(0.82, this.scale.width / 1050)));
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH * TILE, WORLD_HEIGHT * TILE);
@@ -104,7 +105,6 @@ export class FarmScene extends Phaser.Scene {
     this.drawFence();
     this.drawCabin();
     this.drawTreesAndObjects();
-    this.drawGarden();
     this.add.image(25.8 * TILE, 30.7 * TILE, 'farm-atlas-image', 'path')
       .setDisplaySize(4 * TILE, 3 * TILE).setDepth(2);
     this.add.image(26 * TILE, 30.5 * TILE, 'farm-atlas-image', 'gate')
@@ -421,11 +421,17 @@ export class FarmScene extends Phaser.Scene {
   private saveGame(): void {
     if (!this.player) return;
     const data: SaveData = {
-      version: 1,
-      player: { x: this.player.x, y: this.player.y, facing: this.facing },
-      world: { day: this.day, season: 'spring', hour: this.hour, minute: this.minute },
-      farm: { tilled: [...this.tilled], watered: [...this.watered] },
+      version: 2,
+      player: { x: this.player.x, y: this.player.y, facing: this.facing, health: 100, stamina: 100 },
+      world: { day: this.day, season: 'spring', hour: this.hour, minute: this.minute, weather: 'sunny' },
+      farm: { tilled: [...this.tilled], watered: [...this.watered], crops: {} },
       selectedTool: this.selectedTool,
+      inventory: { turnip_seed: 8, turnip: 0, wood: 0, stone: 0 },
+      money: 250,
+      vehicle: { x: 36 * TILE, y: 11 * TILE, fuel: 100, upgrades: [] },
+      skills: {},
+      house: { stage: 1, unlockedRooms: ['main'], storage: {} },
+      animals: [], creatures: [], spirits: [],
       updatedAt: new Date().toISOString()
     };
     SaveSystem.write(data);
@@ -439,7 +445,7 @@ export class FarmScene extends Phaser.Scene {
     this.day = data.world.day;
     this.hour = data.world.hour;
     this.minute = data.world.minute;
-    this.selectedTool = data.selectedTool as ToolId;
+    this.selectedTool = TOOLS.some(tool => tool.id === data.selectedTool) ? data.selectedTool as ToolId : 'hand';
     this.tilled = new Set(data.farm.tilled);
     this.watered = new Set(data.farm.watered);
     this.updateClock();
