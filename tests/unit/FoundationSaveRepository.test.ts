@@ -1,15 +1,15 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  FoundationSaveRepository,
+  IndexedDbFoundationSaveRepository,
   type FoundationSnapshot
-} from '../../src/platform/persistence/FoundationSaveRepository';
+} from '../../src/infrastructure/persistence/IndexedDbFoundationSaveRepository';
 
 const databases: string[] = [];
 const makeRepository = (): FoundationSaveRepository => {
   const name = 'foundation-test-' + crypto.randomUUID();
   databases.push(name);
-  return new FoundationSaveRepository(name);
+  return new IndexedDbFoundationSaveRepository(name);
 };
 
 const snapshot: FoundationSnapshot = {
