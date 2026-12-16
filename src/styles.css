@@ -46,3 +46,18 @@ canvas { display: block; image-rendering: pixelated; }
   .tool-slot { flex-basis: 40px; width: 40px; height: 44px; font-size: 19px; }
   .interact-slot { flex-basis: 44px; width: 44px; height: 44px; }
 }
+
+.catalog-panel {
+  display: flex; flex-direction: column; gap: 10px; width: min(340px, calc(100vw - 28px));
+  padding: 18px; border: 2px solid #d2b477; border-radius: 14px;
+  background: #1c2b1f; color: #fff0cf; box-shadow: 0 14px 42px rgba(0,0,0,.55);
+  font: 14px system-ui, sans-serif; pointer-events: auto;
+}
+.catalog-panel strong { font-size: 16px; color: #f4d17c; }
+.catalog-panel p { margin: 0; }
+.catalog-panel button {
+  padding: 11px 12px; border: 1px solid #8eaa78; border-radius: 8px;
+  background: #304b34; color: #fff0cf; font: inherit; text-align: left;
+  touch-action: manipulation;
+}
+.catalog-panel button:active { background: #526f45; }
