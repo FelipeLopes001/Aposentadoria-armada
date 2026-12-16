@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { WorldCollisionSystem } from '../systems/WorldCollisionSystem';
+import { SaveSystem } from '../systems/SaveSystem';
 
 type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -10,6 +11,7 @@ export class HouseInteriorScene extends Phaser.Scene {
   private direction: Direction = 'down';
   private moveTarget: { x: number; y: number } | null = null;
   private hint!: Phaser.GameObjects.Text;
+  private feedback!: Phaser.GameObjects.Text;
 
   constructor() { super('HouseInteriorScene'); }
 
@@ -52,6 +54,8 @@ export class HouseInteriorScene extends Phaser.Scene {
     collisions.addBlocker(420, 245, 84, 48);
     collisions.addBlocker(520, 390, 72, 68);
 
+    this.feedback = this.add.text(400, 575, '', { fontFamily: 'system-ui', fontSize: '13px', color: '#fff4d8', backgroundColor: '#26382a', padding: { x: 10, y: 7 } }).setOrigin(0.5).setScrollFactor(0).setDepth(101);
+
     this.hint = this.add.text(400, 18, 'CASA  •  E ou toque na porta para sair', {
       fontFamily: 'system-ui', fontSize: '15px', color: '#fff0cf',
       backgroundColor: '#3a2b22', padding: { x: 12, y: 7 }
@@ -60,14 +64,24 @@ export class HouseInteriorScene extends Phaser.Scene {
     if (this.input.keyboard) {
       this.cursors = this.input.keyboard.createCursorKeys();
       this.keys = this.input.keyboard.addKeys('W,A,S,D,E') as Record<string, Phaser.Input.Keyboard.Key>;
-      this.input.keyboard.on('keydown-E', () => this.tryExit());
+      this.input.keyboard.on('keydown-E', () => this.interactNearest());
     }
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, 400, 535);
-      const tappedDoor = Phaser.Math.Distance.Between(pointer.worldX, pointer.worldY, 400, 535) < 76;
-      if (pointer.wasTouch && tappedDoor) this.tryExit();
-      else this.moveTarget = { x: pointer.worldX, y: pointer.worldY };
+      const targets = [
+        { id: 'bed', x: 160, y: 145, radius: 78 },
+        { id: 'stove', x: 625, y: 150, radius: 64 },
+        { id: 'table', x: 420, y: 245, radius: 70 },
+        { id: 'shelf', x: 520, y: 390, radius: 72 },
+        { id: 'door', x: 400, y: 535, radius: 58 }
+      ];
+      const target = targets.find(item => Phaser.Math.Distance.Between(pointer.worldX, pointer.worldY, item.x, item.y) <= item.radius);
+      if (target) {
+        if (Phaser.Math.Distance.Between(this.player.x, this.player.y, target.x, target.y) <= 112) this.useObject(target.id);
+        else this.moveTarget = { x: target.x, y: target.y - 54 };
+        return;
+      }
+      this.moveTarget = { x: pointer.worldX, y: pointer.worldY };
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.removeAllListeners());
   }
@@ -101,6 +115,47 @@ export class HouseInteriorScene extends Phaser.Scene {
     } else {
       this.hint.setText('CASA  •  WASD / setas ou toque para andar');
     }
+  }
+
+  private interactNearest(): void {
+    const targets = [
+      { id: 'bed', x: 160, y: 145 }, { id: 'stove', x: 625, y: 150 },
+      { id: 'table', x: 420, y: 245 }, { id: 'shelf', x: 520, y: 390 },
+      { id: 'door', x: 400, y: 535 }
+    ];
+    const nearest = targets.map(target => ({ ...target, distance: Phaser.Math.Distance.Between(this.player.x, this.player.y, target.x, target.y) }))
+      .sort((a, b) => a.distance - b.distance)[0];
+    if (nearest && nearest.distance <= 112) this.useObject(nearest.id);
+    else this.feedback.setText('Aproxime-se de um móvel ou da porta para interagir.');
+  }
+
+  private useObject(id: string): void {
+    if (id === 'door') { this.tryExit(); return; }
+    const save = SaveSystem.load();
+    if (!save) { this.feedback.setText('Não foi possível carregar seus dados.'); return; }
+    if (id === 'bed') {
+      save.world.day += 1;
+      save.world.hour = 7;
+      save.world.minute = 0;
+      save.player.health = Math.min(100, save.player.health + 30);
+      save.player.stamina = 100;
+      save.farm.watered = [];
+      this.feedback.setText('Você descansou. Um novo dia começou; vida e vigor recuperados.');
+    } else if (id === 'stove') {
+      const ingredients = save.inventory.turnip ?? 0;
+      if (ingredients > 0) {
+        save.inventory.turnip = ingredients - 1;
+        save.inventory.simple_meal = (save.inventory.simple_meal ?? 0) + 1;
+        this.feedback.setText('Você preparou uma refeição simples com um nabo.');
+      } else {
+        this.feedback.setText('Fogão: consiga vegetais na fazenda ou compre ingredientes para cozinhar.');
+      }
+    } else if (id === 'table') {
+      this.feedback.setText('Mesa de trabalho: projetos e fabricação serão liberados conforme você aprender receitas.');
+    } else if (id === 'shelf') {
+      this.feedback.setText('Livro de projetos: receitas, construções e técnicas aprendidas serão consultadas aqui.');
+    }
+    SaveSystem.write(save);
   }
 
   private tryExit(): void {
