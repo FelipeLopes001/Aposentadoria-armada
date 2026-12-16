@@ -176,6 +176,6 @@ review:
       parts: [wheat_stem]
     dark_brown_hair:
       materials: [hair]
-      parts: [hair, fringe, lock_L, back]
+      parts: [hair, hair_fringe, hair_lock_L, hair_back]
     adult_human_silhouette:
       parts: [torso, arm_L, leg_L]
