@@ -249,9 +249,6 @@ export class FarmScene extends Phaser.Scene {
     this.clockText = this.add.text(28, 23, '', {
       fontFamily: 'system-ui', fontSize: '17px', color: '#fff0c9', fontStyle: 'bold'
     }).setScrollFactor(0).setDepth(1001);
-    this.statusText = this.add.text(28, 51, 'HERÓI  •  Recuperação  100%', {
-      fontFamily: 'system-ui', fontSize: '11px', color: '#d8e6ca'
-    }).setScrollFactor(0).setDepth(1001);
     this.hintText = this.add.text(14, 96, '', {
       fontFamily: 'system-ui', fontSize: '12px', color: '#fff4d8',
       backgroundColor: '#26382a', padding: { x: 10, y: 7 }
