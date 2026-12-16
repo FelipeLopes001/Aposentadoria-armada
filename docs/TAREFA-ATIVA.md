@@ -1,4 +1,33 @@
-# Tarefa ativa — Etapa 0: fundação técnica
+# Tarefa ativa — Plano 1.01: núcleo de estado e salvamento
+
+**Status:** [~] auditoria inicial concluída; contrato e estratégia de migração ainda precisam de aprovação.  
+**Branch de trabalho:** refatoramento  
+**Branch preservada:** main  
+**Checklist detalhado:** [PLANO-1-01.md](PLANO-1-01.md)  
+**Regra de execução:** uma subtarefa por vez; só marcar [x] após implementação e validação com evidência.
+
+## Etapa atual
+
+- [x] 1.01.1 — Inventário do salvamento existente.
+- [x] 1.01.2 — Matriz de requisitos do GDD.
+- [ ] 1.01.3 — Contrato canônico do estado completo.
+- [ ] 1.01.4 — Estratégia de migração e proteção dos saves legados.
+- [ ] 1.01.5 — Critérios de teste e aceite.
+- [ ] Implementação do núcleo: não iniciada; depende da aprovação das definições acima.
+
+A auditoria encontrou o SaveSystem legado em localStorage (SaveData v2), acesso direto por FarmScene e HouseInteriorScene e um snapshot IndexedDB técnico separado, criado na Etapa 0. Nenhum save foi alterado. O relatório completo e as evidências estão em docs/PLANO-1-01.md.
+
+## Regras visuais e de escopo
+
+A cena com formas geométricas da Etapa 0 continua sendo apenas um harness técnico. Não é arte final. O Plano 1.01 trata exclusivamente de estado e persistência, portanto não requer sprites. Cada etapa que introduzir personagens, objetos, cenários, criaturas ou interfaces visuais terá assets próprios, produzidos e validados separadamente.
+
+## Divergência documental registrada
+
+O PLANO-REINICIO coloca Núcleo de jogo e salvamento como Etapa 1, conforme sequência anteriormente aprovada. ROADMAP-MESTRA ainda chama casa/fabricação/cozinha de Fase 1. A divergência não será resolvida por alteração silenciosa de escopo; o Plano 1.01 segue a sequência de núcleo/salvamento já definida e a harmonização global permanece pendente.
+
+---
+
+## Histórico — Etapa 0: fundação técnica
 
 **Status geral:** [x] Etapa 0 concluída em código e validação automatizada; publicação GitHub Pages pendente de regra externa  
 **Branch de trabalho:** `refatoramento`  
