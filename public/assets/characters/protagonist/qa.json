@@ -1,0 +1,130 @@
+{
+ "errors": [],
+ "warnings": [
+  "walk/ne/2: only 1px of margin to the edge",
+  "walk/ne/6: only 1px of margin to the edge",
+  "walk/n/1: only 1px of margin to the edge",
+  "walk/n/2: only 1px of margin to the edge",
+  "walk/n/3: only 1px of margin to the edge",
+  "walk/n/5: only 1px of margin to the edge",
+  "walk/n/6: only 1px of margin to the edge",
+  "walk/n/7: only 1px of margin to the edge",
+  "walk/nw/2: only 1px of margin to the edge",
+  "walk/nw/6: only 1px of margin to the edge",
+  "review.keep.blind_left_eye: hidden in idle/se frame(s) [4, 5] (it shows in the others): raise or turn it there, or cheat per direction with `yaw`",
+  "review.keep.checked_shirt_collar: hidden in idle/ne frame(s) [0, 3] (it shows in the others): raise or turn it there, or cheat per direction with `yaw`",
+  "review.keep.scar_over_left_eye: hidden in idle/n frame(s) [4, 5] (it shows in the others): raise or turn it there, or cheat per direction with `yaw`",
+  "review.keep.visible_forearm_battle_scars: hidden in idle/n frame(s) [4, 5] (it shows in the others): raise or turn it there, or cheat per direction with `yaw`",
+  "review.keep.checked_shirt_collar: hidden in idle/nw frame(s) [0, 3] (it shows in the others): raise or turn it there, or cheat per direction with `yaw`",
+  "review.keep.blind_left_eye: hidden in walk/se frame(s) [1, 7] (it shows in the others): raise or turn it there, or cheat per direction with `yaw`",
+  "review.keep.adult_human_silhouette: hidden in walk/se frame(s) [0, 1, 7] (it shows in the others): raise or turn it there, or cheat per direction with `yaw`",
+  "review.keep.checked_shirt_collar: hidden in walk/ne frame(s) [0] (it shows in the others): raise or turn it there, or cheat per direction with `yaw`",
+  "review.keep.checked_shirt_collar: hidden in walk/nw frame(s) [4] (it shows in the others): raise or turn it there, or cheat per direction with `yaw`",
+  "review.keep.blind_left_eye: idle below 4 px in e (0), n (0), ne (0), nw (0), se (2)",
+  "review.keep.blind_left_eye: walk below 4 px in e (0), n (0), ne (0), nw (0), se (2)",
+  "review.keep.checked_shirt_collar: idle below 4 px in n (0), ne (1), nw (2), s (3)",
+  "review.keep.checked_shirt_collar: walk below 4 px in e (3), n (0), ne (1), nw (2)",
+  "review.keep.scar_over_left_eye: idle below 4 px in n (1), nw (3)",
+  "review.keep.scar_over_left_eye: walk below 4 px in n (1), ne (3), nw (2)",
+  "review.keep.visible_forearm_battle_scars: idle below 4 px in n (1)",
+  "review.keep.visible_forearm_battle_scars: walk below 4 px in n (1), ne (3)",
+  "review.keep.wheat_in_mouth: idle below 4 px in n (0), ne (3), nw (0)",
+  "review.keep.wheat_in_mouth: walk below 4 px in n (0), nw (0), w (2)"
+ ],
+ "info": {
+  "colors_used": 50,
+  "palette_size": 73,
+  "boil": {
+   "idle/s": 0.024,
+   "idle/se": 0.026,
+   "idle/e": 0.018,
+   "idle/ne": 0.019,
+   "idle/n": 0.022,
+   "idle/nw": 0.019,
+   "idle/w": 0.026,
+   "idle/sw": 0.021,
+   "walk/s": 0.167,
+   "walk/se": 0.168,
+   "walk/e": 0.157,
+   "walk/ne": 0.148,
+   "walk/n": 0.144,
+   "walk/nw": 0.142,
+   "walk/w": 0.154,
+   "walk/sw": 0.173
+  },
+  "idle_area_ratio_min_max": 0.71,
+  "hidden": {
+   "walk/se": {
+    "arm_L": [
+     0,
+     1,
+     7
+    ]
+   },
+   "walk/e": {
+    "arm_L": [
+     2,
+     6
+    ],
+    "jacket_sleeve_L": [
+     3,
+     4,
+     5
+    ]
+   },
+   "walk/ne": {
+    "arm_L": [
+     3,
+     4,
+     5
+    ],
+    "jacket_front_R": [
+     2,
+     6
+    ]
+   },
+   "walk/nw": {
+    "arm_R": [
+     0,
+     1,
+     7
+    ],
+    "jacket_front_L": [
+     2,
+     6
+    ]
+   },
+   "walk/w": {
+    "arm_R": [
+     2,
+     6
+    ],
+    "jacket_sleeve_R": [
+     0,
+     1,
+     7
+    ]
+   },
+   "walk/sw": {
+    "arm_R": [
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  "walk_area_ratio_min_max": 0.77,
+  "ground_speed": {
+   "walk": {
+    "px_per_s": 32.7,
+    "units_per_s": 1.2,
+    "uneven": 0.83,
+    "feet": [
+     "ankle_L",
+     "ankle_R"
+    ]
+   }
+  }
+ },
+ "ok": true
+}
