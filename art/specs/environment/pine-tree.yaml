@@ -1,0 +1,26 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: pine_tree
+kind: prop
+view: topdown
+size: 64
+directions: 8
+camera: {pitch: 38, scale: 0.05, center: [0, 1.15, 0]}
+shadow: {rx: 16, ry: 5, alpha: 90}
+brief:
+  summary: "Pinheiro estilizado em camadas triangulares arredondadas, copa mais vertical que a árvore comum."
+  must_keep: ["silhueta cônica em camadas", "verdes escuros e médios", "tronco discreto", "sem frutos"]
+materials:
+  leaf: {ramp: ["#1c3428", "#294b35", "#3e6945", "#5d8754", "#85a96b"], finish: matte}
+  wood: {ramp: ["#38251a", "#5a3924", "#805333", "#a87343"], finish: soft}
+parts:
+  trunk:
+    material: wood
+    prims:
+      - cylinder: {a: [0, 0.04, 0], b: [0, 1.10, 0], r: 0.15}
+  crown:
+    material: leaf
+    prims:
+      - cone: {a: [0, 2.65, 0], b: [0, 0.80, 0], r: [0.02, 0.92]}
+      - ellipsoid: {c: [0, 1.85, 0], r: [0.68, 0.32, 0.68]}
+      - ellipsoid: {c: [0, 1.25, 0], r: [0.88, 0.34, 0.88]}
