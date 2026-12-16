@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 2: personagem, mundo e interface
 
-**Status:** arquitetura definida e aprovada; auditoria 2.1 e projeto 2.2 concluídos; próxima subtarefa: 2.3 — arte original do protagonista.  
+**Status:** Plano 2.2 concluído; subtarefa 2.3 em andamento — pipeline de geração criada; falta especificação, renderização real e revisão visual do protagonista.  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
 **Plano detalhado:** [PLANO-2.md](PLANO-2.md)  
@@ -10,7 +10,7 @@
 
 - [x] 2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.
 - [x] 2.2 — Projeto de integração da cena jogável; arquitetura nova modular aprovada.
-- [ ] 2.3 — Arte original do protagonista.
+- [~] 2.3 — Arte original do protagonista (pipeline criada; YAML e render real pendentes).
 - [ ] 2.4 — Controlador e animações do personagem.
 - [ ] 2.5 — Controles desktop e touch.
 - [ ] 2.6 — Câmera e limites do mundo.
@@ -31,10 +31,19 @@
 - `FoundationScene` permanece isolada para regressão. Nenhum arquivo legado ou save será apagado.
 - A arquitetura detalhada, responsabilidades, fluxo de estado e matriz de reaproveitamento estão em [ARQUITETURA-PLANO-2.md](ARQUITETURA-PLANO-2.md).
 
+## Evidências recentes da subtarefa 2.3
+
+- `tools/sprite-studio/generate.py` — wrapper de validação, geração de poses, renderização e verificação dos exports.
+- `requirements-sprites.txt` — SpriteKiln 0.4.0 fixado.
+- `.github/workflows/generate-sprites.yml` — geração manual isolada do build do jogo.
+- `docs/SPRITE-STUDIO.md` — direção de arte e fluxo de QA.
+- `art/specs/README.md` — estrutura das especificações autorais.
+- Teste local com CLI simulada: sintaxe Python e sequência validate/pose/render/PNG+JSON passaram. SpriteKiln real ainda não foi instalado ou executado; não há sprite novo aprovado nesta etapa.
+
 ## Limites
 
 Sem relógio avançando, agricultura, crafting, cozinha, economia, NPCs, animais, criaturas, espíritos, combate ou sistemas de etapas posteriores. Não alterar `main`, não remover saves legados e não introduzir regras fora do GDD.
 
 ## Próxima ação
 
-Executar somente a subtarefa 2.3: definir e produzir a arte original do protagonista, validar dimensões, pivô, transparência, grade de animação e leitura em escala de jogo antes de integrar qualquer código de personagem.
+Continuar somente a subtarefa 2.3: criar a especificação autoral do protagonista no SpriteKiln, executar a pipeline real, revisar todas as direções/quadros e corrigir até a arte atender à referência visual antes de integrar qualquer código de personagem.

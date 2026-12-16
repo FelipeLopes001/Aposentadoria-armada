@@ -102,3 +102,25 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - Nenhum código de runtime, asset binário, save ou configuração de produção foi alterado nesta entrega.
 - Nenhum teste/build foi declarado ou necessário para esta mudança exclusivamente documental; a validação desta subtarefa é a revisão dos documentos e consistência do checklist.
 
+
+
+## 16 de dezembro de 2026 — Plano 2.3: primeira versão da pipeline Sprite Studio
+
+### Pesquisa e decisão técnica
+- Avaliadas abordagens de pixel art procedural por composição 2D, renderização 3D procedural e exportação de sprite sheets.
+- Selecionado SpriteKiln 0.4.0 como motor inicial: especificações declarativas, rig, materiais, iluminação consistente, renderização multi-direcional, pixelização e QA. A ferramenta é externa e isolada do runtime; o código/documentação são MIT, enquanto assets de demonstração têm licenças separadas.
+- Adotados princípios complementares de pipeline em estágios (td2d) e rig/peças com paleta e iluminação compartilhadas (PixelForge), sem copiar código ou arte.
+
+### Implementado
+- `tools/sprite-studio/generate.py`: wrapper para validate, pose, render/export e verificação dos artefatos PNG/JSON.
+- `requirements-sprites.txt`: dependência SpriteKiln 0.4.0 fixada.
+- `.github/workflows/generate-sprites.yml`: workflow manual isolado do build principal, com artefatos de geração.
+- `docs/SPRITE-STUDIO.md`: arquitetura, direção de arte, fluxo de QA e política de licenças.
+- `art/specs/README.md`: organização das especificações autorais.
+
+### Validação e limitações
+- `python -m py_compile` aprovado no wrapper.
+- Teste funcional do wrapper aprovado com CLI simulada: validate → pose → render/export → checagem de PNG e JSON.
+- A instalação/execução do SpriteKiln real não pôde ser feita neste ambiente por indisponibilidade de rede no terminal.
+- A especificação YAML autoral do protagonista ainda não foi criada; nenhuma imagem foi gerada/aprovada e nenhum asset foi integrado ao jogo.
+- Subtarefa 2.3 permanece em andamento; o checklist não foi marcado como concluído.

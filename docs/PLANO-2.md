@@ -28,7 +28,7 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 
 - [x] **2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.** Inventário documentado acima.
 - [x] **2.2 — Projeto de integração da cena jogável.** Arquitetura nova aprovada e registrada em `docs/ARQUITETURA-PLANO-2.md`; limites de responsabilidade, política de reaproveitamento, fluxo de estado e estratégia de migração definidos.
-- [ ] **2.3 — Arte original do protagonista.** Criar e validar sprites individuais/spritesheet para direções e animações necessárias. Referência GDD: tiles 32×32; protagonista inicialmente entre 48×64 e 64×80, ajustado após teste de leitura. Não usar placeholders como entrega final.
+- [~] **2.3 — Arte original do protagonista.** Criar e validar sprites individuais/spritesheet para direções e animações necessárias. Referência GDD: tiles 32×32; protagonista inicialmente entre 48×64 e 64×80, ajustado após teste de leitura. Não usar placeholders como entrega final.
 - [ ] **2.4 — Controlador e animações do personagem.** Estados de repouso/movimento, orientação e transições coerentes; movimento diagonal normalizado.
 - [ ] **2.5 — Controles desktop e touch.** WASD/setas, teclas 1–9 e scroll quando aplicável; toque no mundo para deslocamento; comandos de interface não podem mover o personagem.
 - [ ] **2.6 — Câmera e limites do mundo.** Seguir o protagonista, respeitar limites e adaptar zoom/viewport sem esconder HUD ou áreas jogáveis.
@@ -39,6 +39,15 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - [ ] **2.11 — Interface de inventário.** Exibir somente itens realmente presentes no estado persistido; categorias, busca, filtros, favoritos e comparação previstos no GDD. Não inventar catálogo, quantidades, receitas, fontes de obtenção ou regras de empilhamento.
 - [ ] **2.12 — Responsividade e navegação por toque.** Validar retrato/paisagem, alvos touch, painéis, foco/teclado e área jogável.
 - [ ] **2.13 — Integração e validação final.** Fluxo de entrada, movimento, colisão, interação, HUD, barra rápida, inventário, salvar/recarregar; testes unitários/E2E, typecheck e build.
+
+### Andamento da subtarefa 2.3 — pipeline de produção criada
+
+- Criado `tools/sprite-studio/generate.py`, wrapper determinístico que valida a especificação, renderiza poses, exporta atlas e metadados e verifica os arquivos de saída.
+- Criado `requirements-sprites.txt` com SpriteKiln `0.4.0` fixado, sem adicionar dependências ao runtime do jogo.
+- Criado workflow manual `.github/workflows/generate-sprites.yml`, isolado do build normal, para gerar e publicar artefatos.
+- Criado `docs/SPRITE-STUDIO.md` com direção de arte, processo de produção e QA; `art/specs/README.md` define a organização das especificações.
+- Teste local do wrapper: `py_compile` aprovado e fluxo validate → pose → render → verificação PNG/JSON aprovado com CLI simulada. A CLI real ainda não foi instalada/executada neste ambiente.
+- Ainda falta criar e revisar a especificação YAML autoral do protagonista, executar o SpriteKiln real, inspecionar visualmente os quadros e aprovar os assets. Portanto, 2.3 permanece em andamento.
 
 ## Limites explícitos do Plano 2
 
