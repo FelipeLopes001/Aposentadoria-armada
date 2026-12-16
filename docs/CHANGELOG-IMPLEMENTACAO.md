@@ -224,3 +224,11 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - A cena ainda utiliza geometria temporária para o terreno; o cenário final pixel art precisa de direção, geração SpriteKiln e inspeção visual antes do aceite.
 - O GDD não especifica uma ação contextual pertencente ao escopo atual. O sistema de seleção foi criado, mas não simula ações de cabana, veículo, poço, correio ou bancada que pertencem a planos futuros.
 - Nenhuma alteração foi feita em GameState, versão do save, dados legados ou branch main.
+
+
+### Ciclo de verificação concluído — 16/12/2026
+- Run [49726917853](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726917853): TypeScript, unitários/persistência, build e 10/10 E2E aprovados.
+- Os testes cobrem animação walk/idle em cardinal/diagonal, controle de inventário sem roubar atalhos, touch-to-move, retrato/paisagem, colisão no portão/cerca, FoundationScene e SaveService.
+- Corrigidos: seleção numérica indevida com UI capturada; teste de facing após keyup sequencial; HUD de canvas testado por atributos do canvas; regressão Foundation roteada explicitamente; dimensões/colisões da fazenda ativadas.
+- Nova rodada [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951) valida também posição persistida após reload e URL relativa do atlas; ainda em execução no momento do registro.
+- Checklists atualizados: 2.5, 2.7, 2.9, 2.10 e 2.12 concluídas por evidência; 2.4, 2.6, 2.8, 2.11 e 2.13 continuam em validação/pendência.
