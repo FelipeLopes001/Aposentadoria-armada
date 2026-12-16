@@ -38,6 +38,7 @@ export class FarmScene extends Phaser.Scene {
   private autoEnterHouse = false;
   private hintText!: Phaser.GameObjects.Text;
   private quickbar!: Phaser.GameObjects.DOMElement;
+  private shopPanel?: Phaser.GameObjects.DOMElement;
   private moveTarget: { x: number; y: number } | null = null;
   private lastSave = 0;
   private obstacles!: WorldCollisionSystem;
@@ -369,6 +370,8 @@ export class FarmScene extends Phaser.Scene {
   private interact(): void {
     if (this.isDriving) { this.toggleVehicle(); return; }
     if (Phaser.Math.Distance.Between(this.player.x, this.player.y, this.truck.x, this.truck.y) < 112) { this.toggleVehicle(); return; }
+    if (Phaser.Math.Distance.Between(this.player.x, this.player.y, 7 * TILE, 18 * TILE) < 110) { this.openCatalog(); return; }
+    if (Phaser.Math.Distance.Between(this.player.x, this.player.y, 30 * TILE, 18 * TILE) < 110) { this.useWorkbench(); return; }
     const doorX = CABIN.doorX * TILE;
     const doorY = CABIN.doorY * TILE + 8;
     if (Phaser.Math.Distance.Between(this.player.x, this.player.y, doorX, doorY) < 86) {
@@ -378,6 +381,42 @@ export class FarmScene extends Phaser.Scene {
     const offset = this.facing === 'up' ? [0, -42] : this.facing === 'down' ? [0, 42] :
       this.facing === 'left' ? [-42, 0] : [42, 0];
     this.handleWorldAction(this.player.x + offset[0]!, this.player.y + offset[1]!);
+  }
+
+  private openCatalog(): void {
+    if (this.shopPanel) return;
+    const html = '<div class="catalog-panel"><strong>CATÁLOGO DE ENCOMENDAS</strong><p>Saldo: ' + this.money + ' moedas</p>' +
+      '<button data-buy="turnip_seed">Comprar 5 sementes — 10 moedas</button>' +
+      '<button data-buy="wood">Comprar 5 madeiras — 50 moedas</button>' +
+      '<button data-buy="stone">Comprar 5 pedras — 40 moedas</button>' +
+      '<button data-sell="turnip">Vender todos os nabos — 12 moedas/un.</button>' +
+      '<button data-close="1">Fechar</button></div>';
+    this.shopPanel = this.add.dom(this.scale.width / 2, this.scale.height / 2).createFromHTML(html)
+      .setScrollFactor(0).setDepth(3000);
+    this.shopPanel.addListener('click');
+    this.shopPanel.on('click', (event: Event) => {
+      const target = event.target as HTMLElement;
+      const buy = target.closest<HTMLElement>('[data-buy]')?.dataset.buy;
+      const sell = target.closest<HTMLElement>('[data-sell]')?.dataset.sell;
+      if (target.closest('[data-close]')) { this.shopPanel?.destroy(); this.shopPanel = undefined; return; }
+      if (buy === 'turnip_seed' && this.money >= 10) { this.money -= 10; this.inventory.turnip_seed = (this.inventory.turnip_seed ?? 0) + 5; }
+      else if (buy === 'wood' && this.money >= 50) { this.money -= 50; this.inventory.wood = (this.inventory.wood ?? 0) + 5; }
+      else if (buy === 'stone' && this.money >= 40) { this.money -= 40; this.inventory.stone = (this.inventory.stone ?? 0) + 5; }
+      else if (sell === 'turnip' && (this.inventory.turnip ?? 0) > 0) {
+        const count = this.inventory.turnip ?? 0; this.inventory.turnip = 0; this.money += count * 12;
+      } else { this.showHint('Saldo insuficiente ou nenhum item disponível para vender.'); }
+      this.saveGame(); this.updateClock();
+      this.shopPanel?.destroy(); this.shopPanel = undefined;
+      this.showHint('Pedido processado. Saldo atualizado.');
+    });
+  }
+
+  private useWorkbench(): void {
+    if ((this.inventory.wood ?? 0) < 2) { this.showHint('Bancada: são necessárias 2 madeiras para fabricar uma tábua.'); return; }
+    this.inventory.wood -= 2;
+    this.inventory.wood_plank = (this.inventory.wood_plank ?? 0) + 1;
+    this.showHint('Você fabricou 1 tábua. Projetos avançados exigirão receitas conhecidas.');
+    this.saveGame();
   }
 
   private toggleVehicle(): void {
