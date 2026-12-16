@@ -113,12 +113,12 @@ parts:
     material: plaid_dark
     space: pelvis
     prims:
-      - box: {c: [0.045, 0.545, 0.17], half: [0.043, 0.025, 0.024], rot: [0, 0, -0.20]}
+      - box: {c: [0.035, 0.625, 0.17], half: [0.025, 0.012, 0.015], rot: [0, 0, -0.20]}
   shirt_collar_light_L:
     material: plaid_light
     space: pelvis
     prims:
-      - box: {c: [0.095, 0.545, 0.17], half: [0.023, 0.025, 0.024], rot: [0, 0, -0.20]}
+      - box: {c: [0.075, 0.625, 0.17], half: [0.025, 0.012, 0.015], rot: [0, 0, -0.20]}
   scar_chest:
     material: scar
     space: pelvis
@@ -134,7 +134,8 @@ parts:
     material: scar
     space: wrist_L
     prims:
-      - tube: {pts: [[0, 0.045, -0.025], [0.012, 0.048, -0.08], [0, 0.042, -0.14]], r: [0.018, 0.012]}
+      - tube: {pts: [[0, 0.055, -0.02], [0.012, 0.055, -0.075], [0, 0.055, -0.13]], r: [0.02, 0.014]}
+      - tube: {pts: [[0.045, 0.005, -0.035], [0.045, 0.005, -0.09], [0.035, 0.005, -0.14]], r: [0.013, 0.009]}
   blind_eye_left:
     material: blind_eye
     space: head

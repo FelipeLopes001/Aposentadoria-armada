@@ -155,3 +155,9 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - Workflow 49721158704 concluiu com sucesso; QA reportou ok=true, zero erros e 24 avisos. Os avisos remanescentes são margens de 1 px em algumas poses e ocultação esperada do olho/cicatriz/trigo em direções em que o rosto não está voltado para a câmera.
 - A inspeção ampliada confirmou melhor leitura do rosto, do olho esquerdo opaco e do chapéu; os cortes de topo desapareceram.
 - A inspeção ampliada também revelou que a cicatriz do antebraço e o padrão quadriculado da gola ainda não estavam suficientemente visíveis. Nova iteração reposiciona a cicatriz para o frame do pulso e separa dois tons de quadrícula na gola.
+
+
+### Iteração visual 3 — artefato sprite-output-9
+- Workflow 49721484549 concluiu com sucesso; QA ok=true, zero erros. Os avisos remanescentes são margens de 1 px e oclusão esperada em vistas que não mostram o rosto/antebraço.
+- A inspeção ampliada mostrou que o padrão da gola ainda parecia um patch central no peito, não uma gola quadriculada; a cicatriz do antebraço permanecia sutil.
+- Quarta iteração: deslocar e reduzir os quadrados da gola para a base do pescoço e reforçar as cicatrizes no antebraço em duas marcas curtas.

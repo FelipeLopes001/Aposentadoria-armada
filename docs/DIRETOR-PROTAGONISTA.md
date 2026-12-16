@@ -66,7 +66,8 @@ A paleta abaixo é uma proposta de produção, não uma nova regra narrativa:
 - Correção iterativa: reduzir aba e copa, elevar a inclinação frontal da aba para revelar o rosto, diminuir a altura total do chapéu e engrossar discretamente a cicatriz facial. O cabelo deixou de ser um alvo de QA obrigatório enquanto estiver sob o chapéu; continua com material castanho-escuro na spec.
 - A segunda renderização (workflow 49721158704, artefato sprite-output-8) removeu os cortes de sprite; QA ficou com 0 erros e 24 avisos de oclusão/1 px de margem, com QA geral ok=true. A aba menor e inclinada revelou o rosto e o olho esquerdo em s/sw.
 - A inspeção ampliada ainda mostrou que as cicatrizes do antebraço e o padrão quadriculado da gola não tinham leitura suficiente. Foi preparada uma terceira iteração para reposicionar a cicatriz no frame do pulso e ampliar/contrastar as peças quadriculadas do colarinho.
-- Esta revisão ainda precisa de nova geração e inspeção; não é aprovação visual final.
+- A terceira renderização (workflow 49721484549, artefato sprite-output-9) concluiu com QA ok=true e zero erros. O chapéu e a cicatriz facial ficaram mais legíveis; a cicatriz do antebraço ainda precisa de maior destaque, e os dois tons de gola ficaram posicionados abaixo do pescoço, parecendo um detalhe central da camisa em vez de uma gola quadriculada.
+- Quarta iteração submetida: reduzir e elevar os blocos quadriculados para a base do pescoço e reforçar/duplicar discretamente as linhas de cicatriz no antebraço. A geração ainda precisa ser inspecionada; não é aprovação visual final.
 
 ### Direção de pixel art
 - Permanecer em 2D pixel art HD, oito direções, com a densidade e câmera globais já aprovadas no projeto.

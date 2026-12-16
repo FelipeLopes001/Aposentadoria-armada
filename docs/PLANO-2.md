@@ -57,7 +57,8 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - A especificação preserva as oito direções e as animações idle/walk herdadas; remove espada, casaco genérico, cinto e ataque do template.
 - Workflow 49720855001 concluiu a geração técnica e publicou o artefato sprite-output-7 (PNG/JSON, mapas, previews idle/walk e QA). A inspeção encontrou chapéu cobrindo o rosto e QA com dois cortes no topo durante walk/n, além de avisos de legibilidade em direções laterais/traseiras.
 - Segunda geração (workflow 49721158704, artefato sprite-output-8) concluiu com QA ok=true, 0 erros e 24 avisos; o chapéu passou a revelar o rosto e eliminou os cortes de topo. Inspeção ampliada ainda apontou leitura insuficiente das cicatrizes de antebraço e do padrão quadriculado da gola.
-- Terceira iteração submetida para melhorar a posição/contraste desses dois detalhes. 2.3 permanece em andamento.
+- Terceira geração (workflow 49721484549, artefato sprite-output-9) concluiu com QA ok=true, zero erros e avisos esperados de oclusão/margem. Inspeção ampliada mostrou que a gola quadriculada estava baixa demais e a cicatriz do antebraço ainda discreta.
+- Quarta iteração submetida para posicionar a quadrícula na base do pescoço e reforçar as marcas de antebraço. 2.3 permanece em andamento.
 
 ## Limites explícitos do Plano 2
 
