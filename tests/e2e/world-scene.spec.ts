@@ -28,6 +28,11 @@ test('moves with keyboard, selects existing tools and opens inventory with real 
   await expect(inventory).toBeVisible();
   await expect(inventory).toContainText('turnip seed');
   await expect(inventory).toContainText('8');
+  const lockedX = Number(await canvas.getAttribute('data-player-x'));
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(250);
+  await page.keyboard.up('ArrowRight');
+  expect(Number(await canvas.getAttribute('data-player-x'))).toBeCloseTo(lockedX, 0);
   await page.getByRole('button', { name: 'Fechar inventário' }).click();
   await expect(inventory).toBeHidden();
 });
