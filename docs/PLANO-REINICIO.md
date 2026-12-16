@@ -69,4 +69,4 @@ As etapas abaixo são o mapa macro. **As subtarefas serão definidas somente qua
 
 ## Ordem de trabalho
 
-A ordem real é a tabela acima. A Etapa 0 está concluída. A Etapa 1 (núcleo de jogo e salvamento) foi iniciada pelo Plano 1.01; seu checklist está em [PLANO-1-01.md](PLANO-1-01.md) e o acompanhamento em [TAREFA-ATIVA.md](TAREFA-ATIVA.md). A divergência com ROADMAP-MESTRA permanece registrada e não autoriza mudar o escopo sem decisão do usuário.
+A ordem real é a tabela acima. A Etapa 0 está concluída. A Etapa 1 (núcleo de jogo e salvamento) foi iniciada pelo Plano 1; seu checklist está em [PLANO-1.md](PLANO-1.md) e o acompanhamento em [TAREFA-ATIVA.md](TAREFA-ATIVA.md). A divergência com ROADMAP-MESTRA permanece registrada e não autoriza mudar o escopo sem decisão do usuário.

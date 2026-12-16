@@ -62,7 +62,7 @@
 - Próximo passo: aguardar build atual, corrigir qualquer erro, testar entrada/interação/fabricação/cozinha/consumo/sono/saída e persistência; só então fechar esta etapa.
 
 
-## 16 de dezembro de 2026 — Plano 1.01: auditoria inicial do núcleo e salvamento
+## 16 de dezembro de 2026 — Plano 1: auditoria inicial do núcleo e salvamento
 
 ### Auditoria realizada
 - Inspecionado o SaveSystem legado: SaveData versão 2, localStorage, operações de leitura/escrita/importação/exportação/limpeza e backup simples do valor anterior.
@@ -71,8 +71,8 @@
 - Mapeados os requisitos explícitos do GDD: múltiplos slots, autosave, backup manual, exportação/importação, validação/versionamento, resistência a fechamento inesperado e indicação do último salvamento.
 
 ### Resultado
-- Criado docs/PLANO-1-01.md com checklist granular, evidências, limites e decisões pendentes.
-- Atualizado docs/TAREFA-ATIVA.md para acompanhar o Plano 1.01.
+- Criado docs/PLANO-1.md com checklist granular, evidências, limites e decisões pendentes.
+- Atualizado docs/TAREFA-ATIVA.md para acompanhar o Plano 1.
 - Atualizado o status da Etapa 1 em docs/PLANO-REINICIO.md.
 - Nenhum código de gameplay ou save foi modificado; nenhum dado legado foi gravado, convertido ou apagado.
 - Não foram gerados sprites porque esta tarefa é exclusivamente de persistência e não possui conteúdo visual.
