@@ -72,6 +72,8 @@ test('Plano 1 migrates legacy slots, protects foundation, and supports backup/re
     const exported = await service.exportSlot(1);
     await service.importSlot(2, exported);
     const imported = await service.load(2);
+    const migratedBackupMoney = (await service.listBackups(1))
+      .find(item => item.reason === 'legacy-migration')?.envelope.state.money;
 
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open(databaseName, 2);
@@ -107,7 +109,7 @@ test('Plano 1 migrates legacy slots, protects foundation, and supports backup/re
       },
       slotOneMoney: slotOne?.state.money,
       slotFiveMoney: slotFive?.state.money,
-      migratedBackupMoney: (await service.listBackups(1).catch(() => [])).find(item => item.reason === 'legacy-migration')?.envelope.state.money,
+      migratedBackupMoney,
       backupCountBeforeRestore,
       restoredMoney: restored?.state.money,
       importedMoney: imported?.state.money,
