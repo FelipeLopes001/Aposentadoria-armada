@@ -23,6 +23,16 @@ export class MainHud {
     this.statusText = scene.add.text(24, 111, 'Autosave: aguardando', { fontFamily: 'system-ui', fontSize: '9px', color: '#cbd5b0' }).setScrollFactor(0).setDepth(1001);
   }
 
+  layout(width: number): void {
+    const x = width >= 900 ? width - 260 : 12;
+    this.panel.setPosition(x, 12);
+    this.dateText.setPosition(x + 12, 22);
+    this.healthText.setPosition(x + 12, 48);
+    this.staminaText.setPosition(x + 12, 68);
+    this.moneyText.setPosition(x + 12, 88);
+    this.statusText.setPosition(x + 12, 111);
+  }
+
   update(state: GameState, saveLabel = 'Autosave: aguardando'): void {
     const time = String(state.world.hour).padStart(2, '0') + ':' + String(state.world.minute).padStart(2, '0');
     this.dateText.setText(`Dia ${state.world.day} · ${SEASONS[state.world.season]} · ${time}`);
