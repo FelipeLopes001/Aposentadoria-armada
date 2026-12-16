@@ -86,7 +86,7 @@ pub const fn initialize() -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use super::{DEFAULT_CATCH_UP_LIMIT, DEFAULT_TICK_RATE, GameRuntime};
+    use super::{DEFAULT_CATCH_UP_LIMIT, DEFAULT_TICK_RATE, GameRuntime, initialize};
     use aa_engine_core::EngineState;
     use core::time::Duration;
 
