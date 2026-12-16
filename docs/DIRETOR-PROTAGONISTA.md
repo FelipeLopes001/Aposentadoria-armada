@@ -1,57 +1,126 @@
 # Modo Diretor — protagonista
 
-**Estado:** protótipo técnico aprovado com ressalvas; design final ainda em direção.
+**Estado:** direção física confirmada pelo usuário; proposta visual consolidada para aprovação final antes da especificação executável e da geração.
 
 ## O que o teste comprovou
 
-A execução real do SpriteKiln 0.4.0 concluiu com sucesso e gerou:
-- atlas PNG e JSON;
-- previews de repouso e caminhada em oito direções;
-- mapas normal/emissive e relatório QA.
+A execução real do SpriteKiln 0.4.0 concluiu com sucesso e gerou atlas PNG/JSON, previews de repouso e caminhada em oito direções, mapas normal/emissive e relatório QA.
 
-Workflow: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49717332437  
-Artefato de teste: `sprite-output-3` (temporário, expira após sete dias).
+Workflow de teste: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49717332437
 
-O usuário considerou a base visual boa e aprovou o teste como prova de que a ferramenta atende ao propósito. Isso **não** equivale a aprovar o design final do protagonista.
+O protótipo técnico foi aprovado como prova da ferramenta, com ressalvas: a saída pareceu genérica e com volume um pouco 3D. Isso não equivale à aprovação da arte final. A saída final deve ser lida como sprite 2D pixel art HD e combinar com o cenário.
 
-## Decisões aprovadas
+## Decisões confirmadas pelo usuário
 
-- O protagonista deve começar sem equipamento, armadura, arma ou acessórios.
-- Não incluir barba, chapéu, trigo na boca ou outros adornos na versão-base.
-- Manter uma base limpa e simples, com detalhes reduzidos; características e acessórios poderão ser adicionados em melhoria gráfica futura.
-- A estrutura precisa permitir vestir armaduras e outros equipamentos posteriormente sem redesenhar o corpo-base.
-- A obra permanece um jogo 2D pixel art HD. O resultado atual tem volume/sombreamento que pode parecer 2.5D; a saída final precisa ser julgada como sprite 2D e harmonizar com o cenário.
-- A coerência entre personagem e cenário deve ser construída com câmera, escala de pixels, paleta, iluminação, contorno e nível de detalhe compartilhados. Não há decisão de converter o jogo para 3D.
+### Identidade física
+- Homem adulto, aparência madura, porte atlético moderado; sem exagero heroico.
+- Cabelo castanho-escuro, curto e organizado.
+- Rosto simples e legível em escala de jogo, expressão serena e experiente.
+- Olho esquerdo cego.
+- Cicatriz marcante atravessando a região do olho esquerdo.
+- Outras cicatrizes de batalha nos braços, peito e costas.
 
-## Interpretação técnica proposta (ainda a validar)
+### Roupa cotidiana
+- Jaquetinha jeans.
+- Camiseta com gola quadriculada.
+- Calça jeans padrão.
+- Botas.
+- Chapéu de palha.
+- Talo de trigo na boca.
 
-- Separar corpo-base, roupas, armaduras, capacetes, acessórios, itens de mão e efeitos em camadas/slots independentes.
-- Definir pivôs e pontos de encaixe estáveis por direção e animação.
-- Manter corpo-base sem equipamento visualmente distintivo; roupas cotidianas, se necessárias, serão decididas no briefing.
-- Usar o render procedural como ferramenta para produzir sprites 2D. Ajustar pixelização, clusters, contorno e sombreamento para evitar aparência de miniatura 3D incompatível com o cenário.
-- Desenvolver um kit visual comum de cenário (tiles/props) antes de decidir se o mundo seguirá a mesma abordagem volumétrica do personagem.
+O traje de fazendeiro é o visual cotidiano inicial do protagonista. Ele não deve ser confundido com armadura ou equipamento de combate.
 
-## Campos do briefing ainda pendentes
+## Proposta visual consolidada — aguardando aprovação do documento
 
-Não inventar respostas. Perguntar em rodadas curtas:
-- aparência física: idade aparente, porte, altura relativa, pele, cabelo e rosto;
-- corpo-base: anatomia neutra, roupa cotidiana simples ou corpo em roupa interior de arte (sem equipamento);
-- silhueta e proporções;
-- paleta pessoal;
-- estilo de pixelização: mais plano/2D clássico ou volume suave/2.5D controlado;
-- slots de equipamento e como cada peça cobre/oculta partes do corpo;
-- detalhes distintivos que o usuário quiser adicionar depois.
+### Silhueta e proporções
+Manter a silhueta humana adulta e atlética moderada já confirmada. A jaqueta deve ter corte curto e prático, sem ombreiras, placas ou elementos de armadura. Calça reta de trabalho e botas robustas, mas sem exagero de tamanho. O chapéu de palha deve ser reconhecível pela aba e copa simples, sem ornamentos. O trigo é um acessório independente, pequeno e legível, posicionado no canto da boca sem cobrir a cicatriz ou o olho.
 
-## Critérios de aceite do protagonista
+### Cabeça e cicatriz principal
+- Cabelo castanho-escuro curto, parcialmente visível sob o chapéu.
+- A cicatriz principal cruza a sobrancelha e a região do olho esquerdo, seguindo até a parte superior da bochecha. A direção diagonal exata será resolvida na pixelização para melhor leitura nas vistas frontal e 3/4.
+- O olho esquerdo deve comunicar cegueira permanente: proposta de íris muito desaturada/opaca, em cinza leitoso, com pupila ausente ou quase imperceptível. Não representar sangue, ferida aberta ou dano recente.
+- A cicatriz deve ter textura de pele antiga cicatrizada, não parecer pintura, maquiagem ou risco luminoso.
+- O olho direito permanece normal e é o principal ponto de expressão facial.
 
-1. Design descrito e aprovado pelo usuário no documento diretor.
-2. Corpo-base sem itens proibidos e sem equipamentos embutidos.
-3. Camadas equipáveis independentes, com pontos de encaixe e oclusão consistentes.
-4. Oito direções legíveis e proporções coerentes.
-5. Animações necessárias sem flicker, cortes ou mudança de silhueta involuntária.
-6. Visual lido como sprite 2D pixel art HD e compatível com o kit de cenário aprovado.
-7. PNG/JSON/atlas e pivôs validados; arte aprovada antes de integrar no jogo.
+### Marcas de batalha adicionais
+- Braços: cicatrizes antigas de comprimentos e orientações diferentes, com uma ou duas marcas legíveis no braço exposto. Evitar cobrir toda a pele com ruído de pequenas linhas.
+- Peito: marcas adicionais na pele do tórax. Como a camiseta cobre essa região no traje cotidiano, elas pertencem à camada corporal e só aparecem em versões sem camisa, roupa danificada ou equipamento que deixe a área exposta.
+- Costas: cicatrizes antigas distribuídas na região superior e/ou lateral das costas. Permanecem na camada corporal e são ocultadas pela camiseta e pela jaqueta no traje normal.
+- Não adicionar ferimentos recentes, sangue ou gore. As marcas contam uma história de batalhas passadas e sobrevividas.
 
-## Próxima etapa
+### Roupa, materiais e paleta proposta
+A paleta abaixo é uma proposta de produção, não uma nova regra narrativa:
+- Jaqueta: azul jeans médio, com sombras azul-marinho dessaturadas e realces azul acinzentados. Costuras discretas e poucos pontos de desgaste para preservar leitura em 48 px.
+- Camiseta: base clara quente (creme/off-white); gola ou acabamento quadriculado em pequenos blocos de vermelho queimado, marrom e creme. O padrão deve ser simplificado para não virar ruído.
+- Calça: azul jeans um pouco mais escuro que a jaqueta, com dobras econômicas e costuras discretas.
+- Botas: couro marrom quente, sola mais escura e volume funcional.
+- Chapéu: palha dourada/ocre, com trama sugerida por poucos clusters, não linhas individuais.
+- Trigo: dourado-palha com haste fina e espiga pequena, em contraste suficiente contra o rosto.
+- Pele: rampa quente coerente com a paleta global já aprovada; cicatrizes ligeiramente mais claras ou dessaturadas que a pele ao redor.
 
-Conduzir a primeira rodada do Modo Diretor para completar a aparência física e decidir o que significa exatamente “corpo-base sem equipamento” (por exemplo, roupa simples neutra versus corpo sem roupa visível, evitando detalhes íntimos). Não renderizar uma nova versão final até esses pontos estarem claros.
+### Direção de pixel art
+- Permanecer em 2D pixel art HD, oito direções, com a densidade e câmera globais já aprovadas no projeto.
+- Formas definidas por clusters de pixels, contorno seletivo e sombreamento controlado. Evitar acabamento de miniatura 3D, reflexos plásticos, microtextura e dithering.
+- Priorizar leitura da silhueta e dos detalhes realmente importantes: chapéu, jaqueta jeans, gola quadriculada, botas e cicatriz/olho esquerdo.
+- A cicatriz facial deve permanecer identificável em vistas nas quais o lado esquerdo do rosto esteja visível; não inventar uma cicatriz espelhada no lado direito.
+
+## Camadas e equipamento futuro
+
+Proposta técnica para permitir vestir e remover itens sem redesenhar o protagonista:
+1. Corpo-base: pele, anatomia, cabelo e olho; sem roupa, chapéu ou trigo embutidos.
+2. Marcas de batalha: overlays de cicatrizes presos à superfície do corpo, incluindo rosto/olho, braços, peito e costas.
+3. Camiseta: camada própria, incluindo a gola quadriculada.
+4. Jaqueta jeans: camada própria, com oclusão correta sobre camiseta e corpo.
+5. Calça: camada própria.
+6. Botas: camada própria.
+7. Chapéu: acessório independente com pivô estável.
+8. Trigo: acessório de boca independente, removível.
+9. Futuras camadas: armaduras, capacetes, acessórios e itens de mão em slots separados.
+
+As cicatrizes do peito e das costas não devem ser desenhadas por cima da roupa. A ordem de composição e a oclusão devem permitir que roupa/armadura cubra as marcas e que uma peça removida revele a pele marcada. Definir pivôs por direção e animação para chapéu, trigo e equipamentos.
+
+## Animações e vistas previstas
+
+- Oito direções, com leitura consistente do olho esquerdo e da cicatriz quando visíveis.
+- Repouso e caminhada como primeiras animações a validar.
+- O chapéu deve permanecer preso à cabeça sem saltos entre quadros; o trigo deve acompanhar discretamente o movimento, sem atravessar o rosto.
+- A jaqueta, camiseta, calça e botas devem manter volume e oclusão consistentes durante a caminhada.
+- Não iniciar animações de combate nesta subtarefa; não fazem parte do escopo aprovado para a primeira entrega visual.
+
+## Inclusões
+- Aparência adulta, cabelo castanho-escuro e porte atlético moderado.
+- Olho esquerdo cego e cicatriz facial marcante.
+- Cicatrizes de batalha nos braços, peito e costas.
+- Traje cotidiano completo de fazendeiro conforme descrito.
+- Estrutura modular para ocultar/mostrar roupas, cicatrizes e acessórios.
+
+## Exclusões
+- Barba, bigode ou outros detalhes faciais não solicitados.
+- Armadura, armas, ombreiras ou equipamento de combate embutidos.
+- Cicatrizes adicionais no rosto além da principal, salvo revisão do usuário.
+- Sangue, feridas abertas, gore ou aparência de lesão recente.
+- Ornamentos excessivos no chapéu, jaqueta ou botas.
+- Mudança para 3D ou estilo incompatível com o cenário 2D.
+
+## Critérios objetivos de aceite
+1. A cicatriz e a cegueira do olho esquerdo são legíveis sem close-up e não são confundidas com ferimento recente.
+2. O traje é imediatamente reconhecível como roupa prática de fazendeiro.
+3. Chapéu e trigo são camadas removíveis, não parte do corpo.
+4. Cicatrizes de peito/costas pertencem ao corpo e ficam ocultas corretamente pela roupa.
+5. Jaqueta, camiseta, calça e botas são camadas independentes, preparadas para substituição por equipamentos.
+6. Oito direções mantêm anatomia, roupa, cicatrizes, pivôs e oclusão consistentes.
+7. A saída é lida como 2D pixel art HD e harmoniza com o cenário.
+8. PNG, JSON, atlas, previews e QA são inspecionados antes de integração; a aprovação visual final continua sendo do usuário.
+
+## Plano de produção da subtarefa 2.3
+
+- [x] Pipeline Sprite Studio/SpriteKiln criada e executada com sucesso em teste técnico.
+- [x] Direção física e roupa cotidiana definidas pelo usuário.
+- [~] Consolidar e aprovar este documento diretor.
+- [ ] Atualizar a especificação YAML a partir deste documento aprovado.
+- [ ] Gerar primeiro protótipo restrito pelo workflow Sprite Studio no GitHub Actions.
+- [ ] Inspecionar previews/atlas em escala nativa e escala de jogo; corrigir divergências.
+- [ ] Gerar a versão completa e validar camadas, direções, animações e QA.
+- [ ] Obter aprovação visual do usuário antes de integrar no jogo.
+
+**Gate atual:** nenhuma nova geração foi iniciada. A especificação executável e o workflow de geração aguardam aprovação deste documento diretor.

@@ -50,7 +50,10 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - Direção visual global aprovada pelo usuário e registrada em `spritekiln.toml`.
 - O protótipo foi aprovado com ressalvas: base visual boa, mas deve ser simplificado, sem equipamento/acessórios embutidos, e preparado para armaduras em camadas independentes. A aparência final ainda será definida no [Modo Diretor](DIRETOR-PROTAGONISTA.md).
 - A spec atual permanece um protótipo técnico genérico; não deve ser considerada design final nem ser integrada ao jogo.
-- Próximo: completar briefing diretor, revisar a arquitetura de camadas/equipamentos e gerar uma nova base corporal aprovada. Portanto, 2.3 permanece em andamento.
+- O usuário confirmou aparência adulta, porte atlético moderado, cabelo castanho-escuro e rosto simples/sereno; acrescentou olho esquerdo cego com cicatriz marcante e outras cicatrizes nos braços, peito e costas.
+- O usuário definiu o traje cotidiano: jaquetinha jeans, camiseta com gola quadriculada, calça jeans, botas, chapéu de palha e talo de trigo na boca.
+- O documento diretor consolida a proposta visual, materiais, camadas e critérios de aceite; aguarda aprovação antes da atualização da spec e de qualquer nova geração.
+- Próximo: aprovar/ajustar o documento diretor, derivar a spec YAML e gerar protótipo pelo Sprite Studio/SpriteKiln no GitHub Actions. Portanto, 2.3 permanece em andamento.
 
 ## Limites explícitos do Plano 2
 
