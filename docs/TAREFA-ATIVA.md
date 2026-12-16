@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** Planos 0.1 e 0.2 concluídos; tarefa 0.3.1 concluída com CI verde. Próxima tarefa: 0.3.2 — relógio de simulação e passo fixo.
+**Status:** Planos 0.1 e 0.2 concluídos; tarefas 0.3.1 e 0.3.2 concluídas com CI verde. Próxima tarefa: 0.3.3 — orçamento de catch-up.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -20,26 +20,28 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.3.2 — Relógio de simulação e passo fixo, sem wall clock no core.**
+**0.3.3 — Orçamento de catch-up e política de atraso.**
 
 O Engine CI [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), SHA `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, concluiu com sucesso em todos os gates: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, pacote HTML, smoke Chromium via HTTP e upload de artefato. O artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado. Macroquad foi suspenso por RUSTSEC-2025-0035, sem supressão; Miniquad 0.4.11 é aprovado para continuar a prototipagem, ainda sem renderer 2D completo ou teste físico.
 
 Build HTML5 legado [#49924353914](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353914) e Deploy Pages [#49924353874](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353874) passaram no head `0cdbb0c292b9c206466ba1e507ffd09c81054e4a`. O Engine CI foi executado em commit ancestral de código; comparação Git confirmou que commits posteriores até o head validado alteraram apenas documentação. `main`, GDD, saves, assets-fonte e pipeline Sprite Studio/SpriteKiln permanecem preservados.
 
-**Tarefa 0.3.1 concluída:** `aa_engine_core/src/lib.rs` agora define `EngineConfig` extensível, `EngineState`, `EngineError` e `EngineLifecycle` com transições explícitas e tratamento de falha/encerramento. Cinco testes específicos cobrem estado inicial, sequência normal, transição inválida, limpeza após falha e estado terminal. [CI #49925082593](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49925082593), SHA `adaec845b055b4e6ca2956e3786358e625120985`, passou em todos os gates; smoke WASM HTTP 200, viewport 960×540 redimensionado para 640×720, sem erros JS; artefato de 254.756 bytes.
+**Tarefa 0.3.1 concluída:** `aa_engine_core/src/lib.rs` define `EngineConfig`, `EngineState`, `EngineError` e `EngineLifecycle`. Cinco testes específicos passaram no CI #49925082593.
 
-**Subtarefas da tarefa ativa 0.3.2:**
-- [ ] 0.3.2.1 Definir tipo Tick e semântica do contador independente de FPS.
-- [ ] 0.3.2.2 Definir taxa configurável e validação, sem frequência padrão arbitrária.
-- [ ] 0.3.2.3 Implementar acumulador com duração injetada; sem consultar wall clock.
-- [ ] 0.3.2.4 Calcular ticks devidos sem drift cumulativo de arredondamento.
-- [ ] 0.3.2.5 Testar fronteiras, frações, múltiplos ticks e sequências equivalentes.
-- [ ] 0.3.2.6 Rodar fmt, Clippy, testes, build nativo e WASM.
-- [ ] 0.3.2.7 Revisar API e manter limite de catch-up separado (0.3.3).
+**Tarefa 0.3.2 concluída:** `Tick`, `TickRate`, `SimulationClock`, `TickAdvance` e `ClockError` implementam relógio lógico com taxa configurável, duração injetada e acumulador racional em nanossegundo×frequência. Não consulta wall clock, não define frequência padrão e não aplica limite de catch-up (reservado a 0.3.3). Onze testes do core/workspace passaram no [CI #49925979490](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49925979490), SHA `f8f635e51e302012e9838a858b1f9402c7475dea`; cargo-deny, build nativo/WASM, Chromium e artefato também passaram.
 
-**Arquivos previstos:** módulos de tempo em `engine/crates/aa_engine_core/src/`, testes, Plano 0 e Tarefa ativa.
+**Subtarefas da tarefa ativa 0.3.3:**
+- [ ] 0.3.3.1 Definir semântica de ticks pendentes versus simulados.
+- [ ] 0.3.3.2 Definir limite configurável e validado de ticks por frame, sem default arbitrário.
+- [ ] 0.3.3.3 Implementar consumo limitado e excedente observável.
+- [ ] 0.3.3.4 Definir política para atraso persistente/aba inativa sem descarte silencioso.
+- [ ] 0.3.3.5 Testar atraso, pico, limite, retomada e ausência de perda/duplicação.
+- [ ] 0.3.3.6 Rodar fmt, Clippy, testes, build nativo e WASM.
+- [ ] 0.3.3.7 Revisar teto e determinismo.
 
-**Aceite:** relógio puro e determinístico, sem sleep/clock de SO; ticks inteiros e sem drift acumulado relevante.
+**Arquivos previstos:** contratos de tempo em `engine/crates/aa_engine_core/src/lib.rs` (ou módulo dedicado) e documentação.
+
+**Aceite:** limite de trabalho por frame; ticks excedentes contabilizados; sem perda/duplicação; testes determinísticos.
 
 ## Histórico e aceite da etapa 0.1
 - [x] 0.1.5.1 Registrar fronteiras de crates e dependências permitidas.
