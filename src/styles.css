@@ -83,3 +83,6 @@ canvas { display: block; image-rendering: pixelated; }
 .cooking-note { padding:12px; border:1px solid #8eaa78; border-radius:8px; background:#304b34; color:#e0d5bd; }
 .station-panel ul { padding-left:20px; line-height:1.8; }
 @media (max-width:480px) { .station-panel { padding:12px; max-height:78vh; } .station-recipes { grid-template-columns:1fr; } }
+
+.cooking-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.cooking-actions button { padding:10px 12px; border:1px solid #d2b477; border-radius:8px; background:#59432c; color:#fff0cf; }
