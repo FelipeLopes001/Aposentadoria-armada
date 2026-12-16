@@ -82,11 +82,10 @@ export function convertLegacySaveDataV2(
     return { success: false, reason: 'A versão do jogo precisa ser informada.' };
   }
 
-  const {
-    version: _legacyVersion,
-    updatedAt,
-    ...legacyState
-  } = value;
+  const updatedAt = value.updatedAt;
+  const legacyState = Object.fromEntries(
+    Object.entries(value).filter(([key]) => key !== 'version' && key !== 'updatedAt')
+  );
 
   if (!isGameState(legacyState)) {
     return { success: false, reason: 'O estado legado v2 está incompleto ou contém dados inválidos.' };
@@ -118,6 +117,8 @@ export function convertLegacySaveDataV2(
 
 export function isLegacySaveDataV2(value: unknown): value is LegacySaveDataV2 {
   if (!isRecord(value) || value.version !== 2 || !isValidDate(value.updatedAt)) return false;
-  const { version: _version, updatedAt: _updatedAt, ...state } = value;
+  const state = Object.fromEntries(
+    Object.entries(value).filter(([key]) => key !== 'version' && key !== 'updatedAt')
+  );
   return isGameState(state);
 }
