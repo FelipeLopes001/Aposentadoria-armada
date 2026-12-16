@@ -6,6 +6,10 @@ export class BootScene extends Phaser.Scene {
   constructor() { super('BootScene'); }
 
   create(): void {
+    if (new URLSearchParams(window.location.search).get('scene') === 'foundation') {
+      this.scene.start('FoundationScene');
+      return;
+    }
     const saveService = this.registry.get('saveService') as SaveService | undefined;
     if (!saveService) throw new Error('SaveService não foi composto.');
     void this.openWorld(saveService);
