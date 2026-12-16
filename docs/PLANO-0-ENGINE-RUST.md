@@ -813,14 +813,36 @@ Subtarefas:
 **Objetivo:** impedir espiral de catch-up e separar tempo acumulado, ticks disponíveis e ticks efetivamente processados, sem perder tempo silenciosamente.
 
 Subtarefas:
-- [ ] 0.3.3.1 Revisar a API 0.3.2 e definir semântica explícita de ticks pendentes versus ticks simulados.
-- [ ] 0.3.3.2 Definir limite configurável de ticks processados por frame, obrigatório e validado (sem default arbitrário).
-- [ ] 0.3.3.3 Implementar consumo limitado de ticks pendentes e manter excedente acumulado de forma observável.
-- [ ] 0.3.3.4 Definir política explícita para atraso persistente/aba inativa, sem descartar tempo automaticamente.
-- [ ] 0.3.3.5 Testar atraso curto, pico grande, limite atingido, retomada e ausência de perda/duplicação de ticks.
-- [ ] 0.3.3.6 Rodar fmt, Clippy, testes, build nativo e WASM; registrar SHA/logs.
-- [ ] 0.3.3.7 Revisar que o teto evita loop ilimitado e que a simulação permanece determinística.
+- [x] 0.3.3.1 Revisar a API 0.3.2 e definir semântica explícita de ticks pendentes versus ticks simulados.
+- [x] 0.3.3.2 Definir limite configurável de ticks processados por frame, obrigatório e validado (sem default arbitrário).
+- [x] 0.3.3.3 Implementar consumo limitado de ticks pendentes e manter excedente acumulado de forma observável.
+- [x] 0.3.3.4 Definir política explícita para atraso persistente/aba inativa, sem descartar tempo automaticamente.
+- [x] 0.3.3.5 Testar atraso curto, pico grande, limite atingido, retomada e ausência de perda/duplicação de ticks.
+- [x] 0.3.3.6 Rodar fmt, Clippy, testes, build nativo e WASM; registrar SHA/logs.
+- [x] 0.3.3.7 Revisar que o teto evita loop ilimitado e que a simulação permanece determinística.
 
 **Arquivos previstos:** contratos de tempo em `engine/crates/aa_engine_core/src/lib.rs` (ou módulo `time.rs) e testes; documentação do Plano 0.
 
 **Aceite:** nenhum frame executa número ilimitado de atualizações; ticks excedentes são contabilizados e não perdidos; políticas de pausa/aba inativa documentadas e testadas.
+
+
+**Evidência 0.3.3:** [Engine CI #49926524473](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49926524473), commit `38878a1f9afc77539b45fba5872998f77af8f21b`, conclusão `success`. Doze testes passaram, incluindo limite por frame, preservação de ticks pendentes, orçamento esgotado, retomada em frame seguinte, overflow de pendentes e overflow do contador sem mutação. Fmt, Clippy, testes, build nativo, cargo-deny, WASM, Chromium smoke e artefato passaram. Browser: WASM HTTP 200, viewport 960×540 → 640×720, zero erros JS.
+
+**Política explícita de atraso/aba inativa:** o core não descarta ticks pendentes nem decide visibilidade de aba. Cada frame cria um único `FrameBudget` e todas as chamadas de consumo compartilham esse orçamento. O excedente permanece pendente e é processado em frames seguintes, sem ultrapassar o limite configurado por frame. Ao pausar por perda de foco/aba inativa, o adaptador de plataforma deverá suspender a amostragem de tempo; ao retomar, deve reiniciar sua referência temporal para não injetar o intervalo em que a aplicação ficou suspensa. Essa integração pertence ao ciclo de vida/runtime em 0.3.5/0.8 e será validada ali.
+
+### 0.3.4 — Separação das fases FixedUpdate, Update e Render
+
+**Objetivo:** definir um contrato de frame que execute simulação em passos fixos e apresentação em frequência independente, sem permitir que renderização altere estado autoritativo.
+
+Subtarefas:
+- [ ] 0.3.4.1 Definir contrato de resultado do frame: ticks consumidos, backlog restante e interpolação normalizada.
+- [ ] 0.3.4.2 Separar fase FixedUpdate da fase Update variável e da fase Render; definir ordem sem implementar gameplay.
+- [ ] 0.3.4.3 Definir dados de interpolação somente de apresentação, sem gravar valores interpolados na simulação.
+- [ ] 0.3.4.4 Definir comportamento quando backlog excede o orçamento: render pode continuar com indicador de backlog, mas não altera nem descarta ticks.
+- [ ] 0.3.4.5 Testar ordem de fases, alpha dentro do intervalo permitido e invariância da simulação ao variar frequência de renderização.
+- [ ] 0.3.4.6 Rodar fmt, Clippy, testes, build nativo e WASM.
+- [ ] 0.3.4.7 Revisar fronteiras core/sim/render e registrar evidência.
+
+**Arquivos previstos:** contratos em `aa_engine_core` e integração headless em `aa_engine_sim`; testes.
+
+**Aceite:** simulação só avança em ticks fixos; Update/Render não mudam o tick autoritativo; interpolação limitada e não mutante.
