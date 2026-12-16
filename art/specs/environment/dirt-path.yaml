@@ -4,6 +4,7 @@ name: dirt_path
 kind: prop
 view: topdown
 size: 48
+render: {outline: "none", shading: soft}
 directions: 1
 camera: {pitch: 38, scale: 0.05, center: [0, 0.12, 0]}
 shadow: null
