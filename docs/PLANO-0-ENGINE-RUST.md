@@ -835,14 +835,37 @@ Subtarefas:
 **Objetivo:** definir um contrato de frame que execute simulação em passos fixos e apresentação em frequência independente, sem permitir que renderização altere estado autoritativo.
 
 Subtarefas:
-- [ ] 0.3.4.1 Definir contrato de resultado do frame: ticks consumidos, backlog restante e interpolação normalizada.
-- [ ] 0.3.4.2 Separar fase FixedUpdate da fase Update variável e da fase Render; definir ordem sem implementar gameplay.
-- [ ] 0.3.4.3 Definir dados de interpolação somente de apresentação, sem gravar valores interpolados na simulação.
-- [ ] 0.3.4.4 Definir comportamento quando backlog excede o orçamento: render pode continuar com indicador de backlog, mas não altera nem descarta ticks.
-- [ ] 0.3.4.5 Testar ordem de fases, alpha dentro do intervalo permitido e invariância da simulação ao variar frequência de renderização.
-- [ ] 0.3.4.6 Rodar fmt, Clippy, testes, build nativo e WASM.
-- [ ] 0.3.4.7 Revisar fronteiras core/sim/render e registrar evidência.
+- [x] 0.3.4.1 Definir contrato de resultado do frame: ticks consumidos, backlog restante e interpolação normalizada.
+- [x] 0.3.4.2 Separar fase FixedUpdate da fase Update variável e da fase Render; definir ordem sem implementar gameplay.
+- [x] 0.3.4.3 Definir dados de interpolação somente de apresentação, sem gravar valores interpolados na simulação.
+- [x] 0.3.4.4 Definir comportamento quando backlog excede o orçamento: render pode continuar com indicador de backlog, mas não altera nem descarta ticks.
+- [x] 0.3.4.5 Testar ordem de fases, alpha dentro do intervalo permitido e invariância da simulação ao variar frequência de renderização.
+- [x] 0.3.4.6 Rodar fmt, Clippy, testes, build nativo e WASM.
+- [x] 0.3.4.7 Revisar fronteiras core/sim/render e registrar evidência.
 
 **Arquivos previstos:** contratos em `aa_engine_core` e integração headless em `aa_engine_sim`; testes.
 
 **Aceite:** simulação só avança em ticks fixos; Update/Render não mudam o tick autoritativo; interpolação limitada e não mutante.
+
+
+**Evidência 0.3.4:** [Engine CI #49927157974](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49927157974), SHA `2419ad29dd9c614f057b44d4dd2373fefd527fed`, conclusão `success`. Dezesseis testes passaram, incluindo ordem FixedUpdate → Update → Render, Update/Render sem tick fixo, backlog preservado e alpha de interpolação. Fmt, Clippy, testes, build nativo, cargo-deny, WASM, Chromium smoke e artefato passaram. Build HTML5 #49927158122 e Deploy Pages #49927157988 também passaram no mesmo SHA.
+
+**Limite desta entrega:** `FramePlan` é um contrato/roteiro imutável de fases; ainda não executa callbacks de gameplay nem controla acesso mutável ao mundo. A execução headless e a integração do ciclo de vida serão feitas em 0.3.5. A camada de renderização real permanece na etapa 0.4.
+
+### 0.3.5 — Runtime headless e integração do ciclo de vida
+
+**Objetivo:** compor relógio, orçamento, fases e ciclo de vida em um driver headless controlável por duração injetada, sem janela ou backend.
+
+Subtarefas:
+- [ ] 0.3.5.1 Inspecionar contratos 0.3.1–0.3.4 e dependências atuais de `aa_engine_sim`.
+- [ ] 0.3.5.2 Definir `FrameRunner`/driver em `aa_engine_sim` sem dependência de renderer ou plataforma.
+- [ ] 0.3.5.3 Integrar estado Running/Paused/Stopping: pausado não acumula nem consome tempo de simulação; Update/Render podem continuar conforme plano.
+- [ ] 0.3.5.4 Definir contrato de retomada: adaptador fornece apenas delta desde retomada, sem injetar tempo de aba inativa.
+- [ ] 0.3.5.5 Criar testes headless de start, pause, resume, stop, avanço injetado, orçamento e backlog.
+- [ ] 0.3.5.6 Garantir que o runner não tenha loop interno ilimitado e não consulte wall clock.
+- [ ] 0.3.5.7 Rodar fmt, Clippy, testes, build nativo/WASM e smoke Chromium; registrar evidências.
+- [ ] 0.3.5.8 Revisar fronteiras core/sim/platform e fechar tarefa.
+
+**Arquivos previstos:** `engine/crates/aa_engine_sim/src/lib.rs` e módulos internos se necessários; testes; Plano 0 e Tarefa ativa.
+
+**Aceite:** runtime headless avança somente quando Running, respeita orçamento por frame, preserva backlog, pausa sem catch-up do período inativo e executa fases na ordem contratada.
