@@ -79,3 +79,26 @@
 
 ### Próximo bloqueio
 Definir e aprovar o contrato canônico do estado e a estratégia de migração antes de implementar o repositório definitivo. A quantidade de slots, os gatilhos do autosave e a política de backups não foram presumidos.
+
+
+## 16 de dezembro de 2026 — Plano 2.2: arquitetura nova da experiência jogável
+
+### Decisão aprovada pelo usuário
+- Reconstruir a experiência priorizando autenticidade e implementação nova, com reaproveitamento seletivo apenas do que demonstrar qualidade.
+- Criar uma nova `WorldScene` modular, independente da `FarmScene`.
+- Preservar `FoundationScene` isolada como harness de regressão; não apagar cenas, código legado ou saves.
+
+### Arquitetura registrada
+- Criado `docs/ARQUITETURA-PLANO-2.md` com princípios, responsabilidades, estrutura proposta, fluxo de estado, política de reaproveitamento e critérios técnicos.
+- Reaproveitar `SaveService`, codec, repositório e `GameState` do Plano 1 como fronteira canônica de persistência.
+- Adaptar `GameApplication` e `gameConfig` para compor a nova cena e coordenar inicialização assíncrona.
+- Criar módulos novos para personagem, input, mundo, colisões, interação, HUD, barra rápida e inventário.
+- Não usar `FarmScene` como base; ela permanece apenas como referência auditável. Não reutilizar automaticamente `FoundationInputAdapter` ou `WorldCollisionSystem`.
+- Mapa e atlas antigos só serão reaproveitados após inspeção visual/estrutural independente.
+
+### Atualização de acompanhamento
+- Marcadas 2.1 e 2.2 como concluídas documentalmente; nenhuma implementação de gameplay foi iniciada nesta subtarefa.
+- Próxima subtarefa: 2.3 — arte original do protagonista.
+- Nenhum código de runtime, asset binário, save ou configuração de produção foi alterado nesta entrega.
+- Nenhum teste/build foi declarado ou necessário para esta mudança exclusivamente documental; a validação desta subtarefa é a revisão dos documentos e consistência do checklist.
+
