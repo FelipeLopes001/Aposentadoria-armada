@@ -74,7 +74,12 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 
 
 
-### Evidência E2E aprovada — 16/12/2026
+### Produção de arte aprovada — 16/12/2026
+- Documento [DIRETOR-FAZENDA-INICIAL.md](DIRETOR-FAZENDA-INICIAL.md) aprovado pelo usuário.
+- Specs em `art/specs/environment/`: grass_tile, grass_variant, dirt_path, fence_section, gate_section, cabin_body, cabin_roof, farm_tree, pine_tree, apple_tree, farm_well, farm_mailbox, farm_workbench e farm_pickup.
+- Workflow [49808147075](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49808147075) executa geração em lote. Nenhum sprite será copiado para o runtime até inspeção visual e QA dos outputs.
+
+## Evidência E2E aprovada — 16/12/2026
 - Workflow [49726917853](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726917853) terminou com sucesso: typecheck, testes unitários/persistência, build de produção e **10/10 testes E2E**.
 - Workflow [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951) também terminou com sucesso após adicionar persistência de posição após reload e carregar atlas por caminho relativo ao deployment base.
 - Coberturas: harness FoundationScene, persistência do Plano 1, movimento e animações cardinal/diagonal, portão e cerca, HUD, inventário, bloqueio de atalhos com campo de texto focado, seleção/persistência da ferramenta e viewport retrato/paisagem com toque.
