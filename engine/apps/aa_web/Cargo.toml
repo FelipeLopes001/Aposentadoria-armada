@@ -9,3 +9,5 @@ publish.workspace = true
 aa_engine_platform = { version = "0.1.0", path = "../../crates/aa_engine_platform" }
 aa_game = { version = "0.1.0", path = "../../crates/aa_game" }
 miniquad = "=0.4.11"
+
+web-time = "=1.1.0"

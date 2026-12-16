@@ -1,7 +1,6 @@
 use std::time::Duration;
 
-#[cfg(not(target_arch = "wasm32"))]
-use std::time::Instant;
+use web_time::Instant;
 
 use aa_engine_platform::FrameTimeTracker;
 use aa_game::GameRuntime;
@@ -13,25 +12,12 @@ struct EngineShell {
     context: GlContext,
     runtime: GameRuntime,
     frame_time: FrameTimeTracker,
-    #[cfg(not(target_arch = "wasm32"))]
     time_origin: Instant,
 }
 
 impl EngineShell {
     fn monotonic_now(&self) -> Duration {
-        #[cfg(target_arch = "wasm32")]
-        {
-            let seconds = miniquad::date::now();
-            if seconds.is_finite() && seconds > 0.0 {
-                Duration::from_secs_f64(seconds)
-            } else {
-                Duration::ZERO
-            }
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.time_origin.elapsed()
-        }
+        self.time_origin.elapsed()
     }
 }
 
@@ -65,7 +51,6 @@ fn main() {
                 context: GlContext::new(),
                 runtime: GameRuntime::new().expect("valid default engine configuration"),
                 frame_time: FrameTimeTracker::new(SUSPEND_GAP),
-                #[cfg(not(target_arch = "wasm32"))]
                 time_origin: Instant::now(),
             })
         },
