@@ -22,13 +22,19 @@ export class FarmEnvironmentView {
     }
   }
 
-  create(): void {
+  create(): number {
+    for (const asset of ENVIRONMENT_ASSETS) {
+      if (!this.scene.textures.exists(asset) || !this.scene.textures.get(asset).has('idle_s_0')) {
+        throw new Error(`Sprite de ambiente ausente ou sem frame idle_s_0: ${asset}`);
+      }
+    }
     this.drawGround();
     this.drawEntrancePath();
     this.drawFence();
     this.drawCabin();
     this.drawVegetation();
     this.drawProps();
+    return ENVIRONMENT_ASSETS.length;
   }
 
   destroy(): void {
