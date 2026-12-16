@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
 import type { FoundationPersistenceService } from '../application/foundation/FoundationPersistenceService';
+import type { SaveService } from '../application/save/SaveService';
 import { BootScene } from '../scenes/BootScene';
 import { FoundationScene } from '../scenes/FoundationScene';
 
 export function createGameConfig(
   parent: HTMLElement,
-  persistence: FoundationPersistenceService
+  persistence: FoundationPersistenceService,
+  saveService: SaveService
 ): Phaser.Types.Core.GameConfig {
   return {
     type: Phaser.AUTO,
@@ -17,6 +19,7 @@ export function createGameConfig(
     callbacks: {
       preBoot: game => {
         game.registry.set('foundationPersistence', persistence);
+        game.registry.set('saveService', saveService);
       }
     },
     scale: {

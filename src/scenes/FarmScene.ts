@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
-import { SaveSystem, type SaveData } from '../systems/SaveSystem';
+import type { GameState } from '../domain/save/GameState';
+import { createDefaultGameState } from '../domain/save/createDefaultGameState';
+import type { SaveService } from '../application/save/SaveService';
 import { TOOLS, type ToolId } from '../data/tools';
 import { WorldCollisionSystem } from '../systems/WorldCollisionSystem';
 import { TILE_SIZE as TILE, WORLD_WIDTH, WORLD_HEIGHT, FARM, CABIN, TREE_POSITIONS } from '../world/FarmMap';
@@ -27,7 +29,7 @@ export class FarmScene extends Phaser.Scene {
   private facing: Facing = 'down';
   private selectedTool: ToolId = 'hand';
   private day = 1;
-  private season: SaveData['world']['season'] = 'spring';
+  private season: GameState['world']['season'] = 'spring';
   private hour = 7;
   private minute = 0;
   private clockAccumulator = 0;
@@ -44,6 +46,8 @@ export class FarmScene extends Phaser.Scene {
   private moveTarget: { x: number; y: number } | null = null;
   private lastSave = 0;
   private obstacles!: WorldCollisionSystem;
+  private saveService!: SaveService;
+  private saveReady = false;
 
   constructor() { super('FarmScene'); }
 
@@ -60,8 +64,8 @@ export class FarmScene extends Phaser.Scene {
     this.createWorldCollisions();
     this.createHud();
     this.setupInput();
-    this.loadGame();
-    this.drawGarden();
+    this.saveService = this.registry.get('saveService') as SaveService;
+    void this.loadGame();
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.cameras.main.setZoom(Math.min(1.25, Math.max(0.82, this.scale.width / 1050)));
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH * TILE, WORLD_HEIGHT * TILE);
@@ -71,6 +75,7 @@ export class FarmScene extends Phaser.Scene {
       this.layoutHud();
     });
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (!this.saveReady) return;
       const worldX = pointer.worldX;
       const worldY = pointer.worldY;
       const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, worldX, worldY);
@@ -88,7 +93,7 @@ export class FarmScene extends Phaser.Scene {
         this.moveTarget = { x: worldX, y: worldY };
       }
     });
-    this.events.on(Phaser.Scenes.Events.RESUME, () => { this.loadGame(); this.drawGarden(); this.collectForestLoot(); });
+    this.events.on(Phaser.Scenes.Events.RESUME, () => { void this.loadGame().then(() => this.collectForestLoot()); });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.saveGame());
     this.showHint('Bem-vindo à fazenda. Toque no chão para andar e aproxime-se da porta para entrar.');
   }
@@ -312,6 +317,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    if (!this.saveReady) return;
     this.movePlayer();
     this.clockAccumulator += delta;
     if (this.clockAccumulator >= 3000) {
@@ -566,54 +572,57 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private saveGame(): void {
-    if (!this.player) return;
-    const previous = SaveSystem.load();
-    const data: SaveData = {
-      version: 2,
-      player: {
-        ...(previous?.player ?? { x: this.player.x, y: this.player.y, facing: this.facing, health: 100, stamina: 100 }),
-        x: this.player.x, y: this.player.y, facing: this.facing
-      },
-      world: {
-        ...(previous?.world ?? { day: this.day, season: this.season, hour: this.hour, minute: this.minute, weather: 'sunny' as const }),
-        day: this.day, season: this.season, hour: this.hour, minute: this.minute
-      },
-      farm: { tilled: [...this.tilled], watered: [...this.watered], crops: { ...this.crops } },
-      selectedTool: this.selectedTool,
-      inventory: { ...(previous?.inventory ?? {}), ...this.inventory },
-      money: this.money,
-      vehicle: {
-        ...(previous?.vehicle ?? { x: 36 * TILE, y: 11 * TILE, fuel: 100, upgrades: [] }),
-        x: this.truck?.x ?? 36 * TILE, y: this.truck?.y ?? 11 * TILE, fuel: this.fuel
-      },
-      skills: previous?.skills ?? {},
-      house: previous?.house ?? { stage: 1, unlockedRooms: ['main'], storage: {} },
-      animals: previous?.animals ?? [],
-      creatures: previous?.creatures ?? [],
-      spirits: previous?.spirits ?? [],
-      updatedAt: new Date().toISOString()
-    };
-    SaveSystem.write(data);
+    if (!this.player || !this.saveReady || !this.saveService) return;
+    void this.saveService.update(1, previous => {
+      const base = previous ?? createDefaultGameState();
+      return {
+        ...base,
+        player: { ...base.player, x: this.player.x, y: this.player.y, facing: this.facing },
+        world: { ...base.world, day: this.day, season: this.season, hour: this.hour, minute: this.minute },
+        farm: { tilled: [...this.tilled], watered: [...this.watered], crops: { ...this.crops } },
+        selectedTool: this.selectedTool,
+        inventory: { ...base.inventory, ...this.inventory },
+        money: this.money,
+        vehicle: {
+          ...base.vehicle, x: this.truck?.x ?? 36 * TILE,
+          y: this.truck?.y ?? 11 * TILE, fuel: this.fuel
+        }
+      };
+    }).catch(error => {
+      this.showHint('Falha ao salvar: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
+    });
   }
 
-  private loadGame(): void {
-    const data = SaveSystem.load();
-    if (!data) { this.showHint('Novo jogo. F5 salva seu progresso.'); return; }
-    this.player.setPosition(data.player.x, data.player.y);
-    this.facing = data.player.facing;
-    this.day = data.world.day;
-    this.season = data.world.season;
-    this.hour = data.world.hour;
-    this.minute = data.world.minute;
-    this.selectedTool = TOOLS.some(tool => tool.id === data.selectedTool) ? data.selectedTool as ToolId : 'hand';
-    this.tilled = new Set(data.farm.tilled);
-    this.watered = new Set(data.farm.watered);
-    this.crops = data.farm.crops;
-    this.inventory = data.inventory;
-    this.money = data.money;
-    this.truck?.setPosition(data.vehicle.x, data.vehicle.y);
-    this.fuel = data.vehicle.fuel;
-    this.updateClock();
-    this.showHint('Seu progresso foi restaurado.');
+  private async loadGame(): Promise<void> {
+    try {
+      const envelope = await this.saveService.load(1);
+      const data = envelope?.state;
+      if (!data) {
+        this.saveReady = true;
+        this.drawGarden();
+        this.showHint('Novo jogo. F5 salva seu progresso.');
+        return;
+      }
+      this.player.setPosition(data.player.x, data.player.y);
+      this.facing = data.player.facing;
+      this.day = data.world.day;
+      this.season = data.world.season;
+      this.hour = data.world.hour;
+      this.minute = data.world.minute;
+      this.selectedTool = TOOLS.some(tool => tool.id === data.selectedTool) ? data.selectedTool as ToolId : 'hand';
+      this.tilled = new Set(data.farm.tilled);
+      this.watered = new Set(data.farm.watered);
+      this.crops = data.farm.crops;
+      this.inventory = data.inventory;
+      this.money = data.money;
+      this.truck?.setPosition(data.vehicle.x, data.vehicle.y);
+      this.fuel = data.vehicle.fuel;
+      this.saveReady = true;
+      this.updateClock();
+      this.drawGarden();
+      this.showHint('Seu progresso foi restaurado.');
+    } catch (error) {
+      this.showHint('Não foi possível carregar o salvamento: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
+    }
   }
 }
