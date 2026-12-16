@@ -156,7 +156,7 @@ Aceite: decisões documentadas e spike que compile/execute nas plataformas-alvo,
 - 0.2.7 Revisar gates, proteger workflows legados e fechar aceite.
 Aceite: pipeline reproduzível com builds e testes verdes; nenhum passo depende de máquina local não documentada.
 
-### 0.3 — Núcleo e runtime <badge>concluído</badge>
+### 0.3 — Núcleo e runtime (concluído)
 - 0.3.1 Contratos de configuração, erros e ciclo de vida.
 - 0.3.2 Relógio lógico e acumulador de passo fixo.
 - 0.3.3 Orçamento limitado de catch-up e backlog observável.
@@ -883,15 +883,15 @@ Subtarefas:
 - [x] 0.3.6.1 Inspecionar entrypoints desktop/web e APIs Miniquad de update, draw, foco, resize e tempo monotônico.
 - [x] 0.3.6.2 Definir interface de aplicação/host em `aa_game` ou `aa_engine_platform`, sem vazar tipos Miniquad para core/sim.
 - [x] 0.3.6.3 Adaptar o host para injetar delta monotônico no FrameRunner, sem wall clock no core.
-- [x] 0.3.6.4 Conectar lifecycle Running/Paused a eventos de foco/aba quando disponíveis; ao retomar, reiniciar baseline temporal.
-- [x] 0.3.6.5 Manter draw/render fora da simulação autoritativa e usar FramePlan como contrato de execução.
+- [x] 0.3.6.4 Implementar fallback de suspensão por gap ≥1s e reestabelecer baseline; registrar a ausência de evento uniforme de foco/visibilidade no host usado.
+- [x] 0.3.6.5 Manter draw fora da simulação; expor FramePlan pelo GameRuntime para a futura execução de sistemas, sem inventar callbacks de gameplay.
 - [x] 0.3.6.6 Criar testes headless do adaptador de host e validar desktop/WASM.
 - [x] 0.3.6.7 Rodar fmt, Clippy, testes, build nativo, WASM e Chromium; registrar evidências.
 - [x] 0.3.6.8 Confirmar workflows legados e fechar a integração.
 
 **Arquivos previstos:** `engine/apps/aa_desktop/src/main.rs`, `engine/apps/aa_web/src/main.rs`, `engine/crates/aa_game/src/lib.rs`, adaptadores em `aa_engine_platform` e testes.
 
-**Aceite:** ambos hosts usam o mesmo contrato de frame; core/sim não dependem de Miniquad; pausa/foco não geram catch-up artificial; draw não avança simulação.
+**Aceite:** ambos hosts usam o mesmo contrato de frame; core/sim não dependem de Miniquad; intervalos longos de suspensão não geram catch-up artificial; draw não avança simulação.
 
 
 **Evidência 0.3.6:** [Engine CI #49934498037](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49934498037), SHA `bc3945b2a37170392080f0705365ce6c00781c4a`, conclusão `success`. Trinta testes passaram (16 core, 5 simulação, 5 plataforma e 4 composição do jogo). Fmt, Clippy, build nativo, cargo-deny, WASM, pacote web, patch do relógio do loader e smoke Chromium passaram. O smoke confirmou WASM HTTP 200, canvas 960×540, resize 640×720 e zero erros JS. Build HTML5 [#49934498032](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49934498032) e Deploy Pages [#49934498060](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49934498060) também passaram no mesmo SHA.

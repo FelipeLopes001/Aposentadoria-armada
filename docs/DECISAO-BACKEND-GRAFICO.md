@@ -26,6 +26,8 @@ Miniquad 0.4.11 declara suporte a Windows, Linux, macOS, iOS, Android e WASM/Web
 
 ## Protótipo Miniquad iniciado
 
+**Nota cronológica:** os itens desta seção registram o estado no início do spike; os gates e resultados posteriores estão no fechamento de validação ao final deste documento.
+
 Para testar a alternativa de menor complexidade sem tocar no jogo legado:
 - Os manifests de `aa_desktop` e `aa_web` foram alterados de Macroquad 0.4.16 para Miniquad 0.4.11.
 - Os dois pontos de entrada agora usam `miniquad::start`, `EventHandler` e `GlContext`; a cena é apenas uma tela de cor sólida, sem gameplay.
@@ -35,7 +37,7 @@ Para testar a alternativa de menor complexidade sem tocar no jogo legado:
 
 ## Recomendação técnica
 
-**Miniquad direto é o primeiro candidato a validar**, pois mantém WebGL1 e suporte mobile declarados, evita a dependência Macroquad com o advisory conhecido e deixa o renderer 2D sob controle da engine. Não está aprovado para produção até todos os gates passarem. Se Miniquad falhar em segurança, build ou execução, o próximo protótipo será wgpu; não se deve ignorar advisories.
+**Miniquad direto foi validado como backend de prototipagem**, pois mantém WebGL1 e suporte mobile declarados, evita a dependência Macroquad com o advisory conhecido e deixa o renderer 2D sob controle da engine. Isso não é aprovação de release final: renderer 2D, desempenho e teste físico ainda precisam ser concluídos. Se Miniquad falhar em segurança, build ou execução em etapas posteriores, o próximo protótipo será wgpu; não se deve ignorar advisories.
 
 ## Gates obrigatórios para aceitar Miniquad
 
@@ -65,3 +67,15 @@ Até a evidência desses gates, não declarar backend aprovado, não publicar re
 - Deploy GitHub Pages: [#49924353874](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353874) — `success`.
 - Ambos no head documental `0cdbb0c292b9c206466ba1e507ffd09c81054e4a`; o Engine CI validou o SHA ancestral `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`. A comparação Git mostrou que os commits posteriores tocaram apenas documentação.
 - Resultado: backend Miniquad 0.4.11 aprovado para seguir prototipagem; etapa 0.2 concluída. Não há renderer 2D nem gameplay ainda. Teste nativo com display e teste físico em aparelho seguem como limitações.
+
+
+## Validação atual do runtime e relógio — 16/12/2026
+
+- [Engine CI #49934498037](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49934498037), SHA `bc3945b2a37170392080f0705365ce6c00781c4a`: success em fmt, Clippy, 30 testes, build nativo, cargo-deny, WASM e smoke Chromium. O smoke confirmou canvas 960×540, resize 640×720, WASM HTTP 200 e zero erros JS.
+- O loader Miniquad distribuído no pacote web recebe um patch controlado no CI: a função de tempo importada passa de `Date.now()` para `performance.now()`. O passo falha de forma explícita se a expressão esperada não existir exatamente uma vez.
+- O desktop injeta `std::time::Instant`; o host WASM injeta o tempo monotônico fornecido pelo import Miniquad corrigido. O core não consulta relógio.
+- O adaptador descarta delta igual ou superior a 1 segundo como heurística de retorno de suspensão. Isso evita catch-up artificial, mas não equivale a um evento de foco/visibilidade nativo em todas as plataformas.
+- Build HTML5 [#49934498032](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49934498032) e Deploy Pages [#49934498060](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49934498060) passaram no mesmo SHA.
+- `engine/Cargo.lock` foi versionado após extração do artefato validado. Macroquad continua suspenso por RUSTSEC-2025-0035, sem supressão.
+
+**Limites:** renderer 2D real, execução desktop com display, input funcional, gameplay e teste físico em aparelho ainda não foram validados. Miniquad segue aprovado para a próxima fase de prototipagem, não para release final.
