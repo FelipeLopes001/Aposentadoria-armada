@@ -1,0 +1,68 @@
+# Modo Diretor — Ambiente inicial da fazenda
+
+**Status:** proposta visual documentada; ainda não convertida em spec nem gerada.  
+**Escopo:** apresentação visual do mapa inicial do Plano 2. Não altera mecânicas.
+
+## Objetivo visual
+
+Transformar a área de teste em uma fazenda inicial legível, acolhedora e coerente com o protagonista aprovado. A câmera permanece top-down 3/4, sem perspectiva isométrica rígida. A leitura deve funcionar em desktop e em telas móveis pequenas.
+
+## Geometria já definida (não inventar layout)
+
+A fonte de verdade espacial é `src/world/FarmMap.ts`:
+- Mundo: 52×36 tiles de 32 px.
+- Limites da propriedade: x=5..47 e y=5..30.
+- Portão: abertura entre x=24 e x=28 no lado sul.
+- Cabana: x=10..19 e y=9..17, porta em x=14.5/y=17.
+- Árvores: posições já registradas em `TREE_POSITIONS`.
+- Outros pontos existentes no legado auditado: caminhonete, poço, caixa de correio e bancada. A posição e a presença só serão mantidas se continuarem coerentes com o mapa aprovado; não ganham funções nesta etapa.
+
+## Direção visual proposta
+
+- **Linguagem:** pixel art HD original, top-down 3/4, sem dithering, contorno seletivo, shading suave e luz superior-esquerda, alinhada ao protagonista.
+- **Paleta:** verdes naturais em rampas curtas; terra ocre/marrom; madeira castanha; telhado terracota; pedra cinza quente; água azul-esverdeada; detalhes dourados discretos.
+- **Terreno:** variações pequenas de grama, manchas de solo, pequenas flores e bordas naturais. Evitar ruído repetitivo e padrões em tabuleiro.
+- **Caminho:** terra batida clara com bordas irregulares e transições suaves para grama; largura compatível com a grade de 32 px.
+- **Cerca/portão:** madeira envelhecida, postes e travessas consistentes; portão deve ser visualmente distinto sem criar animação ou mecânica.
+- **Cabana:** volume simples de madeira, telhado terracota, base/sombra, janelas e porta legíveis; proporção coerente com a footprint existente.
+- **Árvores:** silhuetas distintas por espécie já registrada, copa em clusters, tronco/pivô no ponto de contato e sombra projetada consistente.
+- **Objetos:** poço, caixa de correio, bancada e caminhonete devem ser props independentes, com dimensões e pivôs definidos. Não incluir texto decorativo ilegível.
+
+## Escala, camadas e pivôs
+
+- Tiles base: 32×32 px.
+- Props pequenos: 32×32 ou 64×64 px conforme silhueta.
+- Cabana e caminhonete: atlas/peças maiores, sem reduzir para caber artificialmente em um tile.
+- Ground fica na camada inferior; caminhos/solo acima; objetos e personagem ordenados por posição Y; copas e telhado podem precisar de camada superior para oclusão.
+- Colisões permanecem em `FarmCollisionLayer`, independentes dos pixels visuais.
+- O protagonista conserva seu frame 64×64 e pivô de chão exportado.
+
+## Inclusões
+
+- Terreno e variações de grama.
+- Caminho de entrada e transições.
+- Cerca e portão.
+- Cabana externa.
+- Árvores definidas no mapa.
+- Props já presentes na composição espacial aprovada, caso a inspeção confirme escala/posição.
+
+## Exclusões
+
+- Plantio, crescimento, colheita, animais, NPCs, monstros, efeitos de combate, clima dinâmico, interior da casa e qualquer ação funcional de veículo/poço/correio/bancada.
+- Não criar novos locais, atalhos, saídas, árvores ou objetos com colisão sem decisão no GDD.
+- Não desenhar equipamento sobre o protagonista nem alterar o atlas aprovado.
+
+## Critérios objetivos de QA
+
+1. Transparência correta nos props; sem fundo sólido acidental.
+2. Pivô e sombra coerentes com o ponto de contato.
+3. Tiles conectam sem emendas ou padrões óbvios.
+4. Cerca/portão e paredes da cabana alinham com as coordenadas de colisão existentes.
+5. Silhuetas permanecem distinguíveis em escala 1× e em zoom mobile.
+6. Paleta e iluminação combinam com o protagonista.
+7. Sprites e metadados passam pelo SpriteKiln; inspecionar previews e exports antes de publicar.
+8. A cena não contém retângulos geométricos temporários após a integração final.
+
+## Gate antes de geração
+
+Esta direção precisa ser revisada antes de criar a spec executável e executar SpriteKiln. Depois da aprovação, dividir a produção em: (1) tiles de terreno/caminho; (2) cerca/portão; (3) cabana; (4) vegetação; (5) props individuais. Cada conjunto terá sua própria spec, workflow e QA; não gerar um atlas monolítico sem relação.
