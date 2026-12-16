@@ -279,7 +279,7 @@ export class FarmScene extends Phaser.Scene {
       '"><span>' + tool.icon + '</span><small>' + (index + 1) + '</small></button>'
     ).join('');
     return '<div class="game-toolbar"><div class="tool-slots">' + slots +
-      '</div><button class="interact-slot" data-action="interact"><span>↵</span><small>Usar</small></button></div>';
+      '</div><button class="interact-slot" data-action="interact"><span>↵</span><small>Usar</small></button><button class="interact-slot" data-action="inventory"><span>▣</span><small>Bolsa</small></button></div>';
   }
 
   private bindQuickbar(): void {
