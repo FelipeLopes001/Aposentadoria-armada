@@ -161,3 +161,10 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - Workflow 49721484549 concluiu com sucesso; QA ok=true, zero erros. Os avisos remanescentes são margens de 1 px e oclusão esperada em vistas que não mostram o rosto/antebraço.
 - A inspeção ampliada mostrou que o padrão da gola ainda parecia um patch central no peito, não uma gola quadriculada; a cicatriz do antebraço permanecia sutil.
 - Quarta iteração: deslocar e reduzir os quadrados da gola para a base do pescoço e reforçar as cicatrizes no antebraço em duas marcas curtas.
+
+
+### Iteração visual 4 — artefato sprite-output-10
+- Workflow 49721755898 concluiu com sucesso; QA ok=true, zero erros.
+- A gola quadriculada foi movida e reduzida para a base do pescoço; a inspeção mostra um colarinho discreto, em vez do patch maior no centro do peito.
+- As cicatrizes do antebraço aparecem na camada corporal, mas o tom claro escolhido ainda se confundia com reflexos de luz. A cicatriz facial também merece contraste maior.
+- Quinta iteração: escurecer a rampa de cicatriz (face e braços) para destacar as marcas sem recorrer a ferida aberta ou gore.
