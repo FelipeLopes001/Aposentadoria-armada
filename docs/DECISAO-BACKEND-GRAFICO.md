@@ -56,4 +56,12 @@ Até a evidência desses gates, não declarar backend aprovado, não publicar re
 - [Run 49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119): disparado para o commit `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`; estava pendente na última consulta. O run intermediário #49922696437 ainda estava em execução, portanto não existe resultado final verificável para o commit mais recente.
 - Tentativa de clonar e executar localmente não foi possível porque o ambiente de execução não resolveu `github.com`; não foi apresentada como teste.
 
-**Resultado:** Miniquad 0.4.11 aprovado para continuar a prototipagem. Não é aprovação de release final: o renderer 2D ainda não existe, o runner não executou janela nativa com display e falta teste físico em aparelho. Nenhum advisory foi ignorado. Build HTML5 legado no commit documental mais recente passou (#49923467683); Deploy Pages #49923467672 ainda estava em execução na última consulta. A comparação Git confirmou que os dois commits documentais após o SHA do Engine CI alteraram somente `docs/DECISAO-BACKEND-GRAFICO.md` e `docs/TAREFA-ATIVA.md`.
+**Resultado:** Miniquad 0.4.11 aprovado para continuar a prototipagem. Não é aprovação de release final: o renderer 2D ainda não existe, o runner não executou janela nativa com display e falta teste físico em aparelho. Nenhum advisory foi ignorado. Build HTML5 legado [#49924353914](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353914) e Deploy Pages [#49924353874](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353874) concluíram com `success` no head `0cdbb0c292b9c206466ba1e507ffd09c81054e4a`. A comparação Git confirmou que os dois commits documentais após o SHA do Engine CI alteraram somente `docs/DECISAO-BACKEND-GRAFICO.md` e `docs/TAREFA-ATIVA.md`.
+
+
+## Fechamento do gate legado — 16/12/2026
+
+- Build HTML5: [#49924353914](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353914) — `success`.
+- Deploy GitHub Pages: [#49924353874](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353874) — `success`.
+- Ambos no head documental `0cdbb0c292b9c206466ba1e507ffd09c81054e4a`; o Engine CI validou o SHA ancestral `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`. A comparação Git mostrou que os commits posteriores tocaram apenas documentação.
+- Resultado: backend Miniquad 0.4.11 aprovado para seguir prototipagem; etapa 0.2 concluída. Não há renderer 2D nem gameplay ainda. Teste nativo com display e teste físico em aparelho seguem como limitações.
