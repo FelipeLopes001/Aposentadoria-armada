@@ -1,19 +1,14 @@
 import Phaser from 'phaser';
-import {
-  FoundationSaveRepository,
-  type FoundationSnapshot
-} from '../platform/persistence/FoundationSaveRepository';
-
-type DirectionKeys = Record<string, Phaser.Input.Keyboard.Key>;
+import { FoundationPersistenceService } from '../application/foundation/FoundationPersistenceService';
+import type { FoundationSnapshot } from '../infrastructure/persistence/IndexedDbFoundationSaveRepository';
+import { FoundationInputAdapter } from '../platform/input/FoundationInputAdapter';
 
 export class FoundationScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Rectangle;
   private playerBody!: Phaser.Physics.Arcade.Body;
-  private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
-  private keys: DirectionKeys = {};
-  private moveTarget: { x: number; y: number } | null = null;
+  private inputAdapter!: FoundationInputAdapter;
+  private persistence!: FoundationPersistenceService;
   private selectedTool = 1;
-  private readonly saveRepository = new FoundationSaveRepository();
   private ui!: Phaser.GameObjects.DOMElement;
   private interactionPoint!: Phaser.GameObjects.Rectangle;
   private staticWalls: Phaser.GameObjects.Rectangle[] = [];
@@ -24,6 +19,9 @@ export class FoundationScene extends Phaser.Scene {
   }
 
   create(): void {
+    const persistence = this.registry.get('foundationPersistence') as FoundationPersistenceService | undefined;
+    if (!persistence) throw new Error('Serviço de persistência da fundação não foi composto.');
+    this.persistence = persistence;
     this.cameras.main.setBackgroundColor('#17251d');
     this.physics.world.setBounds(0, 0, 1280, 720);
     this.drawTestWorld();
@@ -134,19 +132,7 @@ export class FoundationScene extends Phaser.Scene {
   }
 
   private setupInput(): void {
-    const keyboard = this.input.keyboard;
-    if (keyboard) {
-      this.cursors = keyboard.createCursorKeys();
-      this.keys = keyboard.addKeys(
-        'W,A,S,D,E,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE'
-      ) as DirectionKeys;
-    }
-    this.input.on('pointerdown', this.handlePointer, this);
-  }
-
-  private handlePointer(pointer: Phaser.Input.Pointer): void {
-    if (pointer.y < 112 || pointer.y > this.scale.height - 24) return;
-    this.moveTarget = { x: pointer.worldX, y: pointer.worldY };
+    this.inputAdapter = new FoundationInputAdapter(this);
   }
 
   private handleResize(): void {
@@ -154,33 +140,10 @@ export class FoundationScene extends Phaser.Scene {
   }
 
   update(): void {
-    const keyboardX =
-      (this.cursors?.left.isDown || this.keys.A?.isDown ? -1 : 0) +
-      (this.cursors?.right.isDown || this.keys.D?.isDown ? 1 : 0);
-    const keyboardY =
-      (this.cursors?.up.isDown || this.keys.W?.isDown ? -1 : 0) +
-      (this.cursors?.down.isDown || this.keys.S?.isDown ? 1 : 0);
-
-    let x = keyboardX;
-    let y = keyboardY;
-    if (x !== 0 || y !== 0) {
-      this.moveTarget = null;
-    } else if (this.moveTarget) {
-      const dx = this.moveTarget.x - this.player.x;
-      const dy = this.moveTarget.y - this.player.y;
-      const distance = Math.hypot(dx, dy);
-      if (distance < 8) this.moveTarget = null;
-      else {
-        x = dx / distance;
-        y = dy / distance;
-      }
-    }
-
-    if (x !== 0 && y !== 0) {
-      x *= Math.SQRT1_2;
-      y *= Math.SQRT1_2;
-    }
-    this.playerBody.setVelocity(x * this.speed, y * this.speed);
+    const input = this.inputAdapter.readFrame(this.player.x, this.player.y);
+    this.playerBody.setVelocity(input.x * this.speed, input.y * this.speed);
+    if (input.interact) this.interact();
+    if (input.selectedTool !== null) this.selectTool(input.selectedTool);
 
     const hudNode = this.ui?.node.querySelector<HTMLElement>('[data-testid="foundation-hud"]');
     if (hudNode) {
@@ -225,7 +188,7 @@ export class FoundationScene extends Phaser.Scene {
 
   private async save(): Promise<void> {
     try {
-      await this.saveRepository.save(this.snapshot());
+      await this.persistence.save(this.snapshot());
       this.setStatus('Salvamento de teste concluído no IndexedDB.');
     } catch (error) {
       this.setStatus(error instanceof Error ? error.message : 'Falha ao salvar.');
@@ -234,14 +197,14 @@ export class FoundationScene extends Phaser.Scene {
 
   private async loadSnapshot(): Promise<void> {
     try {
-      const snapshot = await this.saveRepository.load();
+      const snapshot = await this.persistence.load();
       if (!snapshot) {
         this.setStatus('Nenhum salvamento de teste encontrado.');
         return;
       }
       this.player.setPosition(snapshot.player.x, snapshot.player.y);
       this.playerBody.setVelocity(0, 0);
-      this.moveTarget = null;
+      this.inputAdapter.clearTarget();
       this.selectTool(snapshot.selectedTool);
       this.setStatus('Salvamento de teste carregado do IndexedDB.');
     } catch (error) {
@@ -256,6 +219,6 @@ export class FoundationScene extends Phaser.Scene {
 
   private shutdown(): void {
     this.scale.off('resize', this.handleResize, this);
-    this.input.off('pointerdown', this.handlePointer, this);
+    this.inputAdapter?.destroy();
   }
 }
