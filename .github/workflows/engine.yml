@@ -61,15 +61,15 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
           bundle = Path("engine/web/mq_js_bundle.js")
           source = bundle.read_text()
-          needle = "return Date.now() / 1000.0;"
-          replacement = "return performance.now() / 1000.0;"
-          matches = source.count(needle)
-          if matches != 1:
-              raise SystemExit(f"Esperada uma função Date.now no loader Miniquad; encontradas: {matches}")
-          bundle.write_text(source.replace(needle, replacement, 1))
+          pattern = re.compile(r"return Date\\.now\\(\\)\\s*/\\s*(?:1e3|1000(?:\\.0)?)")
+          matches = pattern.findall(source)
+          if len(matches) != 1:
+              raise SystemExit(f"Esperada uma função Date.now no loader Miniquad; encontradas: {len(matches)}")
+          bundle.write_text(pattern.sub("return performance.now() / 1000.0", source, count=1))
           print("Miniquad browser clock patched: performance.now()")
           PY
       - name: Set up Node
