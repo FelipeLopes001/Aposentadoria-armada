@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
+import type { Facing } from '../domain/save/GameState';
 import {
   resolvePlayerMotion,
-  type Facing,
   type MovementIntent,
   type VisualDirection
 } from '../domain/player/PlayerMotion';
