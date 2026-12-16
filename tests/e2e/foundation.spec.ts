@@ -61,3 +61,24 @@ test('supports the mobile viewport and touch movement', async ({ browser }) => {
   await expect(hud).toHaveAttribute('data-selected-tool', '3');
   await context.close();
 });
+
+test('blocks movement against static obstacles and handles the E interaction key', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  const hud = page.getByTestId('foundation-hud');
+  await expect(hud).toBeVisible();
+
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(1000);
+  await page.keyboard.up('ArrowRight');
+
+  await page.keyboard.down('ArrowDown');
+  await page.waitForTimeout(1000);
+  await page.keyboard.up('ArrowDown');
+
+  const playerY = Number(await hud.getAttribute('data-player-y'));
+  expect(playerY).toBeLessThan(280);
+
+  await page.keyboard.press('e');
+  await expect(page.locator('#foundation-status')).toContainText('Aproxime-se');
+});
