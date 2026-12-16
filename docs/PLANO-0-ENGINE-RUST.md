@@ -1,6 +1,6 @@
 # Plano 0 — Engine própria em Rust para Aposentadoria Armada
 
-**Estado:** implementação em andamento; etapas 0.1 concluída e 0.2 parcialmente concluída. Miniquad 0.4.11 passou nos gates automatizados nativo/WASM/Chromium; teste físico ainda pendente.
+**Estado:** implementação em andamento; etapas 0.1 e 0.2 concluídas. Miniquad 0.4.11 passou nos gates automatizados nativo/WASM/Chromium; validação física permanece como teste complementar.
 **Branch de trabalho:** `refatoramento`
 **Branch preservada:** `main` (não modificar).
 **Produto:** engine 2D exclusiva para Aposentadoria Armada; sem editor visual ou interface de criação genérica.
@@ -76,7 +76,7 @@ Nenhuma dependência candidata é considerada aprovada antes da subtarefa de spi
 | Status | Etapa | Resultado esperado |
 |---|---|---|
 | [x] | 0.1 — Pesquisa, requisitos e decisões arquiteturais | ADRs, matriz de dependências, riscos e prova de backend nativo/WASM. |
-| [~] | 0.2 — Workspace Rust e pipeline de compilação | Workspace limpo, lint, testes, builds desktop e wasm no CI. |
+| [x] | 0.2 — Workspace Rust e pipeline de compilação | Workspace limpo, lint, testes, builds desktop e wasm no CI. |
 | [ ] | 0.3 — Núcleo, runtime e relógio | App loop, ciclo de vida, fixed timestep, interpolação e modo headless. |
 | [ ] | 0.4 — Renderização 2D e câmera | Sprites, atlas, pivôs, camadas, ordenação, câmera e resize. |
 | [ ] | 0.5 — Mundo tilemap e recursos | Tilemaps em camadas/chunks, objetos, catálogo e carregador de assets. |
@@ -107,7 +107,7 @@ Subtarefas:
 
 URL: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49903784449
 
-**Limitações ainda abertas:** o runner compilou o binário nativo, mas não executou a janela nativa em desktop com display; Chromium validou o browser, mas não substitui teste em aparelho físico. O smoke test exercita teclado e resize; não faz análise de pixels para provar deslocamento do marcador. Macroquad fica aprovado como backend candidato para continuar a prototipagem, não como decisão arquitetural irreversível.
+**Limitações ainda abertas:** o runner compilou o binário nativo, mas não executou a janela nativa em desktop com display; Chromium validou o browser, mas não substitui teste em aparelho físico. O smoke test exercita teclado e resize; não faz análise de pixels para provar deslocamento do marcador. Macroquad foi posteriormente suspenso por advisory; esse spike permanece somente como histórico.
 
 
 
@@ -677,7 +677,7 @@ A arquitetura-base foi aprovada pelo usuário em 16/12/2026. ADRs registrados:
 | ADR-001 | Seis crates de produção (`core`, `sim`, `render`, `assets`, `platform`, `game`) e dois executáveis finos (`desktop`, `web`). | Alterar fronteiras somente com justificativa; evitar fragmentação prematura. |
 | ADR-002 | Simulação headless, independente de janela, DOM, renderer e APIs físicas. | Scheduler e ciclo de vida detalhados em 0.3/0.6. |
 | ADR-003 | Pixel lógico; X direita/Y baixo; origem superior esquerda; tile de referência 32×32; pivôs explícitos; mundo/tela distintos; ticks inteiros; radianos internos. | Conferir mapas/sprites reais em 0.5; objetos livres não precisam alinhar à grade. |
-| ADR-004 | Macroquad 0.4.16 como backend gráfico inicial encapsulado. | Reavaliar somente com limitações comprovadas; Miniquad/wgpu são alternativas condicionais. |
+| ADR-004 | Miniquad 0.4.11 como backend gráfico de prototipagem encapsulado, aprovado após CI nativo/WASM/Chromium e cargo-deny. | Macroquad 0.4.16 suspenso por RUSTSEC-2025-0035; wgpu permanece alternativa se houver limitação comprovada. Miniquad ainda não tem renderer 2D completo nem teste físico. |
 | ADR-005 | ECS isolada em `aa_engine_sim`; tipos ECS não atravessam contratos do jogo. | `bevy_ecs` 0.20.1 é candidato; escolha definitiva e ergonomia ficam em 0.6. |
 | ADR-006 | Colisão 2D própria e mínima inicialmente. | Rapier2D só se testes provarem necessidade de solver/recursos adicionais. |
 | ADR-007 | Manter Sprite Studio/SpriteKiln; catálogo, handles, validação e carregamento pertencem à engine. | Metadados/atlas/cache finais em 0.4/0.5. |
@@ -696,6 +696,14 @@ Antes de marcar 0.1.5 como concluída:
 - [x] obter aprovação técnica do usuário em 16/12/2026.
 
 
+
+### Resultado e aceite da etapa 0.2 — 16/12/2026
+
+A etapa 0.2 está concluída. O workflow [Engine CI #49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), no SHA `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, concluiu com `success`: fmt, Clippy, testes, build nativo, inspeção de dependências, cargo-deny (advisories, licenças, bans e sources), build WASM, pacote HTML, Chromium smoke via HTTP e upload de artefatos. O artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado.
+
+O Build HTML5 legado [#49924353914](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353914) e o Deploy Pages [#49924353874](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49924353874) também concluíram com `success` no head documental `0cdbb0c292b9c206466ba1e507ffd09c81054e4a`. Os commits posteriores ao SHA do Engine CI alteraram somente documentação; a comparação Git confirmou que não alteraram código de engine. Nenhum advisory foi suprimido.
+
+**Limites registrados:** o CI compila o executável nativo, mas não executa a janela em desktop com display. O smoke Chromium valida carregamento, input, resize e ausência de erros JS, mas não substitui teste físico em aparelho. O app Miniquad atual é uma tela-base de cor sólida, não um renderer 2D nem gameplay. Esses itens são trabalho das etapas 0.3/0.4 e validação física complementar.
 
 ### Detalhamento operacional da etapa 0.2
 
@@ -725,8 +733,8 @@ Evidência: `docs/INVENTARIO-ENGINE-LEGADO.md`. Os executáveis são cascas téc
 - [x] 0.2.5.1 Criar pacote HTML e smoke Playwright WASM/Chromium.
 - [x] 0.2.6.1 Configurar artefatos por commit e retenção de 14 dias.
 - [x] 0.2.7.1 Validar jobs e corrigir falhas (máximo 20 tentativas por ciclo).
-- [~] 0.2.7.2 Confirmar que build HTML5, deploy Pages e geração de sprites não foram alterados; Build HTML5 passou no commit `ecfebd9c7b29263779c27c91e247011a16f3f769`, deploy Pages ainda estava em execução na última consulta.
-- [x] 0.2.7.3 Registrar evidência automatizada do engine CI; aceite final de 0.2 aguarda conclusão do deploy Pages e verificação física opcional/documentada.
+- [x] 0.2.7.2 Confirmar que build HTML5 e deploy Pages continuam funcionais; ambos passaram no head `0cdbb0c292b9c206466ba1e507ffd09c81054e4a` (Build #49924353914; Deploy #49924353874). Pipeline Sprite Studio/SpriteKiln permaneceu sem alterações.
+- [x] 0.2.7.3 Fechar aceite com links, SHA e logs; validação física fica registrada como teste complementar, não bloqueia a pipeline técnica.
 
 
 ### Bloqueio de segurança detectado no 0.2.3.5 (16/12/2026)
@@ -758,3 +766,21 @@ O workflow [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada
 **Resultado:** Miniquad 0.4.11 aprovado como backend de prototipagem para prosseguir com a engine; não é uma aprovação irreversível para release. O executável atual só limpa a tela com uma cor sólida; renderer 2D, câmera e gameplay ainda não existem. O runner compilou o binário nativo, mas não executou janela com display. Chromium validou o pacote servido por HTTP, sem substituir teste em dispositivo físico. O smoke automatizado verifica carregamento, canvas/viewport, input, resize e erros JS conforme o script existente.
 
 A branch `refatoramento` avançou dois commits de documentação após o SHA testado; comparação Git confirma que são apenas `docs/DECISAO-BACKEND-GRAFICO.md` e `docs/TAREFA-ATIVA.md`, sem alteração do código testado. Build HTML5 no head SHA documental passou; Deploy Pages estava em execução na última consulta. 
+
+
+### 0.3.1 — Contratos de configuração, estado, erros e ciclo de vida
+
+**Objetivo:** estabelecer contratos portáveis no `aa_engine_core`, sem I/O, sem janela e sem escolher políticas de frequência/catch-up antes da tarefa de relógio.
+
+Subtarefas:
+- [ ] 0.3.1.1 Inventariar tipos já existentes e confirmar fronteiras: core não importa crates de plataforma, Miniquad, DOM ou filesystem.
+- [ ] 0.3.1.2 Especificar e implementar `EngineState` e transições válidas/ inválidas de ciclo de vida como lógica pura.
+- [ ] 0.3.1.3 Especificar `EngineError` tipado, sem armazenar tipos de backend nem exigir dependência de logging.
+- [ ] 0.3.1.4 Definir `EngineConfig` somente com opções globais justificadas; frequência de tick e limite de catch-up ficam para 0.3.2/0.3.3, sem defaults arbitrários.
+- [ ] 0.3.1.5 Adicionar testes unitários para estado inicial, transições válidas, transições inválidas e erros/configuração.
+- [ ] 0.3.1.6 Rodar fmt, Clippy, testes core/workspace e build WASM; registrar logs e SHA.
+- [ ] 0.3.1.7 Revisar API pública e confirmar que a simulação continua headless; atualizar checklist após evidência.
+
+**Arquivos previstos:** `engine/crates/aa_engine_core/src/lib.rs` e módulos internos dedicados se o tamanho justificar; `docs/PLANO-0-ENGINE-RUST.md`; `docs/TAREFA-ATIVA.md`.
+
+**Critério de aceite:** contratos sem dependências de plataforma; transições cobertas por testes reais; nenhuma política de tick/catch-up definida prematuramente; gates CI verdes. Nenhuma mecânica do jogo será adicionada.
