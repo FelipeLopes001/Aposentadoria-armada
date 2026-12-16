@@ -1,16 +1,16 @@
 # Plano 1.01 — Auditoria do núcleo de estado e salvamento
 
 **Branch de trabalho:** refatoramento  
-**Base:** commit 5e5abf949d4c17a49cf5721cef3f14b7ad097ae2  
-**Estado:** [~] auditoria estática concluída; decisões de contrato e migração aguardam aprovação  
-**Fonte de comportamento:** GDD v1.0, especialmente as seções 16 e 19  
+**Base documental atual:** commit 081d5e50fed1429802a4c973b44176fe7b1ff75c  
+**Estado:** [~] auditoria concluída; proposta de contrato preparada para aprovação; migração e testes ainda pendentes  
+**Fonte de comportamento:** GDD v1.0, especialmente as seções 16, 18, 19 e 21  
 **Regra:** não modificar main; não apagar nem sobrescrever saves legados.
 
 ## Objetivo
 
 Preparar a reconstrução do núcleo de estado e salvamento antes de alterar dados existentes. O resultado precisa sustentar estado versionado, múltiplos slots, autosave, backup, exportação/importação, validação e recuperação, conforme o GDD.
 
-Esta tarefa começa pela auditoria do estado real. Não implementa ainda um novo formato de save nem executa migração.
+Esta tarefa não implementa ainda um novo formato de save nem executa migração.
 
 ## Checklist de execução
 
@@ -21,7 +21,7 @@ Esta tarefa começa pela auditoria do estado real. Não implementa ainda um novo
 - [x] Identificar cenas que leem e escrevem saves.
 - [x] Identificar o snapshot IndexedDB criado na Etapa 0 e confirmar que é independente do save completo.
 
-**Evidência:** src/systems/SaveSystem.ts, src/scenes/FarmScene.ts, src/scenes/HouseInteriorScene.ts, src/application/foundation/FoundationSnapshot.ts e src/infrastructure/persistence/IndexedDbFoundationSaveRepository.ts inspecionados na branch de trabalho.
+**Evidência:** `src/systems/SaveSystem.ts`, `src/scenes/FarmScene.ts`, `src/scenes/HouseInteriorScene.ts`, `src/application/foundation/FoundationSnapshot.ts` e `src/infrastructure/persistence/IndexedDbFoundationSaveRepository.ts` inspecionados na branch de trabalho.
 
 ### 1.01.2 — Matriz de requisitos do GDD
 - [x] Mapear versionamento e validação.
@@ -31,13 +31,15 @@ Esta tarefa começa pela auditoria do estado real. Não implementa ainda um novo
 - [x] Mapear exportação e importação.
 - [x] Mapear preservação/migração de dados legados.
 
-**Evidência:** GDD v1.0, seção 19; arquitetura técnica aprovada; decisões da Etapa 0.
+**Evidência:** GDD v1.0, seções 16, 18, 19 e 21; arquitetura técnica aprovada; decisões da Etapa 0.
 
 ### 1.01.3 — Definição do contrato canônico de estado
-- [ ] Mapear cada campo persistente do GDD e seu sistema proprietário.
-- [ ] Propor estrutura versionada do estado completo.
-- [ ] Definir validações de integridade e tratamento de dados inválidos.
-- [ ] Submeter o contrato ao usuário antes de implementar.
+- [x] Mapear os campos atualmente persistidos e seus pontos de escrita/leitura.
+- [x] Preparar proposta de envelope versionado e estado de jogo.
+- [x] Preparar proposta de validação e tratamento de dados inválidos.
+- [ ] Obter aprovação do usuário para o contrato antes da implementação.
+
+**Evidência parcial:** inspeção integral de `SaveSystem.ts`, dos pontos de persistência de `FarmScene.ts` e `HouseInteriorScene.ts`, e dos requisitos do GDD. Proposta detalhada abaixo; ainda não aprovada.
 
 ### 1.01.4 — Estratégia de migração e proteção dos saves
 - [ ] Definir como detectar e preservar os slots localStorage existentes.
@@ -53,20 +55,23 @@ Esta tarefa começa pela auditoria do estado real. Não implementa ainda um novo
 
 ## Auditoria concluída: estado encontrado
 
-### Sistema legado — src/systems/SaveSystem.ts
-- Formato SaveData versão 2.
-- Armazenamento atual em localStorage, com chave por slot e slot padrão 1.
+### Sistema legado — `src/systems/SaveSystem.ts`
+- Formato `SaveData` versão 2.
+- Armazenamento em `localStorage`, chave `aposentadoria-armada:save:slot-N`, com slot padrão 1.
 - Há leitura, escrita, exportação, importação e limpeza de slot.
-- A escrita mantém uma cópia simples do valor anterior como backup.
+- A escrita mantém uma cópia simples do valor anterior na chave `:backup`.
 - A migração atual é permissiva: completa campos ausentes com valores padrão e valida apenas parte das estruturas.
 - Não há listagem/gerenciamento de slots, política de retenção de backups, indicador de último salvamento nem recuperação guiada.
+- A importação usa a mesma normalização permissiva e a escrita não retorna confirmação tipada de persistência.
 
 ### Pontos de acoplamento
-- FarmScene carrega e grava o save; também dispara gravações periódicas, em ações e no encerramento da cena.
-- HouseInteriorScene carrega e grava diretamente durante sono, crafting, cozinha e consumo.
-- As cenas dependem diretamente de métodos estáticos de SaveSystem; não usam um contrato de repositório injetado.
-- O modelo de dados legado inclui jogador, mundo, fazenda, ferramenta selecionada, inventário, dinheiro, veículo, habilidades, casa, animais, criaturas e espíritos.
-- A cena técnica da Etapa 0 usa outro formato: FoundationSnapshot versão 1, com posição do jogador e ferramenta selecionada. Seu repositório IndexedDB é um teste de fundação, não é ainda o save completo do jogo.
+- `FarmScene` carrega e grava o save; também dispara gravações periódicas, em ações e no encerramento da cena.
+- `FarmScene` mantém estado mutável local para jogador, relógio, solo, plantações, inventário, dinheiro, veículo e ferramenta selecionada.
+- `FarmScene.saveGame()` preserva por cópia campos de jogador/mundo/veículo e os dados de habilidades, casa, animais, criaturas e espíritos que não são propriedade direta da cena.
+- `HouseInteriorScene` lê e grava diretamente durante descanso, crafting, cozinha e consumo; altera mundo, saúde/vigor, solo irrigado, crescimento de plantações e inventário.
+- As cenas dependem diretamente de métodos estáticos de `SaveSystem`; não usam um contrato de repositório injetado.
+- O modelo legado inclui jogador, mundo, fazenda, ferramenta selecionada, inventário, dinheiro, veículo, habilidades, casa, animais, criaturas e espíritos.
+- A cena técnica da Etapa 0 usa outro formato: `FoundationSnapshot` versão 1, com posição do jogador e ferramenta selecionada. Seu repositório IndexedDB é um teste de fundação, não é ainda o save completo do jogo.
 
 ### Requisitos explícitos do GDD
 - Múltiplos slots.
@@ -76,10 +81,80 @@ Esta tarefa começa pela auditoria do estado real. Não implementa ainda um novo
 - Validação e versionamento.
 - Resistência a fechamento inesperado.
 - Indicação do último salvamento.
+- IndexedDB como tecnologia de persistência-alvo na seção 18.
+
+## Proposta para o contrato canônico — aguardando aprovação
+
+Esta seção é uma proposta técnica, não uma implementação nem uma decisão já aprovada. Os campos de gameplay existentes são mantidos semanticamente; a proposta não cria mecânicas novas.
+
+### 1. Separar envelope de armazenamento e estado do jogo
+
+Proposta de envelope:
+
+```ts
+interface SaveEnvelope {
+  format: 'aposentadoria-armada-save';
+  formatVersion: number;
+  saveId: string;
+  createdAt: string;
+  updatedAt: string;
+  gameVersion: string;
+  state: GameState;
+}
+```
+
+- `format` identifica o tipo de arquivo e evita aceitar JSON arbitrário como save.
+- `formatVersion` versiona o formato persistido e suas migrações, independentemente da versão do jogo.
+- `saveId` identifica o progresso, não o slot onde ele está armazenado.
+- `createdAt` e `updatedAt` pertencem ao envelope; o timestamp não deve ser atualizado silenciosamente ao apenas ler o save.
+- `gameVersion` registra a versão do jogo que produziu o arquivo.
+- `state` contém exclusivamente o estado serializável do jogo.
+
+A lista de slots, os backups e os metadados de cada slot ficam fora de `GameState`. Assim, mover um save de slot não altera o estado de gameplay e exportar um save não precisa exportar toda a base local.
+
+### 2. Mapa proposto de GameState
+
+O primeiro contrato deve cobrir os dados já persistidos no SaveData v2, sem antecipar campos de sistemas ainda não implementados:
+
+| Área | Campos já existentes | Responsabilidade atual / observação |
+|---|---|---|
+| `player` | posição x/y, direção, saúde, vigor | FarmScene mantém posição/direção; HouseInteriorScene altera saúde/vigor |
+| `world` | dia, estação, hora, minuto, clima | FarmScene mantém relógio; HouseInteriorScene avança o dia e a estação |
+| `farm` | solo preparado, solo regado, plantações por coordenada | FarmScene; HouseInteriorScene altera crescimento e limpa irrigação ao dormir |
+| `selectedTool` | identificador da ferramenta | FarmScene |
+| `inventory` | quantidades indexadas por itemId | FarmScene e HouseInteriorScene |
+| `money` | saldo | FarmScene |
+| `vehicle` | posição, combustível, melhorias | FarmScene; combustível e posição têm estado local na cena |
+| `skills` | níveis por identificador | Preservado pelo SaveSystem; sistema proprietário ainda não implementado |
+| `house` | estágio, cômodos liberados, armazenamento | Preservado pelo SaveSystem; sistema proprietário ainda não implementado |
+| `animals` | identidade, espécie, nome, saúde, felicidade, alimentação | Preservado pelo SaveSystem; sistema proprietário ainda não implementado |
+| `creatures` | identidade, espécie, confiança, atribuição | Preservado pelo SaveSystem; sistema proprietário ainda não implementado |
+| `spirits` | espírito, nível de pacto, ativo, santuário | Preservado pelo SaveSystem; sistema proprietário ainda não implementado |
+
+**Limite importante:** a proposta inicial não acrescenta região/mapa atual, quests, relacionamentos, receitas aprendidas ou outros campos hipotéticos. Quando os respectivos sistemas forem planejados, seus dados e migrações serão adicionados por tarefa própria. Antes de substituir o legado, será necessário decidir como representar localização completa se o jogo passar a ter múltiplas regiões jogáveis; o SaveData v2 só guarda x/y.
+
+### 3. Validação proposta
+
+- Validar o envelope antes de interpretar `state`.
+- Validar cada seção obrigatória e os tipos/limites dos valores, não apenas se o objeto existe.
+- Rejeitar números não finitos, quantidades negativas quando não permitidas, coordenadas não finitas, enums desconhecidos e identificadores vazios.
+- Validar consistência entre coleções relacionadas (por exemplo, chaves de solo/plantações e IDs), conforme regras já documentadas pelo domínio.
+- Não preencher silenciosamente dados obrigatórios inválidos com valores padrão durante a migração.
+- Distinguir: slot vazio, save válido, formato inválido/corrompido, versão antiga migrável e versão futura não suportada.
+- Um save inválido ou de versão futura deve permanecer intacto; não sobrescrever nem apagar automaticamente.
+- Migrações devem ser funções determinísticas e testáveis: versão N entra, versão N+1 sai; somente após validação do resultado pode ser gravada uma nova cópia.
+
+### 4. Persistência proposta
+
+- IndexedDB é o destino, conforme decisão já aprovada na Etapa 0 e GDD.
+- Evoluir o banco existente `aposentadoria-armada` com upgrade de versão, preservando o object store técnico `foundation` durante a transição; não recriar nem apagar o banco.
+- Separar conceitualmente registros de slots e registros de backup. A estrutura exata dos object stores e índices será fechada após aprovação do contrato e da estratégia de migração.
+- `GameState` deve ser serializável e independente de Phaser, DOM e APIs de armazenamento.
+- Cenas não devem escrever diretamente no repositório; casos de uso/serviços de aplicação coordenam leitura, alteração e persistência.
 
 ## Limites desta tarefa
 
-- Não alterar SaveSystem.ts nesta fase de auditoria.
+- Não alterar `SaveSystem.ts` nesta fase de definição.
 - Não gravar, converter, apagar ou migrar dados do usuário.
 - Não definir número de slots, intervalo/gatilhos de autosave, retenção de backups ou política de recuperação sem aprovação.
 - Não implementar relógio/calendário ou mecânicas de gameplay por antecipação.
@@ -88,12 +163,13 @@ Esta tarefa começa pela auditoria do estado real. Não implementa ainda um novo
 
 ## Decisões pendentes do usuário
 
-As opções técnicas serão apresentadas com recomendação e consequências antes de qualquer implementação que possa afetar compatibilidade ou dados existentes. Em especial:
-1. política de migração dos saves localStorage para o armazenamento definitivo;
-2. quantidade/organização dos slots;
-3. frequência e gatilhos do autosave;
-4. política de backup e recuperação;
-5. comportamento diante de dados inválidos ou versões futuras.
+1. Aprovar ou ajustar o envelope e o mapa de campos do `GameState`.
+2. Confirmar se a localização atual deve permanecer x/y nesta primeira migração ou se o contrato já deve reservar um identificador de região/mapa (sem inventar regiões ainda).
+3. Definir política de migração dos saves localStorage para IndexedDB.
+4. Definir quantidade/organização dos slots.
+5. Definir frequência e gatilhos do autosave.
+6. Definir política de backup e recuperação.
+7. Definir comportamento diante de dados inválidos ou versões futuras.
 
 ## Critérios de conclusão do Plano 1.01
 
