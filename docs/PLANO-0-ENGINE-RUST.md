@@ -90,6 +90,31 @@ Nenhuma dependência candidata é considerada aprovada antes da subtarefa de spi
 
 ## 4. Detalhamento preliminar das subtarefas
 
+
+
+### 0.1.3 — Spike Macroquad nativo e WASM (em execução)
+
+**Escopo do protótipo isolado:** `engine-spike/` — não substitui o jogo legado e não altera o deploy atual do GitHub Pages.
+
+Subtarefas:
+- [x] 0.1.3.1 Criar crate Rust independente com Macroquad fixado em 0.4.16.
+- [x] 0.1.3.2 Criar cena de teste com desenho 2D, texto, teclado, ponteiro e clamp no viewport.
+- [x] 0.1.3.3 Criar página HTML e loader Miniquad para o WASM.
+- [x] 0.1.3.4 Criar smoke test Playwright para resposta WASM, canvas, teclado, resize e erros JavaScript.
+- [x] 0.1.3.5 Criar workflow separado para build nativo, build wasm e execução Chromium.
+- [ ] 0.1.3.6 Observar workflow do GitHub Actions, corrigir eventuais falhas (máximo de 20 tentativas no ciclo) e guardar artefatos/logs.
+- [ ] 0.1.3.7 Revisar resultado e registrar limitações; teste em aparelho móvel físico permanece uma validação posterior.
+
+**Arquivos criados:**
+- `engine-spike/Cargo.toml`
+- `engine-spike/src/main.rs`
+- `engine-spike/web/index.html`
+- `engine-spike/web/smoke.mjs`
+- `engine-spike/README.md`
+- `.github/workflows/engine-spike.yml`
+
+**Aceite:** build nativo e WASM concluídos no CI; pacote WASM carregado em Chromium real sem erros; canvas válido antes/depois do resize; artefatos e screenshot preservados. A build nativa é compilada no runner Linux, mas a execução gráfica local depende de ambiente com display.
+
 ### 0.1 — Pesquisa, requisitos e decisões arquiteturais
 - 0.1.1 Inventariar requisitos do GDD que dependem de engine: top-down 2D, tilemap, entidades, animações, colisão, UI, áudio, salvamento e plataformas.
 - 0.1.2 Comparar Macroquad, wgpu+windowing e outras opções Rust relevantes, usando critérios explícitos: desktop, WASM, maturidade, manutenção, licença, renderização, input, áudio e risco.
