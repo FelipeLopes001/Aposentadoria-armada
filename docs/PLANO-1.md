@@ -1,7 +1,7 @@
-# Plano 1.01 — Auditoria do núcleo de estado e salvamento
+# Plano 1 — Auditoria do núcleo de estado e salvamento
 
 **Branch de trabalho:** refatoramento  
-**Estado:** planejamento aprovado; subetapa 1.01.7 em implementação, aguardando execução automatizada dos testes  
+**Estado:** planejamento aprovado; subetapa 1.7 em implementação, aguardando execução automatizada dos testes  
 **Fonte de comportamento:** GDD v1.0, especialmente seções 16, 18, 19 e 21  
 **Regra:** não modificar `main`; não apagar nem sobrescrever saves legados.
 
@@ -11,14 +11,14 @@ Reconstruir o núcleo de estado e salvamento com contrato versionado, múltiplos
 
 ## Checklist de execução
 
-### 1.01.1 — Inventário do salvamento existente
+### 1.1 — Inventário do salvamento existente
 - [x] Localizar o sistema legado de salvamento.
 - [x] Registrar formato e versão atual dos dados.
 - [x] Registrar operações disponíveis e limitações.
 - [x] Identificar cenas que leem e escrevem saves.
 - [x] Identificar o snapshot IndexedDB da Etapa 0 e confirmar que é independente do save completo.
 
-### 1.01.2 — Matriz de requisitos do GDD
+### 1.2 — Matriz de requisitos do GDD
 - [x] Mapear versionamento e validação.
 - [x] Mapear múltiplos slots.
 - [x] Mapear autosave e indicação do último salvamento.
@@ -26,27 +26,27 @@ Reconstruir o núcleo de estado e salvamento com contrato versionado, múltiplos
 - [x] Mapear exportação e importação.
 - [x] Mapear preservação/migração de dados legados.
 
-### 1.01.3 — Contrato canônico de estado
+### 1.3 — Contrato canônico de estado
 - [x] Mapear campos atualmente persistidos e pontos de leitura/escrita.
 - [x] Definir envelope versionado e estado de jogo.
 - [x] Definir validação e tratamento de dados inválidos.
 - [x] Obter aprovação do usuário.
 
-### 1.01.4 — Estratégia de migração e proteção
+### 1.4 — Estratégia de migração e proteção
 - [x] Detectar todos os slots legados e suas cópias de backup.
 - [x] Definir migração por cópia, sem mutar o localStorage.
 - [x] Definir proteção contra conflito, interrupção, quota e falha IndexedDB.
 - [x] Definir tratamento de saves inválidos e versões futuras.
 - [x] Obter aprovação operacional do usuário.
 
-### 1.01.5 — Matriz de testes e critérios de aceite
+### 1.5 — Matriz de testes e critérios de aceite
 - [x] Definir testes unitários para contrato, validação e migração.
 - [x] Definir testes de integração IndexedDB, transação e preservação do store foundation.
 - [x] Definir testes de navegador para migração, slots, backup, restauração e importação/exportação.
 - [x] Definir critérios de CI e evidências de não perda de dados.
 - [x] Obter aprovação operacional do usuário.
 
-### 1.01.6 — Plano de implementação incremental
+### 1.6 — Plano de implementação incremental
 - [x] Inspecionar APIs reais do SaveSystem, cenas e repositório IndexedDB.
 - [x] Dividir a implementação em entregas pequenas e verificáveis.
 - [x] Registrar dependências e bloqueios antes de alterar código.
@@ -117,15 +117,15 @@ Proteções:
 
 | Subetapa | Entrega | Verificação obrigatória | Fora do escopo |
 |---|---|---|---|
-| 1.01.7 | Tipos canônicos, constantes de versão e validação pura do envelope/GameState | Unitários positivos/negativos; typecheck | IndexedDB, cenas, migração real |
-| 1.01.8 | Codec e conversor puro SaveData v2 → envelope atual | Fixtures reais/representativas; determinismo; prova de não mutação | Ler/gravar storage |
-| 1.01.9 | Upgrade seguro do banco IndexedDB e stores de saves/backups | Teste abrindo banco v1; store `foundation/current` preservado | Alterar cenas |
-| 1.01.10 | Repositório IndexedDB para slots, listagem e backups atômicos | Roundtrip, colisões, abort transacional, múltiplos slots | UI |
-| 1.01.11 | Serviço de aplicação para carregar/salvar/listar/exportar/importar/restaurar | Unitários e integração do serviço | Migrar automaticamente no boot |
-| 1.01.12 | Serviço de migração por cópia e relatório de resultados | Idempotência, conflitos, dados inválidos/futuros, falhas simuladas | Apagar dados legados |
-| 1.01.13 | Adaptar FarmScene ao serviço sem alterar regras de gameplay | Testes de estado preservado e gatilhos de save; nenhuma escrita direta | Reformar gameplay/visuais |
-| 1.01.14 | Adaptar HouseInteriorScene ao mesmo serviço | Testes de descanso/crafting/cozinha/consumo e consistência | Alterar receitas ou balanceamento |
-| 1.01.15 | Cobertura E2E, CI e aceite do Plano 1.01 | typecheck, unit, e2e, build e cenários de recuperação | Começar outra fase antes do aceite |
+| 1.7 | Tipos canônicos, constantes de versão e validação pura do envelope/GameState | Unitários positivos/negativos; typecheck | IndexedDB, cenas, migração real |
+| 1.8 | Codec e conversor puro SaveData v2 → envelope atual | Fixtures reais/representativas; determinismo; prova de não mutação | Ler/gravar storage |
+| 1.9 | Upgrade seguro do banco IndexedDB e stores de saves/backups | Teste abrindo banco v1; store `foundation/current` preservado | Alterar cenas |
+| 1.10 | Repositório IndexedDB para slots, listagem e backups atômicos | Roundtrip, colisões, abort transacional, múltiplos slots | UI |
+| 1.11 | Serviço de aplicação para carregar/salvar/listar/exportar/importar/restaurar | Unitários e integração do serviço | Migrar automaticamente no boot |
+| 1.12 | Serviço de migração por cópia e relatório de resultados | Idempotência, conflitos, dados inválidos/futuros, falhas simuladas | Apagar dados legados |
+| 1.13 | Adaptar FarmScene ao serviço sem alterar regras de gameplay | Testes de estado preservado e gatilhos de save; nenhuma escrita direta | Reformar gameplay/visuais |
+| 1.14 | Adaptar HouseInteriorScene ao mesmo serviço | Testes de descanso/crafting/cozinha/consumo e consistência | Alterar receitas ou balanceamento |
+| 1.15 | Cobertura E2E, CI e aceite do Plano 1 | typecheck, unit, e2e, build e cenários de recuperação | Começar outra fase antes do aceite |
 
 Cada subetapa será trabalhada separadamente. O checklist só será marcado após evidência real. Se a inspeção de código revelar dependência não prevista, atualizar o plano antes de implementar; não improvisar mudanças de gameplay.
 
@@ -169,7 +169,7 @@ Cada subetapa será trabalhada separadamente. O checklist só será marcado apó
 - Não limpar banco nem remover object store `foundation`.
 - Não alterar mecânicas de gameplay, receitas, economia ou arte.
 - Esta tarefa é exclusivamente de estado e persistência; não requer sprites.
-- Não iniciar a próxima fase antes do aceite do Plano 1.01.
+- Não iniciar a próxima fase antes do aceite do Plano 1.
 
 ## Decisões confirmadas pelo usuário
 - Contrato envelope/GameState: aprovado.
@@ -183,4 +183,4 @@ Cada subetapa será trabalhada separadamente. O checklist só será marcado apó
 
 ## Estado atual
 
-Planejamento 1.01 concluído e aprovado. A subetapa 1.01.7 foi iniciada: os tipos canônicos, constantes de versão, validador puro e testes unitários foram adicionados em `src/domain/save/` e `tests/unit/SaveEnvelopeValidator.test.ts`. A execução de typecheck/testes ainda não foi confirmada; por isso, a subtarefa permanece em andamento e não foi marcada como concluída. Nenhum storage, cena ou save existente foi alterado.
+O contrato, a validação pura, o codec e o conversor legado estão implementados. A primeira execução de CI após a implementação do repositório IndexedDB confirmou typecheck e testes unitários aprovados; o build e o teste de navegador também passaram na execução concluída. O repositório moderno, o serviço de aplicação e o migrador por cópia foram adicionados e seguem em validação contínua. A adaptação da fazenda e da casa está em andamento; o Plano 1 não será marcado como concluído antes da validação final de todos os fluxos.
