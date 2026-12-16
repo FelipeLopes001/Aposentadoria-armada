@@ -117,7 +117,11 @@ export class WorldScene extends Phaser.Scene {
   private handleResize(): void {
     const width = this.scale.width;
     const height = this.scale.height;
-    const zoom = Math.min(1.2, Math.max(0.72, Math.min(width / 1050, height / 700)));
+    const worldWidth = WORLD_WIDTH * TILE_SIZE;
+    const worldHeight = WORLD_HEIGHT * TILE_SIZE;
+    const minimumZoom = Math.max(width / worldWidth, height / worldHeight);
+    const preferredZoom = Math.min(width / 1050, height / 700);
+    const zoom = Math.min(1.2, Math.max(minimumZoom, preferredZoom));
     this.cameras.main.setZoom(zoom);
     this.quickbar?.layout(width, height);
     this.inventory?.layout(width, height);
