@@ -80,7 +80,7 @@ export class PlayerInputAdapter {
   }
 
   private requestInteraction(event?: KeyboardEvent): void {
-    if (this.isTextEntry(event)) return;
+    if (this.uiCaptured || this.isTextEntry(event)) return;
     this.interactionPressed = true;
   }
   private requestInventory(event?: KeyboardEvent): void {
@@ -95,7 +95,7 @@ export class PlayerInputAdapter {
 
   private handleNumber(event: KeyboardEvent): void {
     const slot = Number(event.key);
-    if (this.isTextEntry(event)) return;
+    if (this.uiCaptured || this.isTextEntry(event)) return;
     if (Number.isInteger(slot) && slot >= 1 && slot <= 9) this.selectedSlot = slot;
   }
 
