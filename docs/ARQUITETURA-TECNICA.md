@@ -114,12 +114,12 @@ A estrutura abaixo foi criada sem migrar nem excluir as cenas de gameplay antiga
 - O save IndexedDB armazena somente um snapshot mínimo de posição/ferramenta para comprovar persistência. Slots, backup, exportação/importação e migração completa permanecem para a etapa de núcleo/saves.
 - O `SaveSystem.ts` antigo e seus dados em localStorage foram preservados sem alteração; nenhum dado legado foi apagado ou convertido nesta etapa.
 - A execução mobile validada é em Chromium com viewport/touch emulado; nenhum aparelho físico foi testado nesta rodada.
-- O workflow de build, typecheck, testes unitários, smoke desktop/mobile e build de produção passou. O job separado de deploy do GitHub Pages falhou antes de executar etapas; isso não invalida o resultado de build/testes, mas impede confirmar publicação do site.
+- O workflow de build, typecheck, testes unitários, smoke desktop/mobile e build de produção passou. O job separado de deploy do GitHub Pages falhou antes de executar etapas; o workflow recebeu `actions/configure-pages@v5` e `upload-pages-artifact@v4`, mas a publicação ainda precisa de nova confirmação. Isso não invalida o resultado de build/testes, mas impede confirmar publicação do site.
 
 ### Evidência de validação
-- Commit testado: `862deb0f4d9841ced9f2b367666caf922456fad3`.
-- GitHub Actions build: `49702943716` — concluído com sucesso.
+- Commit testado: `1245c4075b36ec0dff9d93c2a3075cc735f2a08c`.
+- GitHub Actions build: `49703306972` — concluído com sucesso.
 - GitHub Actions Pages: `49702943721` — build, testes e upload do artefato passaram; job `deploy` falhou sem iniciar etapas.
-- Testes de navegador cobrem movimento por teclado, toque, seleção de ferramenta, feedback de interação, salvar/recarregar em IndexedDB, HUD responsivo e redimensionamento/orientação emulada.
+- Testes de navegador cobrem movimento por teclado, toque, seleção de ferramenta, feedback de interação por botão e tecla E, colisão com obstáculos estáticos, salvar/recarregar em IndexedDB, HUD responsivo e redimensionamento/orientação emulada.
 
 A próxima etapa de produção só deve começar após registrar o aceite das limitações externas (aparelho físico e publicação Pages) e resolver a divergência documental do roadmap sem alterar a ordem por suposição.
