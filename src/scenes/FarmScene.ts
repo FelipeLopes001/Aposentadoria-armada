@@ -19,6 +19,8 @@ const ATLAS_FRAMES = [
 
 export class FarmScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
+  private truck!: Phaser.GameObjects.Image;
+  private isDriving = false;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
   private facing: Facing = 'down';
@@ -71,7 +73,9 @@ export class FarmScene extends Phaser.Scene {
       const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, worldX, worldY);
       const doorX = CABIN.doorX * TILE;
       const doorY = CABIN.doorY * TILE + 8;
-      if (distance <= 68) {
+      if (Phaser.Math.Distance.Between(worldX, worldY, 36 * TILE, 11 * TILE) < 70 && distance < 115) {
+        this.toggleVehicle();
+      } else if (distance <= 68) {
         this.handleWorldAction(worldX, worldY);
       } else if (Phaser.Math.Distance.Between(worldX, worldY, doorX, doorY) < 128) {
         this.autoEnterHouse = true;
@@ -183,7 +187,7 @@ export class FarmScene extends Phaser.Scene {
       this.add.image(x * TILE, y * TILE, 'farm-atlas-image', frame)
         .setDisplaySize(84, 92).setDepth(y * TILE / 10 + 5);
     });
-    this.add.image(36 * TILE, 11 * TILE, 'farm-atlas-image', 'truck')
+    this.truck = this.add.image(36 * TILE, 11 * TILE, 'farm-atlas-image', 'truck')
       .setDisplaySize(122, 88).setDepth(12);
     this.add.image(23 * TILE, 17 * TILE, 'farm-atlas-image', 'well')
       .setDisplaySize(62, 62).setDepth(9);
@@ -243,7 +247,6 @@ export class FarmScene extends Phaser.Scene {
     c.addHorizontalWall(doorRight, cabinRight, cabinBottom, 18);
 
     TREE_POSITIONS.forEach(([x, y]) => c.addBlocker(x * TILE, y * TILE + 22, 22, 20));
-    c.addBlocker(36 * TILE, 11 * TILE, 100, 56);
     c.addBlocker(23 * TILE, 17 * TILE, 40, 36);
     c.addBlocker(30 * TILE, 18 * TILE, 42, 30);
     c.addBlocker(7 * TILE, 18 * TILE, 24, 24);
@@ -333,7 +336,15 @@ export class FarmScene extends Phaser.Scene {
       else { x = dx / distance; y = dy / distance; }
     } else if (x !== 0 || y !== 0) this.moveTarget = null;
     if (x && y) { x *= 0.7071; y *= 0.7071; }
-    body.setVelocity(x * 142, y * 142);
+    body.setVelocity(x * (this.isDriving ? 205 : 142), y * (this.isDriving ? 205 : 142));
+    if (this.isDriving) {
+      this.truck.setPosition(this.player.x, this.player.y);
+      if (this.player.y > (FARM.bottom - 1) * TILE && this.player.x > FARM.gateLeft * TILE && this.player.x < FARM.gateRight * TILE) {
+        this.player.setPosition(this.player.x, (FARM.bottom - 2) * TILE);
+        this.toggleVehicle();
+        this.showHint('Caminhonete estacionada no acesso. Continue a pé pela trilha.');
+      }
+    }
     if (x < 0) this.facing = 'left';
     else if (x > 0) this.facing = 'right';
     else if (y < 0) this.facing = 'up';
@@ -356,6 +367,8 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private interact(): void {
+    if (this.isDriving) { this.toggleVehicle(); return; }
+    if (Phaser.Math.Distance.Between(this.player.x, this.player.y, this.truck.x, this.truck.y) < 112) { this.toggleVehicle(); return; }
     const doorX = CABIN.doorX * TILE;
     const doorY = CABIN.doorY * TILE + 8;
     if (Phaser.Math.Distance.Between(this.player.x, this.player.y, doorX, doorY) < 86) {
@@ -365,6 +378,30 @@ export class FarmScene extends Phaser.Scene {
     const offset = this.facing === 'up' ? [0, -42] : this.facing === 'down' ? [0, 42] :
       this.facing === 'left' ? [-42, 0] : [42, 0];
     this.handleWorldAction(this.player.x + offset[0]!, this.player.y + offset[1]!);
+  }
+
+  private toggleVehicle(): void {
+    if (!this.isDriving) {
+      if (Phaser.Math.Distance.Between(this.player.x, this.player.y, this.truck.x, this.truck.y) > 120) {
+        this.showHint('Aproxime-se da caminhonete para entrar.');
+        return;
+      }
+      this.player.setPosition(this.truck.x, this.truck.y);
+      this.truck.setVisible(false);
+      this.player.setFrame('truck').setDisplaySize(122, 88);
+      const body = this.player.body as Phaser.Physics.Arcade.Body;
+      body.setSize(72, 48).setOffset(25, 34);
+      this.isDriving = true;
+      this.showHint('Dirigindo: WASD/setas. E para estacionar e sair.');
+    } else {
+      this.isDriving = false;
+      this.truck.setPosition(this.player.x, this.player.y).setVisible(true);
+      this.player.setFrame('hero-' + this.facing).setDisplaySize(42, 48);
+      const body = this.player.body as Phaser.Physics.Arcade.Body;
+      body.setSize(20, 24).setOffset(22, 34);
+      this.showHint('Caminhonete estacionada.');
+      this.saveGame();
+    }
   }
 
   private enterHouse(): void {
@@ -471,7 +508,7 @@ export class FarmScene extends Phaser.Scene {
       selectedTool: this.selectedTool,
       inventory: { turnip_seed: 8, turnip: 0, wood: 0, stone: 0 },
       money: 250,
-      vehicle: { x: 36 * TILE, y: 11 * TILE, fuel: 100, upgrades: [] },
+      vehicle: { x: this.truck?.x ?? 36 * TILE, y: this.truck?.y ?? 11 * TILE, fuel: 100, upgrades: [] },
       skills: {},
       house: { stage: 1, unlockedRooms: ['main'], storage: {} },
       animals: [], creatures: [], spirits: [],
@@ -494,6 +531,7 @@ export class FarmScene extends Phaser.Scene {
     this.crops = data.farm.crops;
     this.inventory = data.inventory;
     this.money = data.money;
+    this.truck?.setPosition(data.vehicle.x, data.vehicle.y);
     this.updateClock();
     this.showHint('Seu progresso foi restaurado.');
   }
