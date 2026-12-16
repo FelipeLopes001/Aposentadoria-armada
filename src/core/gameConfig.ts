@@ -3,6 +3,7 @@ import type { FoundationPersistenceService } from '../application/foundation/Fou
 import type { SaveService } from '../application/save/SaveService';
 import { BootScene } from '../scenes/BootScene';
 import { FoundationScene } from '../scenes/FoundationScene';
+import { WorldScene } from '../scenes/WorldScene';
 
 export function createGameConfig(
   parent: HTMLElement,
@@ -30,6 +31,6 @@ export function createGameConfig(
       min: { width: 320, height: 480 }
     },
     physics: { default: 'arcade', arcade: { debug: false } },
-    scene: [BootScene, FoundationScene]
+    scene: [BootScene, WorldScene, FoundationScene]
   };
 }
