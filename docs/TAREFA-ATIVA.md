@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** 0.1.3 concluída com sucesso no GitHub Actions; iniciando comparação prática de ECS (0.1.4).
+**Status:** 0.1.3 aprovada; harness ECS 0.1.4 criado e aguardando CI.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -20,9 +20,9 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.1.4 — Comparar ECS próprio mínimo com bevy_ecs isolado, incluindo WASM e testes headless.**
+**0.1.4.6 — Validar CI do harness ECS e analisar evidências.**
 
-O spike Macroquad foi aprovado no workflow #49903784449: build nativo, build WASM e Chromium passaram. Evidência: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49903784449. Próxima tarefa: comparação prática de ECS. Cada subtarefa só será concluída com evidência.
+O spike Macroquad foi aprovado no workflow #49903784449: https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49903784449. O harness ECS está em `engine-spike/ecs-comparison/` e foi incluído no workflow para testes, workload nativo e check WASM. A comparação ainda não foi aceita até haver execução e análise dos resultados.
 
 ## Regras operacionais
 - Limite de 20 tentativas por ciclo de verificação/correção.
