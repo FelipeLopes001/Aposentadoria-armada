@@ -16,6 +16,6 @@ try {
   await page.setViewportSize({width:640,height:720}); await page.waitForTimeout(250);
   const resized = await page.locator("#glcanvas").evaluate(c => ({width:c.width,height:c.height}));
   if (resized.width<=0 || resized.height<=0 || errors.length) throw new Error("Canvas/JS inválido após resize: "+errors.join("\n"));
-  await page.screenshot({path:"engine-browser-smoke.png"});
+  await page.screenshot({path:"engine/engine-browser-smoke.png"});
   console.log(JSON.stringify({result:"PASS",initial,resized,wasm,errors}));
 } finally { await browser.close(); }
