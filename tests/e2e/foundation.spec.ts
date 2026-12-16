@@ -28,3 +28,28 @@ test('boots the foundation, accepts input and persists a test snapshot', async (
   await page.getByRole('button', { name: 'Carregar teste' }).click();
   await expect(page.locator('#foundation-status')).toContainText('Salvamento de teste carregado');
 });
+
+test('supports the mobile viewport and touch movement', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+
+  const hud = page.getByTestId('foundation-hud');
+  await expect(hud).toBeVisible();
+  const bounds = await hud.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390);
+
+  await expect(hud).toHaveAttribute('data-player-y', /.+/);
+  const initialY = Number(await hud.getAttribute('data-player-y'));
+  await page.touchscreen.tap(190, 550);
+  await expect.poll(async () => Number(await hud.getAttribute('data-player-y'))).toBeGreaterThan(initialY);
+
+  await page.getByRole('button', { name: 'Selecionar ferramenta 3' }).click();
+  await expect(hud).toHaveAttribute('data-selected-tool', '3');
+  await context.close();
+});
