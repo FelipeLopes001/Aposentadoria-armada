@@ -1,0 +1,26 @@
+name: Build HTML5 game
+on:
+  push:
+    branches: [main, "production/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aposentadoria-armada-web
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
