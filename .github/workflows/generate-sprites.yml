@@ -48,6 +48,7 @@ jobs:
       - name: Validate and generate sprites
         env:
           SPEC_PATH: ${{ inputs.spec_path || 'art/specs/characters/protagonist/protagonist.yaml' }}
+          DIRECTIONS: ${{ inputs.directions || 'all' }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_BEFORE: ${{ github.event.before }}
           EVENT_AFTER: ${{ github.sha }}
@@ -55,14 +56,16 @@ jobs:
           set -euo pipefail
           if [[ "$EVENT_NAME" == "push" ]]; then
             mapfile -t specs < <(find art/specs/environment -maxdepth 1 -type f -name '*.yaml' | sort)
-            if git diff --name-only "$EVENT_BEFORE" "$EVENT_AFTER" | grep -q '^art/specs/characters/protagonist/.*\.yaml
+            if git diff --name-only "$EVENT_BEFORE" "$EVENT_AFTER" | grep -q '^art/specs/characters/protagonist/.*\.yaml$'; then
+              specs+=(art/specs/characters/protagonist/protagonist.yaml)
+            fi
           else
             specs=("$SPEC_PATH")
           fi
           test "${#specs[@]}" -gt 0
           for spec in "${specs[@]}"; do
             echo "::group::SpriteKiln $spec"
-            python tools/sprite-studio/generate.py "$spec" --dirs all
+            python tools/sprite-studio/generate.py "$spec" --dirs "$DIRECTIONS"
             echo "::endgroup::"
           done
       - name: Publish generated runtime assets
@@ -74,10 +77,16 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == "push" ]]; then
-            mapfile -t specs < <(git diff --name-only "$EVENT_BEFORE" "$EVENT_AFTER" -- 'art/specs/**/*.yaml' | sort -u)
+            mapfile -t specs < <(find art/specs/environment -maxdepth 1 -type f -name '*.yaml' | sort)
+            if git diff --name-only "$EVENT_BEFORE" "$EVENT_AFTER" | grep -q '^art/specs/characters/protagonist/.*\.yaml$'; then
+              specs+=(art/specs/characters/protagonist/protagonist.yaml)
+            fi
           else
             specs=("$SPEC_PATH")
           fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin refatoramento
           for spec in "${specs[@]}"; do
             spec_dir="$(dirname "$spec")"
             spec_name="$(basename "$spec" .yaml)"
@@ -102,73 +111,6 @@ jobs:
           EOF
             git add "$destination"
           done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin refatoramento
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(art): publish generated farm runtime assets"
-            git push origin HEAD:refatoramento
-          fi
-      - name: Upload generated sprite sheets and previews
-        uses: actions/upload-artifact@v4
-        with:
-          name: sprite-output-${{ github.run_number }}
-          path: |
-            art/specs/**/out/**/*.png
-            art/specs/**/out/**/*.json
-            art/specs/**/out/**/*.gif
-          if-no-files-found: error
-          retention-days: 7
-; then specs+=(art/specs/characters/protagonist/protagonist.yaml); fi
-          else
-            specs=("$SPEC_PATH")
-          fi
-          test "${#specs[@]}" -gt 0
-          for spec in "${specs[@]}"; do
-            echo "::group::SpriteKiln $spec"
-            python tools/sprite-studio/generate.py "$spec" --dirs all
-            echo "::endgroup::"
-          done
-      - name: Publish generated runtime assets
-        env:
-          SPEC_PATH: ${{ inputs.spec_path || 'art/specs/characters/protagonist/protagonist.yaml' }}
-          EVENT_NAME: ${{ github.event_name }}
-          EVENT_BEFORE: ${{ github.event.before }}
-          EVENT_AFTER: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          if [[ "$EVENT_NAME" == "push" ]]; then
-            mapfile -t specs < <(git diff --name-only "$EVENT_BEFORE" "$EVENT_AFTER" -- 'art/specs/**/*.yaml' | sort -u)
-          else
-            specs=("$SPEC_PATH")
-          fi
-          for spec in "${specs[@]}"; do
-            spec_dir="$(dirname "$spec")"
-            spec_name="$(basename "$spec" .yaml)"
-            source="$spec_dir/out/$spec_name"
-            if [[ "$spec" == art/specs/environment/* ]]; then
-              destination="public/assets/environment/$spec_name"
-            else
-              destination="public/assets/characters/$spec_name"
-            fi
-            test -f "$source/$spec_name.png"
-            test -f "$source/$spec_name.json"
-            mkdir -p "$destination"
-            cp "$source/$spec_name.png" "$destination/"
-            cp "$source/$spec_name.json" "$destination/"
-            for suffix in _normal _emissive; do
-              [[ ! -f "$source/$spec_name$suffix.png" ]] || cp "$source/$spec_name$suffix.png" "$destination/"
-            done
-            [[ ! -f "$source/qa.json" ]] || cp "$source/qa.json" "$destination/"
-            cat > "$destination/README.md" <<EOF
-          Generated by SpriteKiln 0.4.0 from $spec.
-          Do not edit generated files manually; regenerate through the Sprite Studio workflow.
-          EOF
-            git add "$destination"
-          done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin refatoramento
           if ! git diff --cached --quiet; then
             git commit -m "chore(art): publish generated farm runtime assets"
             git push origin HEAD:refatoramento
