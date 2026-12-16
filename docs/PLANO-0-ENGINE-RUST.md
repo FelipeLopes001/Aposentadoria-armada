@@ -240,3 +240,153 @@ Fora do requisito: 3D, multiplayer, editor de fases, editor de animação e engi
 **Tarefa ativa:** 0.1 — Pesquisa, requisitos e decisões arquiteturais.
 **Subtarefa ativa:** 0.1.2 — Comparação técnica aprofundada dos backends e dependências.
 **Estado:** planejamento registrado; nenhuma subtarefa de implementação marcada como concluída.
+
+
+## 8. Resultado da pesquisa técnica — subtarefa 0.1.2 (16/12/2026)
+
+Esta comparação orienta os protótipos; não substitui a prova nativa/WASM de 0.1.3. As escolhas abaixo são recomendações condicionais, não autorização para acoplar o núcleo a uma biblioteca externa.
+
+### 8.1 Critérios usados
+
+1. Compatibilidade real com desktop e navegador HTML5/WebAssembly.
+2. Adequação a jogo 2D top-down com pixel art, tilemaps, sprites e UI.
+3. Controle sobre o runtime e possibilidade de testes headless.
+4. Complexidade de integração e manutenção para um projeto de escopo único.
+5. Capacidade de isolar ou substituir a dependência.
+6. Licença, atividade de manutenção, compatibilidade de versões e dependências transitivas — a confirmar antes de fixar versões.
+7. Impacto em tamanho do WASM, tempo de build, memória e desempenho em celular intermediário — medir no protótipo, não presumir.
+
+### 8.2 Janela, renderização e plataforma
+
+| Opção | Pontos fortes | Custos/limitações | Avaliação |
+|---|---|---|---|
+| Macroquad (sobre miniquad) | API 2D direta; desktop, HTML5 e mobile; batching, textura, câmera e input; baixo atrito para protótipo. | API de renderização própria; menos controle explícito de pipeline GPU; ciclo de vida assíncrono precisa ser encapsulado. | **Primeiro candidato para spike.** |
+| Miniquad diretamente | Camada multiplataforma relativamente pequena; desktop, mobile e WASM/WebGL; mais controle que Macroquad sobre o loop e desenho. | Mais trabalho para construir utilidades 2D, câmera, sprites, input e áudio. | Alternativa se Macroquad esconder controles necessários. |
+| wgpu + winit | Controle explícito de GPU e recursos; wgpu tem caminho WebGPU e fallback WebGL2; winit abstrai janela/input em desktop, mobile e web. | Muito mais infraestrutura: surface, pipeline, shaders, recursos, resize, input e diferenças WebGPU/WebGL2. Maior risco de gastar tempo construindo infraestrutura em vez do jogo. | **Não usar como ponto de partida.** Reavaliar apenas com gargalo/limitação demonstrado. |
+
+**Recomendação provisória:** encapsular Macroquad atrás de um adaptador interno de janela/render/input. Nenhum tipo Macroquad/miniquad deve aparecer nas APIs de simulação ou gameplay. O núcleo e os testes devem continuar executáveis sem janela. Se Macroquad não passar no protótipo, testar miniquad direto antes de saltar para wgpu.
+
+A existência de suporte listado a HTML5/WASM não prova que o artefato final funcione em todos os navegadores ou celulares. O aceite depende de abrir e executar a cena de teste no browser real, incluindo resize, foco, toque e carregamento de assets.
+
+### 8.3 ECS e organização da simulação
+
+| Opção | Pontos fortes | Custos/limitações | Avaliação |
+|---|---|---|---|
+| ECS mínimo próprio | API sob medida; dependências menores; controle integral do ciclo de vida e serialização. | Implementar armazenamento, queries, remoção, IDs, eventos e ferramentas; risco de criar uma arquitetura incompleta ou difícil de evoluir. | Só escolher se o protótipo demonstrar que o escopo real é pequeno e a manutenção é simples. |
+| bevy_ecs isolado | ECS maduro, pode ser usado sem Bevy App/Renderer; sistemas e acesso a componentes estruturados; permite manter renderização separada. | API e modelo de execução mais opinativos; versões e features precisam ser compatíveis com WASM; não é necessário ativar paralelismo sem medição. | **Candidato preferencial para comparação prática.** |
+| hecs/alternativas menores | Menor superfície conceitual em alguns casos; podem ser suficientes para entidades simples. | Exigem validar manutenção, ergonomia, queries, integração e serialização; menos recursos podem transferir trabalho para código próprio. | Comparar apenas se bevy_ecs se mostrar excessivo no spike. |
+
+**Direção:** não escrever ECS próprio por princípio nem adotar Bevy inteiro. O teste deve modelar entidades representativas do GDD (jogador, NPC, animal, cultivo, projétil e efeito), medir ergonomia, ciclo de vida e consultas, e executar os testes em native e WASM. A simulação não deve depender do renderer.
+
+### 8.4 Colisão e consultas espaciais
+
+| Opção | Pontos fortes | Custos/limitações | Avaliação |
+|---|---|---|---|
+| Colisão própria enxuta | Controle total sobre AABB, círculo, segmento, sensores, camadas e regras top-down; sem solver físico desnecessário. | Exige implementar e testar broad phase, narrow phase, consultas e casos de borda; pode crescer demais se o GDD evoluir. | **Começar pelo conjunto mínimo exigido pelo GDD.** |
+| rapier2d | Biblioteca 2D madura; formas, consultas espaciais, eventos; oferece CollisionPipeline para detecção sem dinâmica/forças; suporte multiplataforma e WASM. | Abstração mais ampla que o necessário; integração, atualização de versão e modelo de dados externos; não garante por si só as regras específicas de bloqueio do jogo. | Manter como alternativa se os testes mostrarem complexidade/performance melhor que a implementação mínima. |
+
+**Direção:** implementar primeiro um protótipo headless de colisão top-down com AABB, círculo e consultas de proximidade, usando dados de colisores explícitos e testes de cantos/diagonais/overlap. Não introduzir gravidade, juntas, corpos rígidos ou resposta física sem requisito no GDD. Se Rapier for escolhido, encapsular seus tipos e avaliar o modo somente-colisão.
+
+### 8.5 Áudio
+
+| Opção | Pontos fortes | Custos/limitações | Avaliação |
+|---|---|---|---|
+| Áudio Macroquad | Integração simples com o backend gráfico e caminho multiplataforma coeso. | Recursos avançados e comportamento por plataforma precisam ser testados; acoplamento deve ficar no adaptador. | Primeira opção para protótipo integrado, se cobrir os requisitos de música/efeitos. |
+| Kira | Mixer, tracks, efeitos, tweens e clock; API orientada a áudio de jogos. | Streaming de áudio é documentado como desktop-only; backend e codecs/targets exigem seleção cuidadosa. | Candidato se precisarmos de mixer/controle avançado e o suporte web for comprovado para o conjunto usado. |
+| Rodio/CPAL | Ecossistema de reprodução/saída de áudio; CPAL documenta backend Web Audio para WASM. | Camadas e recursos de codecs variam com features e target; exige validar integração e formato de arquivos. | Alternativa para adaptador de áudio se Macroquad não atender. |
+
+**Direção:** interface interna com grupos de volume, efeitos, música, pausa e fallback silencioso. Começar com a solução de menor complexidade que funcione em native e browser. Não tornar streaming obrigatório no browser; validar política de autoplay/interação do navegador e formatos reais dos assets.
+
+### 8.6 Assets, imagens e atlas
+
+- Manter o pipeline de criação de sprites já definido no projeto (Sprite Studio/SpriteKiln via GitHub Actions). A engine deve consumir os arquivos e metadados gerados; não substituir esse processo por um gerador de imagens novo.
+- Separar ferramentas de build de assets do runtime do jogo. O runtime precisa de catálogo, handles, validação e carregamento; o empacotamento de atlas pode acontecer antes da execução.
+- Avaliar atlas com metadados determinísticos e regiões nomeadas. Bibliotecas como image-atlas, texture_packer e atlaspack são candidatas de ferramenta, não dependências obrigatórias do runtime.
+- Preservar padding/extrusão e coordenadas de frame para evitar bleeding entre sprites; validar dimensões, transparência, frames ausentes e referências inválidas no CI.
+- Não assumir que todo atlas deve ser repackado automaticamente: assets aprovados e pipeline existente são a fonte. Mudança de packing só após prova visual e comparação de referências.
+- Evitar hot reload no primeiro runtime; priorizar validação reproduzível e erros explícitos. Hot reload pode ser uma ferramenta futura, não requisito de engine.
+
+### 8.7 Dados, configurações e saves
+
+- Serde é a camada candidata de serialização; manter estruturas de domínio separadas dos formatos físicos.
+- Durante desenvolvimento, preferir formatos legíveis e versionados para mapas/configurações, com validação de schema/versão.
+- Para saves, definir envelope com identificador de formato, versão, checksum/validação e payload. Backup e gravação segura devem ser responsabilidades do serviço de persistência.
+- JSON é mais inspecionável; Postcard é uma opção binária compacta com formato documentado estável a partir da linha 1.0. Não escolher binário antes de medir tamanho, velocidade e necessidade real.
+- O núcleo recebe uma interface StorageBackend. Desktop usa adaptador de filesystem; navegador usa armazenamento web apropriado (IndexedDB como candidato principal). Nenhum acesso direto a filesystem/DOM no núcleo.
+- A migração de saves antigos permanece bloqueada até inventário, especificação e testes de preservação. Não apagar nem sobrescrever saves legados.
+
+### 8.8 WebAssembly e limites de plataforma
+
+- O target wasm32-unknown-unknown não oferece automaticamente as mesmas APIs de sistema que desktop; filesystem, threads e integração com navegador exigem adaptadores específicos.
+- O núcleo deve depender de abstrações de relógio, input, áudio, assets e armazenamento, não de APIs de sistema.
+- A execução no browser precisa respeitar ciclo de vida da aba, foco, resize, pausa/retomada e política de áudio iniciada pelo usuário.
+- Testar inicialmente WASM single-threaded. Threads/shared memory só entram se houver necessidade medida e configuração de servidor/browser aprovada.
+- O primeiro spike precisa produzir artefato carregável em uma página HTML mínima e evidência de execução; cargo build wasm isolado não basta.
+
+### 8.9 Política de dependências e segurança da cadeia
+
+Antes de fixar cada crate:
+1. Confirmar licença declarada no crate e repositório, incluindo dependências transitivas relevantes.
+2. Verificar atividade recente, issues abertas relevantes, releases e compatibilidade com a toolchain escolhida.
+3. Conferir suporte explícito a wasm32-unknown-unknown e features habilitadas por target.
+4. Evitar dependências duplicadas para a mesma responsabilidade.
+5. Fixar versões no Cargo.lock e registrar atualização deliberada.
+6. Rodar fmt, clippy, testes, cargo tree e auditoria de licenças/vulnerabilidades no CI.
+7. Documentar alternativa e custo de substituição para qualquer dependência crítica.
+
+A pesquisa documental não substitui auditoria automatizada no workspace real, que pertence à etapa 0.2.
+
+### 8.10 Matriz de decisão provisória
+
+| Subsistema | Direção recomendada | Confiança | O que ainda precisa provar |
+|---|---|---:|---|
+| Janela/render/input | Macroquad encapsulado | Média-alta | Build e execução nativa + browser; toque, resize, foco e pixel art. |
+| Camada inferior | Miniquad como alternativa | Média | Se Macroquad limitar controle ou lifecycle. |
+| Renderer alternativo | wgpu + winit | Média | Só se houver requisito concreto que Macroquad/miniquad não atendam. |
+| ECS | Comparar bevy_ecs isolado com ECS mínimo | Média | Ergonomia, custo, WASM e modelo de entidades do GDD. |
+| Colisão | Implementação própria mínima | Média | Testes de cenários e custo de manter broad/narrow phase. |
+| Física alternativa | rapier2d somente se necessário | Média | Benchmark e uso de CollisionPipeline sem dinâmica. |
+| Áudio | Backend mais simples compatível com web/desktop | Baixa-média | Formatos dos assets, mixer, autoplay e comportamento browser. |
+| Assets/atlas | Pipeline atual + catálogo/validador próprio | Alta | Contrato dos metadados e teste de renderização. |
+| Serialização | Serde + dados legíveis no desenvolvimento | Alta | Formato final de save, versão e migração legada. |
+| Persistência | StorageBackend + filesystem/IndexedDB | Alta | Testes de gravação segura, backup e recuperação. |
+
+### 8.11 Riscos identificados e mitigação
+
+1. **WASM compila mas não executa:** aceitar backend somente após abrir e executar no browser real.
+2. **Backend vaza para gameplay:** revisar dependências entre crates e manter tipos de render/input fora do núcleo.
+3. **ECS grande demais:** protótipo comparativo pequeno; não adotar Bevy App nem plugins não necessários.
+4. **Colisão excessivamente sofisticada:** implementar apenas formas e consultas justificadas pelo GDD.
+5. **Áudio incompatível no browser:** fallback silencioso e teste por formato/target antes de fechar a escolha.
+6. **Saves presos à plataforma:** contrato StorageBackend e envelope versionado; sem serializar diretamente estado interno do ECS.
+7. **Atlas altera aparência:** manter pipeline e metadados rastreáveis; validar com screenshots de referência.
+8. **Dependências sem manutenção/licença adequada:** auditoria antes de fixar versão e no CI.
+9. **Escopo cresce para uma engine genérica:** cada sistema deve rastrear um requisito do GDD; recursos de editor e 3D permanecem fora.
+
+### 8.12 Decisões propostas para aprovação técnica
+
+1. Prosseguir com Macroquad como primeiro backend de protótipo, mantendo miniquad e wgpu como alternativas condicionais.
+2. Fazer spike comparativo de bevy_ecs isolado contra ECS mínimo antes de escolher.
+3. Começar colisão com implementação própria pequena; manter Rapier como plano B.
+4. Priorizar áudio simples que passe em desktop e browser; não assumir Kira/streaming como escolha final.
+5. Preservar Sprite Studio/SpriteKiln como pipeline de assets e construir catálogo/validador de runtime.
+6. Usar Serde e formatos legíveis para dados de desenvolvimento; definir formato de save somente após contrato de persistência.
+7. Usar adaptadores de plataforma e testar browser desde o primeiro protótipo.
+8. Não criar workspace definitivo nem implementar sistemas de jogo até concluir 0.1.3–0.1.6 e aprovar os ADRs.
+
+**Aceite documental de 0.1.2:** comparação de render/windowing, ECS, colisão, áudio, assets, persistência e WASM registrada; recomendações condicionais, riscos e critérios de prova definidos. A subtarefa 0.1.3 continua pendente; nenhuma biblioteca foi considerada definitivamente aprovada e nenhum build/protótipo foi declarado como executado.
+
+### Referências consultadas para 0.1.2
+
+- Macroquad: https://docs.rs/macroquad/latest/macroquad/
+- Miniquad: https://docs.rs/miniquad/latest/miniquad/
+- wgpu para Web: https://wgpu.rs/ e https://github.com/gfx-rs/wgpu
+- winit: https://github.com/rust-windowing/winit/blob/master/FEATURES.md
+- Bevy ECS isolado: https://docs.rs/bevy/latest/bevy/ecs/
+- Rapier: https://rapier.rs/ e https://docs.rs/rapier2d/latest/rapier2d/
+- Kira: https://docs.rs/kira/latest/kira/
+- CPAL: https://github.com/RustAudio/cpal
+- Rodio: https://github.com/RustAudio/rodio
+- Atlas de imagens: https://docs.rs/image-atlas/latest/image_atlas/ ; https://docs.rs/texture_packer/latest/texture_packer/ ; https://docs.rs/atlaspack/latest/atlaspack/
+- Postcard: https://docs.rs/postcard/latest/postcard/
+- Rust/WASM target: https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html
