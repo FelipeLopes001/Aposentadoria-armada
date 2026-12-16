@@ -1,5 +1,38 @@
 # Registro de implementação — Aposentadoria Armada
 
+## 16 de dezembro de 2026 — Etapa 0: fundação técnica
+
+### Implementado
+- Centralizado o bootstrap em `GameApplication` e `gameConfig`; o ponto de entrada passou a gerenciar criação, descarte e retorno de page cache.
+- `BootScene` agora inicia `FoundationScene`, uma cena técnica neutra. As cenas antigas de fazenda, casa e floresta continuam preservadas, fora do bootstrap inicial.
+- Configurada escala Phaser `RESIZE`, física Arcade, limites de mundo e colisões estáticas no ambiente de validação.
+- Criado adaptador de input para WASD/setas, teclas numéricas 1–9, interação E e toque/clique para mover.
+- Criado serviço de aplicação e repositório IndexedDB com snapshot mínimo versionado para provar salvar/carregar.
+- Criada interface técnica responsiva de validação, sem implementar efeitos de gameplay.
+- Configurados Vitest, fake-indexeddb e Playwright; workflows agora usam `npm ci`, typecheck, testes unitários, build e smoke browser.
+- Lockfile sincronizado com as dependências de teste.
+
+### Testes executados
+- Vitest: repositório sem snapshot retorna vazio; snapshot versionado salva e carrega corretamente.
+- Playwright desktop: bootstrap, movimento por teclado, seleção numérica, resposta de interação, salvar, recarregar e carregar snapshot.
+- Playwright mobile emulado: HUD dentro do viewport, movimento por toque, seleção de ferramenta, resize e orientação retrato/paisagem.
+- GitHub Actions run `49702943716` no commit `862deb0f4d9841ced9f2b367666caf922456fad3`: typecheck, testes unitários, build e smoke desktop/mobile aprovados.
+- GitHub Pages run `49702943721`: build, testes e upload do artefato aprovados; job separado de deploy falhou antes de executar etapas.
+
+### Limitações e pendências
+- O teste mobile foi emulado em Chromium; aparelho físico ainda não testado.
+- A publicação Pages não foi confirmada. O job deploy falha antes de iniciar passos, embora o artefato seja gerado. Investigar configuração/regras do ambiente `github-pages` e permissão da branch `refatoramento`.
+- O save IndexedDB é apenas o snapshot técnico da fundação. O `SaveSystem.ts` antigo e dados localStorage foram preservados; migração completa, slots e backups ficam para a etapa de núcleo/saves.
+- Nenhuma mecânica de gameplay posterior foi implementada.
+
+### Commits principais desta etapa
+- Auditoria e decisões: `0e1a08a`, `dcbf87b`, `3b803d9` (registro de aprovação).
+- Bootstrap, cena e persistência: commits sequenciais na branch `refatoramento`.
+- Testes e CI: commits sequenciais; lockfile sincronizado pelo workflow.
+- Último commit de código validado: `862deb0f4d9841ced9f2b367666caf922456fad3`.
+
+---
+
 ## 15/16 de dezembro de 2026 — Primeira entrega da Fase 1 (em validação)
 
 ### Implementado nesta rodada
