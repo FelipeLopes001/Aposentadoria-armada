@@ -1,0 +1,102 @@
+name: Engine Rust spike — Macroquad
+
+on:
+  push:
+    branches: ["refatoramento"]
+    paths:
+      - "engine-spike/**"
+      - ".github/workflows/engine-spike.yml"
+  pull_request:
+    branches: ["refatoramento"]
+    paths:
+      - "engine-spike/**"
+      - ".github/workflows/engine-spike.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-spike-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libudev-dev libx11-dev libxi-dev libgl1-mesa-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Build native executable
+        working-directory: engine-spike
+        run: cargo build --release
+
+      - name: Build WebAssembly
+        working-directory: engine-spike
+        run: cargo build --release --target wasm32-unknown-unknown
+
+      - name: Prepare browser package
+        run: |
+          mkdir -p engine-spike/web
+          cp engine-spike/target/wasm32-unknown-unknown/release/aa_engine_spike.wasm engine-spike/web/
+          curl --fail --location --retry 3 https://not-fl3.github.io/miniquad-samples/mq_js_bundle.js -o engine-spike/web/mq_js_bundle.js
+
+      - name: Install Node dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Serve browser package
+        run: |
+          python3 -m http.server 4173 --directory engine-spike/web > /tmp/aa-engine-spike-http.log 2>&1 &
+          echo $! > /tmp/aa-engine-spike-http.pid
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/aa-engine-spike-http.log
+          exit 1
+
+      - name: Run real Chromium smoke test
+        run: node engine-spike/web/smoke.mjs
+
+      - name: Stop browser server
+        if: always()
+        run: |
+          if [ -f /tmp/aa-engine-spike-http.pid ]; then
+            kill "$(cat /tmp/aa-engine-spike-http.pid)" || true
+          fi
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aa-engine-spike-${{ github.run_number }}
+          path: |
+            engine-spike/target/release/aa_engine_spike
+            engine-spike/target/wasm32-unknown-unknown/release/aa_engine_spike.wasm
+            engine-spike/target/release/Cargo.lock
+            engine-spike/web/engine-spike-browser.png
+            /tmp/aa-engine-spike-http.log
+          if-no-files-found: warn
+          retention-days: 7
