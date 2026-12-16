@@ -31,6 +31,7 @@ test('boots the foundation, accepts input and persists a test snapshot', async (
 
 test('supports the mobile viewport and touch movement', async ({ browser }) => {
   const context = await browser.newContext({
+    baseURL: 'http://127.0.0.1:4173',
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true
