@@ -55,6 +55,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   update(): void {
+    this.game.canvas.dataset.playerX = this.playerView.sprite.x.toFixed(1);
+    this.game.canvas.dataset.playerY = this.playerView.sprite.y.toFixed(1);
     const frame = this.playerInput.readFrame(this.playerView.sprite.x, this.playerView.sprite.y);
     const motion = this.controller.update(frame.movement);
     const body = this.playerView.sprite.body as Phaser.Physics.Arcade.Body;
