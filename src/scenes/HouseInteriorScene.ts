@@ -134,7 +134,15 @@ export class HouseInteriorScene extends Phaser.Scene {
     const save = SaveSystem.load();
     if (!save) { this.feedback.setText('Não foi possível carregar seus dados.'); return; }
     if (id === 'bed') {
+      Object.entries(save.farm.crops).forEach(([key, crop]) => {
+        if (save.farm.watered.includes(key)) crop.growth = Math.min(3, crop.growth + 1);
+      });
       save.world.day += 1;
+      if (save.world.day > 28) {
+        save.world.day = 1;
+        const seasons = ['spring', 'summer', 'autumn', 'winter'] as const;
+        save.world.season = seasons[(seasons.indexOf(save.world.season) + 1) % seasons.length]!;
+      }
       save.world.hour = 7;
       save.world.minute = 0;
       save.player.health = Math.min(100, save.player.health + 30);
