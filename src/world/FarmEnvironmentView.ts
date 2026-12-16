@@ -45,6 +45,8 @@ export class FarmEnvironmentView {
   private drawGround(): void {
     const width = WORLD_WIDTH * TILE_SIZE;
     const height = WORLD_HEIGHT * TILE_SIZE;
+    const underlay = this.scene.add.rectangle(0, 0, width, height, 0x71935a).setOrigin(0).setDepth(-1);
+    this.objects.push(underlay);
     const ground = this.scene.add.tileSprite(0, 0, width, height, 'grass_tile', 'idle_s_0')
       .setOrigin(0).setTileScale(32 / 48).setDepth(0);
     this.objects.push(ground);
