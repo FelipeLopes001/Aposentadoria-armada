@@ -288,6 +288,7 @@ export class FarmScene extends Phaser.Scene {
       const target = event.target as HTMLElement;
       const action = target.closest<HTMLElement>('[data-action]');
       if (action?.dataset.action === 'interact') { this.interact(); return; }
+      if (action?.dataset.action === 'inventory') { this.openInventory(); return; }
       const button = target.closest<HTMLButtonElement>('[data-tool]');
       if (button) this.selectTool(button.dataset.tool as ToolId);
     });
@@ -303,6 +304,7 @@ export class FarmScene extends Phaser.Scene {
     this.cursors = this.input.keyboard.createCursorKeys();
     this.keys = this.input.keyboard.addKeys('W,A,S,D,E,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN') as Record<string, Phaser.Input.Keyboard.Key>;
     this.input.keyboard.on('keydown-E', () => this.interact());
+    this.input.keyboard.on('keydown-I', () => this.openInventory());
     ['ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN'].forEach((key, index) => {
       this.input.keyboard?.on('keydown-' + key, () => this.selectTool(TOOLS[index]!.id));
     });
@@ -389,6 +391,22 @@ export class FarmScene extends Phaser.Scene {
     const offset = this.facing === 'up' ? [0, -42] : this.facing === 'down' ? [0, 42] :
       this.facing === 'left' ? [-42, 0] : [42, 0];
     this.handleWorldAction(this.player.x + offset[0]!, this.player.y + offset[1]!);
+  }
+
+  private openInventory(): void {
+    if (this.shopPanel) { this.shopPanel.destroy(); this.shopPanel = undefined; return; }
+    const rows = Object.entries(this.inventory).filter(([, amount]) => amount > 0)
+      .map(([id, amount]) => '<p><span>' + id.replaceAll('_', ' ') + '</span><b>' + amount + '</b></p>').join('');
+    const html = '<div class="catalog-panel"><strong>INVENTÁRIO</strong><p>Moedas: ' + this.money + '</p>' +
+      (rows || '<p>Bolsa vazia.</p>') + '<button data-close="1">Fechar</button></div>';
+    this.shopPanel = this.add.dom(this.scale.width / 2, this.scale.height / 2).createFromHTML(html)
+      .setScrollFactor(0).setDepth(3000);
+    this.shopPanel.addListener('click');
+    this.shopPanel.on('click', (event: Event) => {
+      if ((event.target as HTMLElement).closest('[data-close]')) {
+        this.shopPanel?.destroy(); this.shopPanel = undefined;
+      }
+    });
   }
 
   private openCatalog(): void {
