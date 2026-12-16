@@ -16,8 +16,6 @@ export interface SaveData {
   updatedAt: string;
 }
 const PREFIX = 'aposentadoria-armada:save:';
-const ACTIVE_SLOT = PREFIX + 'slot-1';
-const BACKUP_SLOT = PREFIX + 'slot-1:backup';
 const validObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
