@@ -12,9 +12,9 @@
 - [x] 2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.
 - [x] 2.2 — Projeto de integração da cena jogável; arquitetura nova modular aprovada.
 - [x] 2.3 — Arte original do protagonista (aprovada visualmente; workflow 49722030520, QA ok=true, 0 erros e 29 avisos documentados).
-- [~] 2.4 — Controlador e animações (atlas publicado; PlayerView/Controller integrados; sincronização e E2E pendentes).
+- [x] 2.4 — Controlador e animações (atlas, idle/walk oito direções e persistência após reload aprovados).
 - [x] 2.5 — Controles desktop e touch (E2E aprovado).
-- [~] 2.6 — Câmera e limites do mundo (FarmMap, follow e zoom responsivo integrados; E2E pendente).
+- [~] 2.6 — Câmera e limites do mundo (follow/zoom integrados; teste específico de viewport no limite em execução).
 - [x] 2.7 — Colisões do mundo (E2E portão/cerca aprovado).
 - [~] 2.8 — Interação contextual (sistema puro criado; sem ações de gameplay aprovadas no escopo atual).
 - [x] 2.9 — HUD principal (E2E aprovado).
@@ -25,6 +25,7 @@
 
 ## Evidência E2E
 - [49726917853](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726917853): sucesso, 10/10 testes E2E, typecheck, unitários/persistência e build.
+- [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951): sucesso, incluindo persistência de posição após reload e carregamento do atlas com caminho relativo.
 - [49726995951](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49726995951): validação adicional de posição persistida e URL relativa do atlas em andamento.
 
 ## Implementação atual em validação
