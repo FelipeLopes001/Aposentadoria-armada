@@ -1,6 +1,6 @@
 # Modo Diretor — Ambiente inicial da fazenda
 
-**Status:** proposta visual documentada; ainda não convertida em spec nem gerada.  
+**Status:** direção visual aprovada pelo usuário em 16/12/2026; specs em produção.  
 **Escopo:** apresentação visual do mapa inicial do Plano 2. Não altera mecânicas.
 
 ## Objetivo visual
@@ -63,6 +63,6 @@ A fonte de verdade espacial é `src/world/FarmMap.ts`:
 7. Sprites e metadados passam pelo SpriteKiln; inspecionar previews e exports antes de publicar.
 8. A cena não contém retângulos geométricos temporários após a integração final.
 
-## Gate antes de geração
+## Gate de produção
 
-Esta direção precisa ser revisada antes de criar a spec executável e executar SpriteKiln. Depois da aprovação, dividir a produção em: (1) tiles de terreno/caminho; (2) cerca/portão; (3) cabana; (4) vegetação; (5) props individuais. Cada conjunto terá sua própria spec, workflow e QA; não gerar um atlas monolítico sem relação.
+A direção visual foi aprovada pelo usuário em 16/12/2026. Produção dividida em specs independentes: (1) tiles de terreno/caminho; (2) cerca/portão; (3) cabana; (4) vegetação; (5) props individuais. Cada spec gera seu próprio atlas e QA; não gerar um atlas monolítico sem relação. A aprovação da direção não substitui inspeção dos sprites exportados antes de integrá-los ao runtime.
