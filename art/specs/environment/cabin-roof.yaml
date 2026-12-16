@@ -1,0 +1,32 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: cabin_roof
+kind: prop
+view: topdown
+size: 128
+directions: 1
+camera: {pitch: 38, scale: 0.05, center: [0, 2.0, 0]}
+shadow: {rx: 36, ry: 9, alpha: 85}
+brief:
+  summary: "Telhado terracota de cabana rural, duas águas simples, beirais visíveis e silhueta legível."
+  must_keep: ["telhas terracota em rampa curta", "cumeeira central", "beiral escuro", "sem chaminé ou decoração não definida"]
+materials:
+  roof: {ramp: ["#552b22", "#813d2d", "#a9553b", "#ca7650", "#e39a6c"], finish: matte}
+  wood: {ramp: ["#38251a", "#5a3924", "#805333", "#a87343"], finish: matte}
+parts:
+  roof_mass:
+    material: roof
+    prims:
+      - box: {c: [0, 2.05, 0], half: [2.9, 0.22, 1.65], rot: [0.38, 0, 0], round: 0.05}
+  roof_left:
+    material: roof
+    prims:
+      - box: {c: [-1.35, 2.25, 0], half: [1.55, 0.12, 1.72], rot: [0.38, 0, -0.10], round: 0.04}
+  roof_right:
+    material: roof
+    prims:
+      - box: {c: [1.35, 2.25, 0], half: [1.55, 0.12, 1.72], rot: [-0.38, 0, 0.10], round: 0.04}
+  fascia:
+    material: wood
+    prims:
+      - box: {c: [0, 1.82, 1.62], half: [2.82, 0.10, 0.07], round: 0.02}
