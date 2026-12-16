@@ -8,7 +8,7 @@
 Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust independente de plataforma, build nativo e alvo WebAssembly/HTML5 comprovado.
 
 ## Checklist do Plano 0
-- [~] 0.1 — Pesquisa, requisitos e decisões arquiteturais.
+- [~] 0.1 — Pesquisa, requisitos e decisões arquiteturais (inventário GDD concluído; comparação técnica em andamento).
 - [ ] 0.2 — Workspace Rust e pipeline de compilação.
 - [ ] 0.3 — Núcleo, runtime e relógio.
 - [ ] 0.4 — Renderização 2D e câmera.
@@ -20,7 +20,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.1.1 — Inventário dos requisitos de engine no GDD.**
+**0.1.2 — Comparação técnica aprofundada dos backends e dependências.**
 
 Subtarefas serão trabalhadas uma por vez. Cada uma terá plano específico, arquivos previstos, dependências, critérios de aceite e evidência de teste antes de ser marcada concluída.
 
