@@ -12,6 +12,7 @@ export class GameApplication {
     if (this.game) return this.game;
     const foundationPersistence = new FoundationPersistenceService(new IndexedDbFoundationSaveRepository());
     const saveService = new SaveService(new IndexedDbSaveRepository(), { gameVersion: '0.1.0' });
+    void saveService.initialize();
     this.game = new Phaser.Game(createGameConfig(parent, foundationPersistence, saveService));
     return this.game;
   }
