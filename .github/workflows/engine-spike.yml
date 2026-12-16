@@ -46,6 +46,15 @@ jobs:
         working-directory: engine-spike
         run: cargo build --release --target wasm32-unknown-unknown
 
+      - name: Test ECS comparison harness
+        run: cargo test --manifest-path engine-spike/ecs-comparison/Cargo.toml
+
+      - name: Run ECS comparison workload
+        run: cargo run --release --manifest-path engine-spike/ecs-comparison/Cargo.toml
+
+      - name: Check ECS comparison for WebAssembly
+        run: cargo check --release --manifest-path engine-spike/ecs-comparison/Cargo.toml --target wasm32-unknown-unknown
+
       - name: Prepare browser package
         run: |
           mkdir -p engine-spike/web
