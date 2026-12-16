@@ -43,6 +43,13 @@ test('moves with keyboard, selects existing tools and opens inventory with real 
   await expect(inventory).toContainText('8');
   const search = inventory.locator('[data-search]');
   await search.fill('turnip');
+  await inventory.locator('[data-favorite="turnip_seed"]').click();
+  await expect(inventory.locator('[data-favorite="turnip_seed"]')).toHaveText('★');
+  await inventory.locator('[data-category]').selectOption('seeds');
+  await expect(inventory).toContainText('turnip seed');
+  await inventory.locator('[data-category]').selectOption('produce');
+  await expect(inventory).toContainText('Nenhum item corresponde');
+  await inventory.locator('[data-category]').selectOption('all');
   await search.focus();
   await page.keyboard.press('i');
   await expect(inventory).toBeVisible();
@@ -57,6 +64,10 @@ test('moves with keyboard, selects existing tools and opens inventory with real 
   expect(Number(await canvas.getAttribute('data-player-x'))).toBeCloseTo(lockedX, 0);
   await page.getByRole('button', { name: 'Fechar inventário' }).click();
   await expect(inventory).toBeHidden();
+  await page.keyboard.press('i');
+  await expect(inventory).toBeVisible();
+  await expect(inventory.locator('[data-favorite="turnip_seed"]')).toHaveText('★');
+  await page.getByRole('button', { name: 'Fechar inventário' }).click();
 });
 
 test('supports portrait and landscape layouts without clipping primary UI', async ({ browser }) => {
