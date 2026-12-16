@@ -1,0 +1,23 @@
+{
+ "errors": [],
+ "warnings": [
+  "idle/se/0: only 1px of margin to the edge",
+  "idle/sw/0: only 1px of margin to the edge"
+ ],
+ "info": {
+  "colors_used": 8,
+  "palette_size": 12,
+  "boil": {
+   "idle/s": 0.0,
+   "idle/se": 0.0,
+   "idle/e": 0.0,
+   "idle/ne": 0.0,
+   "idle/n": 0.0,
+   "idle/nw": 0.0,
+   "idle/w": 0.0,
+   "idle/sw": 0.0
+  },
+  "idle_area_ratio_min_max": 0.93
+ },
+ "ok": true
+}

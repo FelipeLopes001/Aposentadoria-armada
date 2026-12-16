@@ -1,0 +1,15 @@
+{
+ "errors": [],
+ "warnings": [
+  "idle/s/0: only 1px of margin to the edge"
+ ],
+ "info": {
+  "colors_used": 5,
+  "palette_size": 5,
+  "boil": {
+   "idle/s": 0.0
+  },
+  "idle_area_ratio_min_max": 1.0
+ },
+ "ok": true
+}
