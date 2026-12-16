@@ -16,8 +16,8 @@
 - Vitest: repositório sem snapshot retorna vazio; snapshot versionado salva e carrega corretamente.
 - Playwright desktop: bootstrap, movimento por teclado, seleção numérica, resposta de interação, salvar, recarregar e carregar snapshot.
 - Playwright mobile emulado: HUD dentro do viewport, movimento por toque, seleção de ferramenta, resize e orientação retrato/paisagem.
-- GitHub Actions run `49702943716` no commit `862deb0f4d9841ced9f2b367666caf922456fad3`: typecheck, testes unitários, build e smoke desktop/mobile aprovados.
-- GitHub Pages run `49702943721`: build, testes e upload do artefato aprovados; job separado de deploy falhou antes de executar etapas.
+- GitHub Actions run `49703306972` no commit `1245c4075b36ec0dff9d93c2a3075cc735f2a08c`: typecheck, testes unitários, build e smoke desktop/mobile aprovados; smoke também valida colisão estática e tecla E.
+- GitHub Pages run `49702943721`: build, testes e upload do artefato aprovados; job separado de deploy falhou antes de executar etapas. Workflow foi atualizado com `configure-pages@v5` e `upload-pages-artifact@v4`; novo resultado ainda pendente.
 
 ### Limitações e pendências
 - O teste mobile foi emulado em Chromium; aparelho físico ainda não testado.
@@ -29,7 +29,7 @@
 - Auditoria e decisões: `0e1a08a`, `dcbf87b`, `3b803d9` (registro de aprovação).
 - Bootstrap, cena e persistência: commits sequenciais na branch `refatoramento`.
 - Testes e CI: commits sequenciais; lockfile sincronizado pelo workflow.
-- Último commit de código validado: `862deb0f4d9841ced9f2b367666caf922456fad3`.
+- Último commit de código validado: `1245c4075b36ec0dff9d93c2a3075cc735f2a08c`.
 
 ---
 
