@@ -4,7 +4,8 @@ import { CABIN, FARM, TILE_SIZE, TREE_POSITIONS, WORLD_HEIGHT, WORLD_WIDTH } fro
 const ENVIRONMENT_ASSETS = [
   'grass_tile', 'grass_variant', 'dirt_path', 'fence_section', 'gate_section',
   'cabin_body', 'cabin_roof', 'farm_tree', 'pine_tree', 'apple_tree',
-  'farm_well', 'farm_mailbox', 'farm_workbench', 'farm_pickup'
+  'farm_well', 'farm_mailbox', 'farm_workbench', 'farm_pickup',
+  'terrain_mound', 'rock_cluster', 'grass_tuft'
 ] as const;
 
 type EnvironmentAsset = typeof ENVIRONMENT_ASSETS[number];
@@ -29,10 +30,12 @@ export class FarmEnvironmentView {
       }
     }
     this.drawGround();
+    this.drawTerrainRelief();
     this.drawEntrancePath();
     this.drawFence();
     this.drawCabin();
     this.drawVegetation();
+    this.drawScatteredDetails();
     this.drawProps();
     return ENVIRONMENT_ASSETS.length;
   }
@@ -62,6 +65,39 @@ export class FarmEnvironmentView {
         ).setDisplaySize(32, 32).setDepth(1);
         this.objects.push(detail);
       }
+    }
+  }
+
+  /** Relevo puramente visual: não altera navegação nem a camada de colisão. */
+  private drawTerrainRelief(): void {
+    const mounds: ReadonlyArray<readonly [number, number, number, number]> = [
+      [13.2, 24.0, 92, 68], [34.0, 7.8, 88, 66], [46.0, 18.5, 82, 64]
+    ];
+    for (const [x, y, width, height] of mounds) {
+      this.place('terrain_mound', x * TILE_SIZE, y * TILE_SIZE, width, height,
+        y * TILE_SIZE + 18);
+    }
+  }
+
+  /** Pedras e capim ficam nas bordas, fora do caminho e dos pontos de interação. */
+  private drawScatteredDetails(): void {
+    const rocks: ReadonlyArray<readonly [number, number, number]> = [
+      [7.2, 13.0, 46], [20.8, 25.0, 42], [38.5, 22.5, 48],
+      [45.2, 12.2, 42], [11.0, 29.0, 40], [31.8, 8.0, 38]
+    ];
+    for (const [x, y, size] of rocks) {
+      this.place('rock_cluster', x * TILE_SIZE, y * TILE_SIZE, size, size * 0.78,
+        y * TILE_SIZE + 12);
+    }
+
+    const tufts: ReadonlyArray<readonly [number, number]> = [
+      [6.5, 9.5], [8.8, 21.0], [21.8, 11.0], [28.8, 25.8],
+      [36.8, 29.0], [42.0, 16.0], [46.0, 23.0], [16.0, 27.5],
+      [33.0, 6.5], [5.8, 24.0], [40.0, 9.5], [25.5, 27.5]
+    ];
+    for (const [x, y] of tufts) {
+      this.place('grass_tuft', x * TILE_SIZE, y * TILE_SIZE, 28, 34,
+        y * TILE_SIZE + 8);
     }
   }
 
