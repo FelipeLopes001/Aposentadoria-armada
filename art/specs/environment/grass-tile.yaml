@@ -1,6 +1,6 @@
 spritekiln: 1
 # yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
-name: grass_tile
+name: grass_tile # initial farm environment set, director-approved 2026-12-16
 kind: prop
 view: topdown
 size: 32
