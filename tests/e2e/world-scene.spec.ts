@@ -6,7 +6,10 @@ test('boots the playable world with the approved protagonist and nine-slot quick
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.locator('.game-toolbar')).toBeVisible();
   await expect(page.locator('.tool-slot')).toHaveCount(9);
-  await expect(page.getByText('Dia 1 · Primavera · 07:00')).toBeVisible();
+  await expect(canvas).toHaveAttribute('data-world-day', '1');
+  await expect(canvas).toHaveAttribute('data-world-season', 'spring');
+  await expect(canvas).toHaveAttribute('data-world-time', '07:00');
+  await expect(canvas).toHaveAttribute('data-money', '250');
   await expect(page.getByTestId('inventory-panel')).toBeHidden();
 });
 
