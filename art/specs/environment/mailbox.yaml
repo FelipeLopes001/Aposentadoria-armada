@@ -1,0 +1,29 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: farm_mailbox
+kind: prop
+view: topdown
+size: 48
+directions: 8
+camera: {pitch: 38, scale: 0.05, center: [0, 0.62, 0]}
+shadow: {rx: 12, ry: 4, alpha: 80}
+brief:
+  summary: "Caixa de correio rural simples sobre poste de madeira, sem texto ou sinalização."
+  must_keep: ["caixa azul petróleo", "poste de madeira", "bandeirola lateral pequena", "silhueta legível"]
+materials:
+  metal: {ramp: ["#263b42", "#3e5d64", "#63838a", "#91adb0"], finish: metal}
+  wood: {ramp: ["#38251a", "#5a3924", "#805333", "#a87343"], finish: soft}
+  accent: {ramp: ["#8d3f2d", "#bd6240", "#d98a59"], finish: matte}
+parts:
+  post:
+    material: wood
+    prims:
+      - box: {c: [0, 0.48, 0], half: [0.075, 0.48, 0.075]}
+  box:
+    material: metal
+    prims:
+      - box: {c: [0, 1.05, 0.08], half: [0.42, 0.25, 0.32], round: 0.10}
+  flag:
+    material: accent
+    prims:
+      - box: {c: [0.48, 1.18, 0.08], half: [0.045, 0.20, 0.035]}
