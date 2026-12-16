@@ -40,29 +40,23 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - [ ] **2.12 — Responsividade e navegação por toque.** Validar retrato/paisagem, alvos touch, painéis, foco/teclado e área jogável.
 - [ ] **2.13 — Integração e validação final.** Fluxo de entrada, movimento, colisão, interação, HUD, barra rápida, inventário, salvar/recarregar; testes unitários/E2E, typecheck e build.
 
-### Andamento da subtarefa 2.3 — geração completa; aguardando aprovação visual
+### Fechamento da subtarefa 2.3 — aprovada em 16/12/2026
 
-- Criado `tools/sprite-studio/generate.py`, wrapper determinístico que valida a especificação, renderiza poses, exporta atlas e metadados e verifica os arquivos de saída.
-- Criado `requirements-sprites.txt` com SpriteKiln `0.4.0` fixado, sem adicionar dependências ao runtime do jogo.
-- Criado workflow manual `.github/workflows/generate-sprites.yml`, isolado do build normal, para gerar e publicar artefatos.
-- Criado `docs/SPRITE-STUDIO.md` com direção de arte, processo de produção e QA; `art/specs/README.md` define a organização das especificações.
-- Execução real do SpriteKiln 0.4.0 concluída com sucesso no workflow [49717332437](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49717332437); artefato `sprite-output-3` contém atlas PNG/JSON, previews idle/walk/attack, normal/emissive maps e QA.
-- Direção visual global aprovada pelo usuário e registrada em `spritekiln.toml`.
-- O protótipo foi aprovado com ressalvas: base visual boa, mas deve ser simplificado, sem equipamento/acessórios embutidos, e preparado para armaduras em camadas independentes. A aparência final ainda será definida no [Modo Diretor](DIRETOR-PROTAGONISTA.md).
-- A spec atual permanece um protótipo técnico genérico; não deve ser considerada design final nem ser integrada ao jogo.
-- O usuário confirmou aparência adulta, porte atlético moderado, cabelo castanho-escuro e rosto simples/sereno; acrescentou olho esquerdo cego com cicatriz marcante e outras cicatrizes nos braços, peito e costas.
-- O usuário definiu o traje cotidiano: jaquetinha jeans, camiseta com gola quadriculada, calça jeans, botas, chapéu de palha e talo de trigo na boca.
-- O usuário aprovou o documento diretor em 16/12/2026.
-- A especificação YAML inicial foi refeita: corpo-base com cicatrizes, camiseta, painéis e mangas da jaqueta jeans, calça, botas, chapéu e trigo; olho esquerdo opaco/cego e cicatriz facial foram associados a peças dedicadas.
-- A especificação preserva as oito direções e as animações idle/walk herdadas; remove espada, casaco genérico, cinto e ataque do template.
-- Workflow 49720855001 concluiu a geração técnica e publicou o artefato sprite-output-7 (PNG/JSON, mapas, previews idle/walk e QA). A inspeção encontrou chapéu cobrindo o rosto e QA com dois cortes no topo durante walk/n, além de avisos de legibilidade em direções laterais/traseiras.
-- Segunda geração (workflow 49721158704, artefato sprite-output-8) concluiu com QA ok=true, 0 erros e 24 avisos; o chapéu passou a revelar o rosto e eliminou os cortes de topo. Inspeção ampliada ainda apontou leitura insuficiente das cicatrizes de antebraço e do padrão quadriculado da gola.
-- Terceira geração (workflow 49721484549, artefato sprite-output-9) concluiu com QA ok=true, zero erros e avisos esperados de oclusão/margem. Inspeção ampliada mostrou que a gola quadriculada estava baixa demais e a cicatriz do antebraço ainda discreta.
-- Quarta geração (workflow 49721755898, artefato sprite-output-10) concluiu com QA ok=true e zero erros; gola está na base do pescoço, e marcas de antebraço estão presentes. Inspeção ampliada identificou contraste insuficiente nas cicatrizes, que podiam parecer highlights.
-- Quinta geração concluída no workflow 49722030520; artefato sprite-output-11. QA: ok=true, zero erros e 29 avisos documentados (margens de 1 px e oclusão/baixa contagem de pixels em direções onde os detalhes ficam parcialmente ocultos).
-- Inspeção visual confirmou o chapéu menor e inclinado, olho esquerdo cego e cicatriz facial mais legíveis nas vistas frontais, cicatrizes dos antebraços com maior contraste e gola quadriculada simplificada na base do pescoço.
-- Exportação: atlas 512x1024 RGBA, JSON com 112 frames de 64x64, oito direções, idle (6 quadros/direção) e walk (8 quadros/direção), normal/emissive maps, contact sheets e GIFs.
-- Build 49722030569 passou TypeScript, testes unitários/persistência, build de produção e browser smoke test. Não houve integração do sprite no jogo. A subtarefa 2.3 aguarda aprovação visual do usuário; após o aceite, iniciar 2.4.
+- O usuário aprovou a quinta geração SpriteKiln (workflow 49722030520, artefato sprite-output-11); a aprovação fecha o gate visual.
+- Arte aprovada: atlas 512x1024 RGBA, 112 frames 64x64, oito direções, idle (6 quadros/direção) e walk (8 quadros/direção), com mapas normal/emissive e metadados.
+- QA da geração aprovada: ok=true, zero erros e 29 avisos documentados (margens mínimas e detalhes ocluídos/pequenos em direções específicas).
+- A arte é um atlas composto; o projeto não declara camadas de equipamento dinâmicas. A possibilidade de armadura modular continua uma melhoria separada, não entregue nesta subtarefa.
+- O artefato aprovado foi baixado e inspecionado novamente durante a 2.4: PNGs e JSON presentes; o JSON declara 112 frames e tags para idle/walk nas oito direções.
+
+### Andamento da subtarefa 2.4 — controlador e animações
+
+- Plano detalhado criado em `docs/PLANO-2.4-CONTROLADOR.md`, com cinco subtarefas, limites e critérios de aceite.
+- **2.4.1 concluída:** módulo puro `src/domain/player/PlayerMotion.ts` e testes `tests/unit/PlayerMotion.test.ts`; cobre normalização, vetores inválidos, oito orientações, projeção cardinal compatível com save antigo e estados idle/walk.
+- Evidência real: workflow [49723295385](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49723295385) passou TypeScript, testes unitários/persistência, build de produção e browser smoke test.
+- Velocidade de referência de 142 px/s foi identificada na antiga `FarmScene`; será tratada como valor herdado de referência e centralizada, não duplicada. A lógica de leitura de input dessa cena não será reutilizada.
+- Para integrar o asset aprovado sem cópia manual, o workflow Sprite Studio foi ajustado para publicar PNG, JSON, mapas auxiliares e QA em `public/assets/characters/protagonist/` na branch `refatoramento`. Workflow [49723983069](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49723983069) está em execução; a publicação ainda não é considerada concluída.
+- O build/deploy disparado pelo ajuste do pipeline também está em execução (runs 49723983057 e 49723983082).
+- Próximo passo: confirmar a publicação real dos arquivos; então criar PlayerView, animações e PlayerController usando os metadados reais. A 2.5 permanece bloqueada até o aceite completo da 2.4.
 
 ## Limites explícitos do Plano 2
 
