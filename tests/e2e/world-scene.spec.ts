@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test';
+
+test('boots the playable world with the approved protagonist and nine-slot quickbar', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('.game-toolbar')).toBeVisible();
+  await expect(page.locator('.tool-slot')).toHaveCount(9);
+  await expect(page.getByText('Dia 1 · Primavera · 07:00')).toBeVisible();
+  await expect(page.getByTestId('inventory-panel')).toBeHidden();
+});
+
+test('moves with keyboard, selects existing tools and opens inventory with real state', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  const canvas = page.locator('canvas');
+  await expect(canvas).toHaveAttribute('data-player-x', /.+/);
+  const initialX = Number(await canvas.getAttribute('data-player-x'));
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(450);
+  await page.keyboard.up('ArrowRight');
+  await expect.poll(async () => Number(await canvas.getAttribute('data-player-x'))).toBeGreaterThan(initialX);
+
+  await page.keyboard.press('2');
+  await expect(page.locator('[data-tool="hoe"]')).toHaveClass(/active/);
+  await page.keyboard.press('i');
+  const inventory = page.getByTestId('inventory-panel');
+  await expect(inventory).toBeVisible();
+  await expect(inventory).toContainText('turnip seed');
+  await expect(inventory).toContainText('8');
+  await page.getByRole('button', { name: 'Fechar inventário' }).click();
+  await expect(inventory).toBeHidden();
+});
+
+test('supports portrait and landscape layouts without clipping primary UI', async ({ browser }) => {
+  const context = await browser.newContext({
+    baseURL: 'http://127.0.0.1:4173',
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+  const toolbar = page.locator('.game-toolbar');
+  await expect(toolbar).toBeVisible();
+  const portrait = await toolbar.boundingBox();
+  expect(portrait).not.toBeNull();
+  expect(portrait!.x).toBeGreaterThanOrEqual(0);
+  expect(portrait!.x + portrait!.width).toBeLessThanOrEqual(390);
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  const landscape = await toolbar.boundingBox();
+  expect(landscape).not.toBeNull();
+  expect(landscape!.x).toBeGreaterThanOrEqual(0);
+  expect(landscape!.x + landscape!.width).toBeLessThanOrEqual(844);
+  await context.close();
+});
