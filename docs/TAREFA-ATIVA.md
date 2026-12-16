@@ -37,7 +37,7 @@ O spike Macroquad foi aprovado no workflow #49903784449. A comparação ECS foi 
 - [x] 0.1.6.5 Decisões adiadas e proteção do legado.
 - [x] 0.1.6.6 Revisão final da etapa 0.1.
 
-A arquitetura-base foi aprovada pelo usuário em 16/12/2026 e os ADRs 001–010 foram registrados em `docs/PLANO-0-ENGINE-RUST.md`. Permanecem adiadas as escolhas concretas de ECS, áudio, formatos finais de assets/mapas/saves e detalhes de plataforma. Nenhum workspace de produção foi criado; o próximo gate é concluir 0.1.6 antes de 0.2.
+A arquitetura-base foi aprovada pelo usuário em 16/12/2026 e os ADRs 001–010 foram registrados em `docs/PLANO-0-ENGINE-RUST.md`. Permanecem adiadas as escolhas concretas de ECS, áudio, formatos finais de assets/mapas/saves e detalhes de plataforma. O gate da etapa 0.1 foi concluído. O próximo trabalho é 0.2.1: inventariar a árvore atual e definir a estrutura isolada do workspace Rust antes de criar arquivos ou alterar workflows. O jogo legado, seus saves, assets-fonte, deploy e a branch main permanecem protegidos.
 
 ## Regras operacionais
 - Limite de 20 tentativas por ciclo de verificação/correção.
