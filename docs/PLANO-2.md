@@ -31,14 +31,14 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - [x] **2.3 — Arte original do protagonista.** Geração final SpriteKiln aprovada visualmente pelo usuário em 16/12/2026; QA sem erros; arte aceita para integração.
 - [x] **2.4 — Controlador e animações do personagem.** Atlas publicado; 16 animações e PlayerController integrados; E2E confirmou idle/walk cardinal/diagonal e persistência de posição/ferramenta após recarga.
 - [x] **2.5 — Controles desktop e touch.** Teclado, clique/toque, E/I, teclas numéricas e scroll integrados; E2E aprovado.
-- [~] **2.6 — Câmera e limites do mundo.** Bounds baseados em FarmMap, follow e zoom responsivo implementados; teste específico de limite da câmera está em execução.
+- [x] **2.6 — Câmera e limites do mundo.** Bounds X/Y baseados em FarmMap, follow e zoom responsivo; E2E verifica limites e separação HUD/barra em retrato/paisagem.
 - [x] **2.7 — Colisões do mundo.** Camada independente integrada; E2E confirmou passagem pelo portão e bloqueio pela cerca leste.
 - [~] **2.8 — Interação contextual.** Contrato puro de registro/seleção por proximidade e testes unitários criados. Não há alvo/ação funcional especificado pelo GDD que pertença ao Plano 2; não serão inventadas ações de cabana, bancada, veículo ou correio.
 - [x] **2.9 — HUD principal.** Dados do GameState e status de salvamento apresentados; E2E validou os dados do HUD.
 - [x] **2.10 — Barra rápida.** Nove slots, sete ferramentas existentes, seleção por teclado/clique/scroll e persistência de selectedTool; E2E validado.
-- [~] **2.11 — Interface de inventário.** Painel lista apenas quantidades do GameState, com busca, categorias derivadas de IDs existentes e favoritos de sessão; comparação de atributos não foi inventada porque o catálogo não fornece atributos. Validação E2E pendente.
+- [~] **2.11 — Interface de inventário.** Painel lista apenas quantidades reais do GameState; busca, categorias e favoritos temporários validados por E2E. Comparação de atributos permanece bloqueada pela ausência de catálogo com atributos reais.
 - [x] **2.12 — Responsividade e navegação por toque.** HUD/barra/inventário responsivos, toque para caminhar e captura de input ao abrir painel; E2E desktop/mobile emulado aprovado. Aparelho físico ainda não testado.
-- [~] **2.13 — Integração e validação final.** E2E novos cobrem bootstrap, movimento, HUD, hotbar, inventário, persistência da ferramenta, responsividade e portão; aguardando CI e correções. Não concluída.
+- [~] **2.13 — Integração e validação final.** Nova cena renderiza 14 atlases do ambiente; E2E cobre movimento, HUD, hotbar, inventário, persistência, viewport, portão e câmera. Falta fechar bloqueios de conteúdo e regressão final.
 
 ### Fechamento da subtarefa 2.3 — aprovada em 16/12/2026
 
