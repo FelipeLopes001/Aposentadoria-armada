@@ -72,24 +72,32 @@ export class FarmEnvironmentView {
   private drawFence(): void {
     const top = FARM.top * TILE_SIZE;
     const bottom = FARM.bottom * TILE_SIZE;
-    for (let x = FARM.left; x < FARM.right; x += 2) {
-      this.place('fence_section', (x + 1) * TILE_SIZE, top, 64, 64, top + 10);
-      if (x + 2 <= FARM.gateLeft || x >= FARM.gateRight) {
-        this.place('fence_section', (x + 1) * TILE_SIZE, bottom, 64, 64, bottom + 10);
-      } else if (x < FARM.gateLeft) {
-        this.place('fence_section', (x + 1) * TILE_SIZE, bottom, 64, 64, bottom + 10);
-      }
-    }
-    for (let y = FARM.top; y < FARM.bottom; y += 2) {
-      this.place('fence_section', FARM.left * TILE_SIZE, (y + 1) * TILE_SIZE, 64, 64,
-        (y + 1) * TILE_SIZE + 10, Math.PI / 2);
-      this.place('fence_section', FARM.right * TILE_SIZE, (y + 1) * TILE_SIZE, 64, 64,
-        (y + 1) * TILE_SIZE + 10, Math.PI / 2);
-    }
+    this.drawHorizontalFence(FARM.left, FARM.right, top);
+    this.drawHorizontalFence(FARM.left, FARM.gateLeft, bottom);
+    this.drawHorizontalFence(FARM.gateRight, FARM.right, bottom);
+    this.drawVerticalFence(FARM.left, FARM.top, FARM.bottom);
+    this.drawVerticalFence(FARM.right, FARM.top, FARM.bottom);
 
     // O portão aparece aberto para o lado de dentro; a passagem continua livre como na camada de colisão.
     this.place('gate_section', (FARM.gateLeft + 0.25) * TILE_SIZE, bottom - 18, 64, 64,
       bottom + 12, Math.PI / 2);
+  }
+
+  private drawHorizontalFence(start: number, end: number, y: number): void {
+    for (let x = start; x < end; x += 2) {
+      const span = Math.min(2, end - x);
+      const width = span * TILE_SIZE;
+      this.place('fence_section', (x + span / 2) * TILE_SIZE, y, width, 64, y + 10);
+    }
+  }
+
+  private drawVerticalFence(x: number, start: number, end: number): void {
+    for (let y = start; y < end; y += 2) {
+      const span = Math.min(2, end - y);
+      const height = span * TILE_SIZE;
+      this.place('fence_section', x * TILE_SIZE, (y + span / 2) * TILE_SIZE, 64, height,
+        (y + span / 2) * TILE_SIZE + 10, Math.PI / 2);
+    }
   }
 
   private drawCabin(): void {
