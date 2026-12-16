@@ -793,14 +793,34 @@ Subtarefas:
 **Objetivo:** criar o relógio lógico headless e independente de wall clock, com ticks inteiros e avanço determinístico; a política de catch-up/limite por frame fica em 0.3.3.
 
 Subtarefas:
-- [ ] 0.3.2.1 Definir tipo Tick e unidade/semântica do contador sem depender de FPS/renderização.
-- [ ] 0.3.2.2 Definir taxa de simulação configurável e validação de valores inválidos, sem impor frequência padrão sem aprovação/evidência.
-- [ ] 0.3.2.3 Implementar acumulador de tempo decorrido injetado pelo chamador; core não consulta relógio do SO.
-- [ ] 0.3.2.4 Calcular quantidade de ticks devidos sem perda cumulativa por arredondamento de duração fracionária.
-- [ ] 0.3.2.5 Testar limites exatos, frações de tick, múltiplos ticks e avanço em sequências equivalentes.
-- [ ] 0.3.2.6 Rodar fmt, Clippy, testes, build nativo e WASM; registrar SHA e logs.
-- [ ] 0.3.2.7 Revisar API e garantir que limite de catch-up não seja confundido com a geração de ticks (reservado a 0.3.3).
+- [x] 0.3.2.1 Definir tipo Tick e unidade/semântica do contador sem depender de FPS/renderização.
+- [x] 0.3.2.2 Definir taxa de simulação configurável e validação de valores inválidos, sem impor frequência padrão sem aprovação/evidência.
+- [x] 0.3.2.3 Implementar acumulador de tempo decorrido injetado pelo chamador; core não consulta relógio do SO.
+- [x] 0.3.2.4 Calcular quantidade de ticks devidos sem perda cumulativa por arredondamento de duração fracionária.
+- [x] 0.3.2.5 Testar limites exatos, frações de tick, múltiplos ticks e avanço em sequências equivalentes.
+- [x] 0.3.2.6 Rodar fmt, Clippy, testes, build nativo e WASM; registrar SHA e logs.
+- [x] 0.3.2.7 Revisar API e garantir que limite de catch-up não seja confundido com a geração de ticks (reservado a 0.3.3).
 
 **Arquivos previstos:** módulos de tempo em `engine/crates/aa_engine_core/src/`; testes unitários; Plano 0 e Tarefa ativa.
 
 **Aceite:** relógio puro, testável sem dormir/consultar tempo real; ticks inteiros; nenhuma dependência de renderer/plataforma; testes demonstram ausência de drift acumulado relevante.
+
+
+**Evidência 0.3.2:** [Engine CI #49925979490](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49925979490), commit `f8f635e51e302012e9838a858b1f9402c7475dea`, conclusão `success`. Onze testes passaram (cinco lifecycle/configuração e seis relógio): taxa zero rejeitada; tick somente após passo completo; múltiplos ticks por delta; sequência fracionária de 60 Hz sem drift; equivalência de deltas repartidos; overflow sem mutação. Fmt, Clippy, testes workspace, build nativo, cargo-deny, WASM e Chromium smoke passaram; browser reportou HTTP 200, viewport 960×540 redimensionado a 640×720, sem erros JS. Artefato `aa-engine-0.2-f8f635e51e302012e9838a858b1f9402c7475dea` enviado (254.756 bytes).
+
+### 0.3.3 — Orçamento de catch-up e política de atraso
+
+**Objetivo:** impedir espiral de catch-up e separar tempo acumulado, ticks disponíveis e ticks efetivamente processados, sem perder tempo silenciosamente.
+
+Subtarefas:
+- [ ] 0.3.3.1 Revisar a API 0.3.2 e definir semântica explícita de ticks pendentes versus ticks simulados.
+- [ ] 0.3.3.2 Definir limite configurável de ticks processados por frame, obrigatório e validado (sem default arbitrário).
+- [ ] 0.3.3.3 Implementar consumo limitado de ticks pendentes e manter excedente acumulado de forma observável.
+- [ ] 0.3.3.4 Definir política explícita para atraso persistente/aba inativa, sem descartar tempo automaticamente.
+- [ ] 0.3.3.5 Testar atraso curto, pico grande, limite atingido, retomada e ausência de perda/duplicação de ticks.
+- [ ] 0.3.3.6 Rodar fmt, Clippy, testes, build nativo e WASM; registrar SHA/logs.
+- [ ] 0.3.3.7 Revisar que o teto evita loop ilimitado e que a simulação permanece determinística.
+
+**Arquivos previstos:** contratos de tempo em `engine/crates/aa_engine_core/src/lib.rs` (ou módulo `time.rs) e testes; documentação do Plano 0.
+
+**Aceite:** nenhum frame executa número ilimitado de atualizações; ticks excedentes são contabilizados e não perdidos; políticas de pausa/aba inativa documentadas e testadas.
