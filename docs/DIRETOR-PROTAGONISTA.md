@@ -64,6 +64,8 @@ A paleta abaixo é uma proposta de produção, não uma nova regra narrativa:
 - A inspeção visual mostrou o chapéu largo e baixo demais: a aba escondia boa parte do rosto e reduzia a leitura da cicatriz/olho esquerdo. A espiga de trigo aparecia, mas pequena.
 - QA reportou dois cortes no topo em walk/n (quadros 2 e 6), margens de apenas 1 px em várias vistas e avisos de legibilidade de cabelo/cicatriz/olho/trigo em direções traseiras ou laterais.
 - Correção iterativa: reduzir aba e copa, elevar a inclinação frontal da aba para revelar o rosto, diminuir a altura total do chapéu e engrossar discretamente a cicatriz facial. O cabelo deixou de ser um alvo de QA obrigatório enquanto estiver sob o chapéu; continua com material castanho-escuro na spec.
+- A segunda renderização (workflow 49721158704, artefato sprite-output-8) removeu os cortes de sprite; QA ficou com 0 erros e 24 avisos de oclusão/1 px de margem, com QA geral ok=true. A aba menor e inclinada revelou o rosto e o olho esquerdo em s/sw.
+- A inspeção ampliada ainda mostrou que as cicatrizes do antebraço e o padrão quadriculado da gola não tinham leitura suficiente. Foi preparada uma terceira iteração para reposicionar a cicatriz no frame do pulso e ampliar/contrastar as peças quadriculadas do colarinho.
 - Esta revisão ainda precisa de nova geração e inspeção; não é aprovação visual final.
 
 ### Direção de pixel art

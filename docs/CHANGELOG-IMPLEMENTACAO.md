@@ -149,3 +149,9 @@ Definir e aprovar o contrato canônico do estado e a estratégia de migração a
 - A cicatriz facial e o olho esquerdo estavam abaixo do limiar de destaque em direções nas quais o rosto fica parcialmente oculto; isso é esperado em vistas traseiras, mas a leitura frontal precisa melhorar.
 - A spec foi ajustada para aba menor e mais inclinada para cima, copa um pouco mais baixa e cicatriz mais espessa. O alvo de QA do cabelo foi removido porque o chapéu o oclui intencionalmente no traje cotidiano.
 - Próxima validação: novo workflow, verificar se o rosto está legível em s/sw e se não há cortes de chapéu em walk/n; inspecionar o padrão da gola e a leitura da roupa.
+
+
+### Iteração visual 2 — artefato sprite-output-8
+- Workflow 49721158704 concluiu com sucesso; QA reportou ok=true, zero erros e 24 avisos. Os avisos remanescentes são margens de 1 px em algumas poses e ocultação esperada do olho/cicatriz/trigo em direções em que o rosto não está voltado para a câmera.
+- A inspeção ampliada confirmou melhor leitura do rosto, do olho esquerdo opaco e do chapéu; os cortes de topo desapareceram.
+- A inspeção ampliada também revelou que a cicatriz do antebraço e o padrão quadriculado da gola ainda não estavam suficientemente visíveis. Nova iteração reposiciona a cicatriz para o frame do pulso e separa dois tons de quadrícula na gola.

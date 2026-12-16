@@ -38,6 +38,8 @@ materials:
   hatband: {ramp: ["#4b3023", "#70452d", "#9b6840", "#c18b55"], finish: matte}
   wheat: {ramp: ["#98702e", "#c2943d", "#e0bd59", "#f3dc86"], finish: matte}
   plaid: {ramp: ["#713c2d", "#a85c42", "#d49a70", "#ead7b7"], finish: matte}
+  plaid_dark: {ramp: ["#512b27", "#7d4036", "#a85d4b"], finish: matte}
+  plaid_light: {ramp: ["#9c7a59", "#c4a47d", "#e8d4b2"], finish: matte}
   scar: {ramp: ["#684238", "#9b6654", "#c28a70"], bands: [1, 2], finish: matte, line: false}
   blind_eye: {ramp: ["#77736c", "#a9a69d", "#d5d1c7", "#e9e5dc"], bands: [1, 3], finish: matte, line: false}
 
@@ -107,11 +109,16 @@ parts:
     prims:
       - cone: {a: "@hip_L", b: "@knee_L", r: [0.098, 0.076]}
       - cone: {a: "@knee_L", b: "@ankle_L", r: [0.076, 0.06]}
-  shirt_collar_L:
-    material: plaid
+  shirt_collar_dark_L:
+    material: plaid_dark
     space: pelvis
     prims:
-      - box: {c: [0.052, 0.475, 0.145], half: [0.052, 0.022, 0.018], rot: [0, 0, -0.25]}
+      - box: {c: [0.045, 0.545, 0.17], half: [0.043, 0.025, 0.024], rot: [0, 0, -0.20]}
+  shirt_collar_light_L:
+    material: plaid_light
+    space: pelvis
+    prims:
+      - box: {c: [0.095, 0.545, 0.17], half: [0.023, 0.025, 0.024], rot: [0, 0, -0.20]}
   scar_chest:
     material: scar
     space: pelvis
@@ -125,9 +132,9 @@ parts:
       - tube: {pts: [[-0.11, 0.18, -0.13], [-0.045, 0.14, -0.14], [0.025, 0.12, -0.13]], r: [0.01, 0.007]}
   scar_arm_L:
     material: scar
-    space: elbow_L
+    space: wrist_L
     prims:
-      - tube: {pts: [[0, 0.035, 0.025], [0.012, 0.04, 0.085], [0, 0.03, 0.145]], r: [0.012, 0.008]}
+      - tube: {pts: [[0, 0.045, -0.025], [0.012, 0.048, -0.08], [0, 0.042, -0.14]], r: [0.018, 0.012]}
   blind_eye_left:
     material: blind_eye
     space: head
@@ -174,5 +181,11 @@ review:
     wheat_in_mouth:
       materials: [wheat]
       parts: [wheat_stem]
+    visible_forearm_battle_scars:
+      materials: [scar]
+      parts: [scar_arm_L]
+    checked_shirt_collar:
+      materials: [plaid_dark, plaid_light]
+      parts: [shirt_collar_dark_L, shirt_collar_light_L]
     adult_human_silhouette:
       parts: [torso, arm_L, leg_L]

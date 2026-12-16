@@ -56,7 +56,8 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - A especificação YAML inicial foi refeita: corpo-base com cicatrizes, camiseta, painéis e mangas da jaqueta jeans, calça, botas, chapéu e trigo; olho esquerdo opaco/cego e cicatriz facial foram associados a peças dedicadas.
 - A especificação preserva as oito direções e as animações idle/walk herdadas; remove espada, casaco genérico, cinto e ataque do template.
 - Workflow 49720855001 concluiu a geração técnica e publicou o artefato sprite-output-7 (PNG/JSON, mapas, previews idle/walk e QA). A inspeção encontrou chapéu cobrindo o rosto e QA com dois cortes no topo durante walk/n, além de avisos de legibilidade em direções laterais/traseiras.
-- Correção iterativa aplicada: aba/copa menores, aba inclinada para cima e cicatriz facial ligeiramente mais espessa; removido o falso alvo de QA de cabelo sob chapéu. A nova geração ainda está pendente. 2.3 permanece em andamento.
+- Segunda geração (workflow 49721158704, artefato sprite-output-8) concluiu com QA ok=true, 0 erros e 24 avisos; o chapéu passou a revelar o rosto e eliminou os cortes de topo. Inspeção ampliada ainda apontou leitura insuficiente das cicatrizes de antebraço e do padrão quadriculado da gola.
+- Terceira iteração submetida para melhorar a posição/contraste desses dois detalhes. 2.3 permanece em andamento.
 
 ## Limites explícitos do Plano 2
 
