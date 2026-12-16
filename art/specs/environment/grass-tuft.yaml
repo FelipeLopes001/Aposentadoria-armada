@@ -1,0 +1,24 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: grass_tuft
+kind: prop
+view: topdown
+size: 48
+render: {outline: selective, shading: soft}
+directions: 1
+camera: {pitch: 38, scale: 0.05, center: [0, 0.22, 0]}
+shadow: null
+animations:
+  idle: {frames: 1, ms: 100}
+brief:
+  summary: "Pequeno tufo de capim alto irregular, em três folhas curvas, para espalhar em bordas e áreas não transitáveis."
+  must_keep: ["folhas em alturas diferentes", "verde claro nas pontas", "base escura", "transparência real"]
+materials:
+  leaf: {ramp: ["#29452e", "#426b3d", "#6f9650", "#a5b96d"], finish: matte}
+parts:
+  blades:
+    material: leaf
+    prims:
+      - cone: {a: [-0.22, 0.03, 0.08], b: [-0.34, 0.50, 0.02], r: [0.10, 0.004]}
+      - cone: {a: [-0.02, 0.03, 0.08], b: [0.08, 0.58, -0.04], r: [0.11, 0.004]}
+      - cone: {a: [0.18, 0.03, 0.08], b: [0.34, 0.40, 0.10], r: [0.09, 0.004]}
