@@ -40,22 +40,25 @@ Legenda: `[ ]` não iniciada · `[~]` em andamento/validação · `[x]` concluí
 - [ ] **2.12 — Responsividade e navegação por toque.** Validar retrato/paisagem, alvos touch, painéis, foco/teclado e área jogável.
 - [ ] **2.13 — Integração e validação final.** Fluxo de entrada, movimento, colisão, interação, HUD, barra rápida, inventário, salvar/recarregar; testes unitários/E2E, typecheck e build.
 
-### Andamento da subtarefa 2.3 — pipeline e primeira especificação criadas
+### Andamento da subtarefa 2.3 — pipeline comprovada; design final em Modo Diretor
 
 - Criado `tools/sprite-studio/generate.py`, wrapper determinístico que valida a especificação, renderiza poses, exporta atlas e metadados e verifica os arquivos de saída.
 - Criado `requirements-sprites.txt` com SpriteKiln `0.4.0` fixado, sem adicionar dependências ao runtime do jogo.
 - Criado workflow manual `.github/workflows/generate-sprites.yml`, isolado do build normal, para gerar e publicar artefatos.
 - Criado `docs/SPRITE-STUDIO.md` com direção de arte, processo de produção e QA; `art/specs/README.md` define a organização das especificações.
-- Teste local do wrapper: `py_compile` aprovado e fluxo validate → pose → render → verificação PNG/JSON aprovado com CLI simulada. A CLI real ainda não foi instalada/executada neste ambiente.
+- Execução real do SpriteKiln 0.4.0 concluída com sucesso no workflow [49717332437](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49717332437); artefato `sprite-output-3` contém atlas PNG/JSON, previews idle/walk/attack, normal/emissive maps e QA.
 - Direção visual global aprovada pelo usuário e registrada em `spritekiln.toml`.
-- Criada a primeira spec autoral `art/specs/characters/protagonist/protagonist.yaml`, como interpretação visual de trabalho: roupa rural verde, couro marrom e cabelo castanho. O design ainda não está aprovado.
-- Próximo: instalar/executar SpriteKiln real, validar a spec, gerar pose de oito direções, inspecionar e iterar. A CLI real ainda não foi executada; nenhum sprite final foi aprovado. Portanto, 2.3 permanece em andamento.
+- O protótipo foi aprovado com ressalvas: base visual boa, mas deve ser simplificado, sem equipamento/acessórios embutidos, e preparado para armaduras em camadas independentes. A aparência final ainda será definida no [Modo Diretor](DIRETOR-PROTAGONISTA.md).
+- A spec atual permanece um protótipo técnico genérico; não deve ser considerada design final nem ser integrada ao jogo.
+- Próximo: completar briefing diretor, revisar a arquitetura de camadas/equipamentos e gerar uma nova base corporal aprovada. Portanto, 2.3 permanece em andamento.
 
 ## Limites explícitos do Plano 2
 
 Não implementar relógio avançando, calendário/clima dinâmico, agricultura, casa funcional, cama, livro de projetos, bancada/crafting, cozinha, lojas/economia, NPCs, animais, criaturas, espíritos, combate, habilidades, invasões ou defesa. Esses sistemas permanecem nas etapas posteriores.
 
 ## Regras de implementação e validação
+
+A skill obrigatória do projeto está em [Modo Diretor + Planejamento](../.agents/skills/director-mode/SKILL.md). Aplicá-la antes de qualquer nova tarefa ou asset.
 
 1. Uma subtarefa por vez; não iniciar a seguinte enquanto a atual tiver falhas.
 2. Antes de alterar código, conferir tipos/fluxos reais e definir arquivos, dependências e testes.

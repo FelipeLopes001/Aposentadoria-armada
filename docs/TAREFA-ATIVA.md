@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 2: personagem, mundo e interface
 
-**Status:** Plano 2.2 concluído; subtarefa 2.3 em andamento — pipeline de geração criada; falta especificação, renderização real e revisão visual do protagonista.  
+**Status:** Plano 2.2 concluído; subtarefa 2.3 em andamento — pipeline real comprovada; protótipo aprovado com ressalvas; design final em Modo Diretor.  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
 **Plano detalhado:** [PLANO-2.md](PLANO-2.md)  
@@ -10,7 +10,7 @@
 
 - [x] 2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.
 - [x] 2.2 — Projeto de integração da cena jogável; arquitetura nova modular aprovada.
-- [~] 2.3 — Arte original do protagonista (pipeline e primeira spec criadas; render real e revisão visual pendentes).
+- [~] 2.3 — Arte original do protagonista (pipeline real validada; protótipo aprovado com ressalvas; revisão do design final pendente).
 - [ ] 2.4 — Controlador e animações do personagem.
 - [ ] 2.5 — Controles desktop e touch.
 - [ ] 2.6 — Câmera e limites do mundo.
@@ -40,7 +40,8 @@
 - `art/specs/README.md` — estrutura das especificações autorais.
 - `spritekiln.toml` — estilo global aprovado, densidade, câmera e destino de exportação.
 - `art/specs/characters/protagonist/protagonist.yaml` — primeira interpretação visual de trabalho do protagonista; ainda não aprovada.
-- Teste local com CLI simulada: sintaxe Python e sequência validate/pose/render/PNG+JSON passaram. SpriteKiln real ainda não foi instalado ou executado; não há sprite novo aprovado nesta etapa.
+- Workflow real [49717332437](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49717332437) concluído com sucesso; artefato `sprite-output-3` contém PNG/JSON, previews, mapas auxiliares e QA.
+- Protótipo genérico foi visualmente aprovado como teste da ferramenta, com ressalvas registradas em [DIRETOR-PROTAGONISTA.md](DIRETOR-PROTAGONISTA.md). Não é arte final aprovada.
 
 ## Limites
 
@@ -48,4 +49,4 @@ Sem relógio avançando, agricultura, crafting, cozinha, economia, NPCs, animais
 
 ## Próxima ação
 
-Continuar somente a subtarefa 2.3: instalar/executar SpriteKiln real, validar a configuração e a spec do protagonista, gerar a pose de oito direções, revisar a imagem e corrigir a arte antes de renderizar animações ou integrar qualquer código de personagem.
+Continuar somente a subtarefa 2.3: conduzir o briefing do Modo Diretor para fechar a aparência física e a base sem equipamento; depois projetar camadas equipáveis, aprovar o documento diretor e só então atualizar a spec e gerar nova arte.

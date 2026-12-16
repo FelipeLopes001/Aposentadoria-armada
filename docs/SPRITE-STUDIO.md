@@ -43,6 +43,10 @@ A referência aprovada pelo usuário apresenta pixel art HD com:
 
 O GDD define pixel art HD e o jogo é 2D; a câmera e a grade finais do personagem devem ser validadas na subtarefa 2.3 antes de integrar ao Phaser. Não assumir que a folha de exemplo 4×4 é o formato final: ela é referência visual de qualidade, não especificação de câmera/quadros.
 
+## Modo Diretor obrigatório
+
+Toda criação ou revisão de personagem, item, planta, objeto, construção, cenário ou animação deve seguir a skill [Modo Diretor + Planejamento](../.agents/skills/director-mode/SKILL.md). O documento diretor do protagonista está em [DIRETOR-PROTAGONISTA.md](DIRETOR-PROTAGONISTA.md). Nenhuma nova spec definitiva deve ser gerada antes de fechar as decisões visuais e obter aprovação do usuário.
+
 ## Fluxo de produção obrigatório
 
 1. Definir um personagem/prop em YAML, reutilizando rig e materiais comuns quando aprovados.
