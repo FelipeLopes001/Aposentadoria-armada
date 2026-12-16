@@ -1,0 +1,31 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: terrain_mound
+kind: prop
+view: topdown
+size: 64
+render: {outline: selective, shading: soft}
+directions: 1
+camera: {pitch: 38, scale: 0.05, center: [0, 0.48, 0]}
+shadow: {rx: 25, ry: 8, alpha: 65}
+animations:
+  idle: {frames: 1, ms: 100}
+brief:
+  summary: "Pequena elevação orgânica de terreno gramado, com leitura clara de volume e declive suave; peça decorativa de relevo, não um bloco quadrado."
+  must_keep: ["contorno irregular e baixo", "topo iluminado", "lateral em sombra verde profunda", "transição de grama para terra na base", "sem borda retangular"]
+materials:
+  grass: {ramp: ["#243d2b", "#36583a", "#4e7447", "#71935a", "#94ad70"], finish: matte}
+  soil: {ramp: ["#493523", "#69482c", "#89613a", "#a77c4c"], finish: matte}
+parts:
+  mound:
+    material: grass
+    prims:
+      - ellipsoid: {c: [0, 0.28, 0], r: [1.08, 0.34, 0.86]}
+  sunlit_slope:
+    material: grass
+    prims:
+      - ellipsoid: {c: [-0.18, 0.47, -0.10], r: [0.68, 0.13, 0.48]}
+  exposed_soil:
+    material: soil
+    prims:
+      - ellipsoid: {c: [0.58, 0.12, 0.26], r: [0.30, 0.055, 0.20]}
