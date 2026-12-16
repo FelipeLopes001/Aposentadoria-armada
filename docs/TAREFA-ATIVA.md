@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 2: personagem, mundo e interface
 
-**Status:** 2.3 concluída e aprovada visualmente pelo usuário em 16/12/2026; 2.4 em planejamento/execução conforme `PLANO-2.4-CONTROLADOR.md`.  
+**Status:** 2.3 concluída; 2.4.1 implementada e validada no CI; 2.4.2 aguardando publicação automática do atlas para integração real.  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
 **Plano detalhado:** [PLANO-2.md](PLANO-2.md)  
@@ -12,7 +12,7 @@
 - [x] 2.1 — Auditoria de cenas, dados, controles, colisões, persistência e testes.
 - [x] 2.2 — Projeto de integração da cena jogável; arquitetura nova modular aprovada.
 - [x] 2.3 — Arte original do protagonista (aprovada visualmente; workflow 49722030520, QA ok=true, 0 erros e 29 avisos documentados).
-- [~] 2.4 — Controlador e animações do personagem (planejamento registrado; implementação modular e testes em andamento).
+- [~] 2.4 — Controlador e animações do personagem (2.4.1 aprovada pelo CI; 2.4.2 em execução).
 - [ ] 2.5 — Controles desktop e touch.
 - [ ] 2.6 — Câmera e limites do mundo.
 - [ ] 2.7 — Colisões do mundo.
