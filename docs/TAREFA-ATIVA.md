@@ -12,8 +12,8 @@ Entender o estado real do repositório e preparar uma base técnica limpa para r
 
 | Status | Subtarefa | Entrega verificável |
 |---|---|---|
-| [ ] | 0.1 Inventariar a estrutura atual | Mapa de diretórios, dependências, cenas, sistemas, assets e workflows; identificar código morto, duplicado e acoplamentos. |
-| [ ] | 0.2 Auditar a fundação existente | Verificar versões, scripts, configuração Phaser/Vite/TypeScript, carregamento de assets, ciclo de cena, erros conhecidos e build. |
+| [~] | 0.1 Inventariar a estrutura atual | Mapa de diretórios, dependências, cenas, sistemas, assets e workflows; identificar código morto, duplicado e acoplamentos. |
+| [~] | 0.2 Auditar a fundação existente | Verificar versões, scripts, configuração Phaser/Vite/TypeScript, carregamento de assets, ciclo de cena, erros conhecidos e build. |
 | [ ] | 0.3 Definir arquitetura-alvo | Separar core, domínio/sistemas, dados, apresentação/cenas, UI, persistência e assets; definir contratos e fluxo de eventos. |
 | [ ] | 0.4 Definir padrão visual e pipeline de arte | Paleta, escala, grade, perspectiva, tamanhos-base, nomenclatura, organização de spritesheets e regras para assets originais. |
 | [ ] | 0.5 Definir base de testes | Testes unitários de domínio, testes de integração de sistemas, teste de inicialização e teste funcional de navegador. |
