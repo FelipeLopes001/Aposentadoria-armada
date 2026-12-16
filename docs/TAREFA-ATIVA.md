@@ -1,6 +1,6 @@
 # Tarefa ativa — Etapa 0: auditoria e reconstrução da fundação
 
-**Status geral:** [~] replanejada; execução técnica ainda não iniciada nesta revisão  
+**Status geral:** [~] auditoria e mapeamento concluídos; implementação da fundação aguardando aprovação técnica  
 **Branch de trabalho:** `refatoramento`  
 **Branch preservada:** `main`  
 **Autoridade de funcionamento:** GDD e documentos complementares  
@@ -29,9 +29,9 @@ A inspeção da branch `refatoramento` encontrou:
 | Status | ID | Subtarefa | Entrega verificável |
 |---|---|---|---|
 | [x] | 0.1 | Inventariar a branch atual | Árvore de arquivos, stack declarada, cenas, sistemas, assets, workflows e projeto Android identificados. |
-| [~] | 0.2 | Auditar o código existente por responsabilidade | Matriz arquivo/módulo → responsabilidade real, dependências, acoplamentos, persistência, input, ciclo de cena e problemas observados. |
-| [ ] | 0.3 | Mapear o GDD para a fundação | Lista somente dos requisitos do GDD que pertencem à fundação: plataforma, ciclo de jogo, cena inicial, viewport, input, interação e salvamento-base quando aplicável. Sem antecipar mecânicas de fases posteriores. |
-| [ ] | 0.4 | Classificar o legado | Cada parte será marcada como reaproveitável, precisa de refatoração, descartável ou ainda não avaliada, sempre com justificativa. Nenhum arquivo será apagado antes dessa classificação e autorização. |
+| [x] | 0.2 | Auditar o código existente por responsabilidade | Auditoria estática documentada em `docs/AUDITORIA-ETAPA-0.md`, com evidências por arquivo, responsabilidades, acoplamentos, persistência, input e ciclo de cenas. |
+| [x] | 0.3 | Mapear o GDD para a fundação | Requisitos de plataforma, cenas, mapa/colisão, viewport, input e persistência-base extraídos do GDD e registrados em `docs/AUDITORIA-ETAPA-0.md`; limites de save precisam de alinhamento. |
+| [x] | 0.4 | Classificar o legado | Classificação por arquivo registrada em `docs/AUDITORIA-ETAPA-0.md`. Nenhum arquivo foi apagado; nenhum foi considerado seguramente descartável. |
 | [ ] | 0.5 | Registrar decisões técnicas pendentes | Perguntas objetivas ao usuário sobre escolhas que o GDD não determina. Não escolher framework de testes, estratégia de arquitetura, versões, bibliotecas ou padrões por conta própria. |
 | [ ] | 0.6 | Consolidar a arquitetura aprovada | Atualizar a documentação somente depois das decisões do usuário; registrar módulos, responsabilidades, dependências e limites aprovados. |
 | [ ] | 0.7 | Definir e criar a base de testes aprovada | Plano de testes e configuração correspondente às ferramentas autorizadas; testes mínimos para inicialização, ciclo de cena e contratos aprovados. |
@@ -41,9 +41,9 @@ A inspeção da branch `refatoramento` encontrou:
 
 ## Ordem e dependências
 
-1. Concluir a auditoria de código (0.2) e o mapeamento do GDD (0.3).
-2. Classificar o legado (0.4), sem remover ou substituir arquivos.
-3. Apresentar ao usuário as decisões técnicas que o GDD não especifica (0.5). A implementação que depende dessas respostas fica bloqueada.
+1. [x] Concluídos: auditoria de código (0.2), mapeamento do GDD (0.3) e classificação do legado (0.4).
+2. [x] Concluído: classificação do legado (0.4), sem remover ou substituir arquivos.
+3. [~] Apresentadas as decisões técnicas em `docs/AUDITORIA-ETAPA-0.md`; implementação dependente aguarda aprovação do usuário.
 4. Consolidar apenas as decisões aprovadas (0.6).
 5. Configurar testes e inicialização com base nas decisões aprovadas (0.7 e 0.8).
 6. Validar viewport e input (0.9).
@@ -79,6 +79,9 @@ Uma subtarefa não será marcada como concluída apenas porque seus arquivos for
 ## Registro desta revisão
 
 - Replanejamento feito após nova inspeção da branch `refatoramento`.
+- Auditoria detalhada e mapeamento do GDD concluídos e registrados em `docs/AUDITORIA-ETAPA-0.md` (commit `0e1a08a1046e92af91a5e94b442414880c237424`).
+- Legado classificado sem exclusões; código de gameplay, dependências e workflows não foram alterados.
+- Implementação técnica permanece bloqueada até aprovação das decisões descritas na auditoria.
 - Confirmado que existe código web compilável; a compilação aprovada no CI não equivale a uma fundação validada nem a um jogo completo.
 - A auditoria anterior é considerada preliminar: será aprofundada antes de qualquer refatoração ou remoção.
 - A arquitetura registrada anteriormente permanece proposta e depende de aprovação do usuário.
