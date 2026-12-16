@@ -16,6 +16,7 @@ brief:
   must_keep: ["copa verde natural em camadas", "tronco castanho", "base de contato legível", "silhueta assimétrica orgânica"]
 materials:
   leaf: {ramp: ["#203b2b", "#31583a", "#4d7548", "#71965a", "#9ab875"], finish: soft}
+  leaf_light: {ramp: ["#4d7548", "#71965a", "#9ab875", "#bdd08e"], finish: soft}
   wood: {ramp: ["#38251a", "#5a3924", "#805333", "#a87343"], finish: soft}
 parts:
   trunk:
@@ -30,3 +31,9 @@ parts:
       - ellipsoid: {c: [-0.43, 1.42, 0.12], r: [0.55, 0.48, 0.58]}
       - ellipsoid: {c: [0.42, 1.62, -0.18], r: [0.58, 0.52, 0.55]}
       - ellipsoid: {c: [0.05, 1.90, 0.08], r: [0.54, 0.40, 0.54]}
+  crown_lights:
+    material: leaf_light
+    prims:
+      - ellipsoid: {c: [-0.32, 1.91, 0.34], r: [0.34, 0.18, 0.27]}
+      - ellipsoid: {c: [0.34, 1.74, 0.32], r: [0.30, 0.16, 0.24]}
+      - ellipsoid: {c: [0.02, 2.08, -0.08], r: [0.27, 0.15, 0.24]}
