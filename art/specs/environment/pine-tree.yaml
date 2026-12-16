@@ -16,6 +16,7 @@ brief:
   must_keep: ["silhueta cônica em camadas", "verdes escuros e médios", "tronco discreto", "sem frutos"]
 materials:
   leaf: {ramp: ["#1c3428", "#294b35", "#3e6945", "#5d8754", "#85a96b"], finish: matte}
+  leaf_light: {ramp: ["#3e6945", "#5d8754", "#85a96b", "#a9c481"], finish: matte}
   wood: {ramp: ["#38251a", "#5a3924", "#805333", "#a87343"], finish: soft}
 parts:
   trunk:
@@ -28,3 +29,8 @@ parts:
       - cone: {a: [0, 2.65, 0], b: [0, 0.80, 0], r: [0.02, 0.92]}
       - ellipsoid: {c: [0, 1.85, 0], r: [0.68, 0.32, 0.68]}
       - ellipsoid: {c: [0, 1.25, 0], r: [0.88, 0.34, 0.88]}
+  crown_lights:
+    material: leaf_light
+    prims:
+      - ellipsoid: {c: [-0.24, 2.02, 0.36], r: [0.27, 0.13, 0.22]}
+      - ellipsoid: {c: [0.25, 1.50, 0.52], r: [0.32, 0.14, 0.24]}
