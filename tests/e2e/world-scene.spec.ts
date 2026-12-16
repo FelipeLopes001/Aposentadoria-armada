@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
 
 test('boots the playable world with the approved protagonist and nine-slot quickbar', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -13,6 +14,8 @@ test('boots the playable world with the approved protagonist and nine-slot quick
   await expect(canvas).toHaveAttribute('data-world-time', '07:00');
   await expect(canvas).toHaveAttribute('data-money', '250');
   await expect(page.getByTestId('inventory-panel')).toBeHidden();
+  await mkdir('test-results', { recursive: true });
+  await page.screenshot({ path: 'test-results/world-scene-desktop.png', fullPage: true });
 });
 
 test('moves with keyboard, selects existing tools and opens inventory with real state', async ({ page }) => {
