@@ -89,7 +89,6 @@ impl EngineLifecycle {
     }
 }
 
-
 /// Número lógico de atualizações da simulação, independente de FPS.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Tick(u64);
