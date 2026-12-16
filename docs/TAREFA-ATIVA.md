@@ -16,12 +16,12 @@
 - [x] 1.6 — Inspeção das APIs reais e decomposição incremental da implementação.
 - [x] 1.7 — Tipos canônicos, constantes de versão, validação pura e testes unitários (CI aprovado).
 - [x] 1.8 — Codec JSON e conversor puro de SaveData v2 (CI aprovado).
-- [x] 1.9 — Upgrade do IndexedDB v1→v2 preservando foundation/current; testes de integração adicionados.
-- [x] 1.10 — Repositório de slots, backups automáticos/manuais, restauração e migração atômica implementados; validação contínua.
-- [x] 1.11 — Serviço de aplicação de persistência, operações serializadas, importação/exportação e inicialização de migração.
-- [x] 1.12 — Migração por cópia com relatório, idempotência, conflitos e preservação de inválidos/futuros.
-- [x] 1.13 — FarmScene encaminhada ao SaveService; CI pendente para esta alteração.
-- [x] 1.14 — HouseInteriorScene encaminhada ao SaveService; CI pendente para esta alteração.
+- [x] 1.9 — Upgrade do IndexedDB v1→v2 preservando foundation/current; teste de integração aprovado no CI.
+- [x] 1.10 — Repositório de slots, backups automáticos/manuais, restauração e migração atômica; testes de integração e abort transacional aprovados.
+- [x] 1.11 — Serviço de aplicação com operações serializadas, importação/exportação e inicialização da migração; testes unitários aprovados.
+- [x] 1.12 — Migração por cópia com relatório, idempotência, conflitos e preservação de inválidos/futuros; fluxo E2E aprovado.
+- [x] 1.13 — FarmScene encaminhada ao SaveService, mantendo autosave de 30 segundos, F5, ações e shutdown; CI aprovado.
+- [x] 1.14 — HouseInteriorScene encaminhada ao SaveService para descanso, crafting, cozinha e consumo; CI aprovado.
 - [x] 1.15 — Testes E2E completos, CI final e aceite do Plano 1.
 
 ## Decisões operacionais aprovadas
