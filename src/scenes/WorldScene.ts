@@ -23,6 +23,7 @@ export class WorldScene extends Phaser.Scene {
   private inventory!: InventoryPanel;
   private saveEvent?: Phaser.Time.TimerEvent;
   private dirty = false;
+  private saveLabel = 'Autosave: aguardando';
   private saving: Promise<unknown> = Promise.resolve();
 
   constructor() { super('WorldScene'); }
@@ -80,7 +81,7 @@ export class WorldScene extends Phaser.Scene {
       this.quickbar.selectIndex((current + frame.hotbarDelta + count) % count);
     }
     if (frame.interactionPressed) this.game.events.emit('world-interaction-requested');
-    this.hud.update(this.state);
+    this.hud.update(this.state, this.saveLabel);
   }
 
   private createWorld(): void {
@@ -109,12 +110,18 @@ export class WorldScene extends Phaser.Scene {
     if (!this.dirty || !this.saveService) return;
     this.dirty = false;
     const snapshot = structuredClone(this.state);
+    this.saveLabel = 'Salvando…';
+    this.hud?.update(this.state, this.saveLabel);
     this.saving = this.saving.then(() => this.saveService.save(1, snapshot));
-    try { await this.saving; }
-    catch (error) {
+    try {
+      await this.saving;
+      this.saveLabel = 'Salvo às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    } catch (error) {
       this.dirty = true;
+      this.saveLabel = 'Falha ao salvar';
       console.error('Falha ao salvar a sessão:', error);
     }
+    this.hud?.update(this.state, this.saveLabel);
   }
 
   private shutdown(): void {
