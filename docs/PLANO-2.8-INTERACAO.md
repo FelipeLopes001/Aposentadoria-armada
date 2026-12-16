@@ -10,8 +10,8 @@
 - [x] 2.8.1 — Definir contrato e registro de alvos (`InteractionSystem`).
 - [x] 2.8.2 — Implementar seleção por proximidade, alcance individual e desempate estável.
 - [x] 2.8.3 — Prompt visual e comando E integrados; evento emite o ID do alvo.
-- [ ] 2.8.4 — Registrar somente alvos do Plano 2 aprovados no GDD.
-- [~] 2.8.5 — Testes unitários cobrem ausência de alvo, alcance, desempate, remoção e alvos inválidos; falta E2E com alvo ativo.
+- [~] 2.8.4 — Nenhum alvo/ação de gameplay do Plano 2 está especificado no GDD; não registrar cabana, veículo, poço, correio ou bancada como ações fictícias.
+- [x] 2.8.5 — Testes unitários cobrem ausência de alvo, alcance, desempate, remoção e alvos inválidos; contrato sem alvo real validado.
 
 ## Bloqueio de conteúdo
 O GDD define a cabana, caminhonete, poço, caixa de correio e bancada, mas as ações específicas pertencem a sistemas de casa, veículo, água, correio e fabricação. Até que esses sistemas existam, não devem ser expostos como botões funcionais fictícios. O contrato pode ser integrado sem registrar ações inexistentes.
