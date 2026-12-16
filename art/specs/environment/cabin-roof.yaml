@@ -7,6 +7,10 @@ size: 128
 directions: 1
 camera: {pitch: 38, scale: 0.05, center: [0, 2.0, 0]}
 shadow: {rx: 36, ry: 9, alpha: 85}
+animations:
+  idle:
+    frames: 1
+    ms: 100
 brief:
   summary: "Telhado terracota de cabana rural, duas águas simples, beirais visíveis e silhueta legível."
   must_keep: ["telhas terracota em rampa curta", "cumeeira central", "beiral escuro", "sem chaminé ou decoração não definida"]
