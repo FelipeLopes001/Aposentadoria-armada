@@ -516,7 +516,6 @@ mod tests {
         assert_eq!(one_delta, split_deltas);
     }
 
-
     #[test]
     fn frame_plan_orders_fixed_updates_before_update_and_render() {
         let mut clock = SimulationClock::new(TickRate::new(10).unwrap());
