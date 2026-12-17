@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** etapas 0.1–0.3 concluídas; 0.4.1 concluída e validada. Etapa ativa: 0.4.2 — desenho de textura/sprite com origem, pivô, escala e flip.
+**Status:** etapas 0.1–0.3 concluídas; 0.4.1 e 0.4.2 concluídas e validadas. Etapa ativa: 0.4.3 — atlas e regiões nomeadas.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -20,7 +20,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.4.2 — Implementar desenho de textura/sprite com origem, pivô, escala e flip, sobre o backend validado.**
+**0.4.3 — Definir atlas e regiões nomeadas, validando metadados e limites sem alterar o pipeline Sprite Studio/SpriteKiln.**
 
 O Engine CI [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), SHA `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, concluiu com sucesso em todos os gates: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, pacote HTML, smoke Chromium via HTTP e upload de artefato. O artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado. Macroquad foi suspenso por RUSTSEC-2025-0035, sem supressão; Miniquad 0.4.11 é aprovado para continuar a prototipagem, ainda sem renderer 2D completo ou teste físico.
 
@@ -58,13 +58,27 @@ Limite: FrameRunner produz plano e aplica lifecycle/orçamento; GameRuntime agor
 
 **Subtarefas ativas 0.4.2 — SpriteInstance e SpriteRenderer:**
 - [x] 0.4.2.1 Revisar o contrato SpriteDraw e separar transform de sprite do comando final de backend.
-- [~] 0.4.2.2 Implementar SpriteInstance com posição, origem normalizada, escala por eixo, rotação, tint e flip.
-- [~] 0.4.2.3 Implementar fila SpriteRenderer preservando ordem e submetendo frames pelo trait neutro.
-- [ ] 0.4.2.4 Testar origem top-left/center, escala não uniforme, rotação, tint, flip e transform inválido.
-- [ ] 0.4.2.5 Executar fmt, Clippy, testes, cargo-deny, builds nativo/WASM e smoke Chromium.
-- [ ] 0.4.2.6 Registrar evidências e fechar a subtarefa.
+- [x] 0.4.2.2 Implementar SpriteInstance com posição, origem normalizada, escala por eixo, rotação, tint e flip.
+- [x] 0.4.2.3 Implementar fila SpriteRenderer preservando ordem e submetendo frames pelo trait neutro.
+- [x] 0.4.2.4 Testar origem top-left/center, escala não uniforme, rotação, tint, flip e transform inválido.
+- [x] 0.4.2.5 Executar fmt, Clippy, testes, cargo-deny, builds nativo/WASM e smoke Chromium.
+- [x] 0.4.2.6 Registrar evidências e fechar a subtarefa.
 
 **Arquivos:** engine/crates/aa_engine_render/src/sprite.rs, engine/crates/aa_engine_render/src/lib.rs e documentação.
+
+**Evidência 0.4.2:** Engine CI [#49944182224](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49944182224), commit d9d960b8648139378795288a7504a0d24f2dbf17, success: fmt, Clippy, 46 testes (16 core, 5 sim, 16 render, 5 platform, 4 game), build nativo, cargo-deny, WASM, Chromium smoke e artefato. Build HTML5 [#49944182152](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49944182152) e Deploy Pages [#49944182151](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49944182151) também concluíram success.
+
+**Aceite 0.4.2:** SpriteInstance converte transform explícito em SpriteDraw; SpriteRenderer preserva ordem e submete o frame ao RenderBackend. A origem padrão é top-left sem deslocamento implícito; scale é por eixo e baseada no tamanho da região-fonte. A conversão mundo/câmera permanece em 0.4.6.
+
+**Subtarefas 0.4.3 — atlas e regiões nomeadas:**
+- [x] 0.4.3.1 Inventariar pipeline de geração e arquivos de atlas existentes sem alterar produtores.
+- [~] 0.4.3.2 Definir contrato de metadados versionado e independente do backend.
+- [ ] 0.4.3.3 Implementar regiões nomeadas e referência de textura/atlas.
+- [ ] 0.4.3.4 Validar bounds, dimensões, nomes duplicados, frames e metadados inválidos.
+- [ ] 0.4.3.5 Criar testes headless para regiões normais, trim/padding e erros.
+- [ ] 0.4.3.6 Executar CI completo e registrar evidências.
+
+**Próxima:** inspeção dos artefatos reais do pipeline Sprite Studio/SpriteKiln antes de escolher o schema. Nenhum formato será inventado sem verificar o que já é produzido.
 **Regra de coordenadas:** SpriteInstance.position é screen-space lógico. A conversão mundo/câmera será adicionada em 0.4.6; não há offsets implícitos, a origem inicial é top-left e a escala base deriva da região-fonte.
 
 ## Histórico e aceite da etapa 0.1

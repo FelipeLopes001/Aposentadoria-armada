@@ -167,7 +167,8 @@ Aceite: core/sim headless; limite por frame respeitado; hosts nativo/web usam o 
 
 ### 0.4 — Renderização 2D e câmera
 - [x] 0.4.1 Definir RenderBackend e comandos de desenho independentes da biblioteca escolhida. Fechado no CI #49943048926.
-- [~] 0.4.2 Carregar e desenhar textura/sprite com origem/pivô, escala e flip. Subtarefas em docs/TAREFA-ATIVA.md.
+- [x] 0.4.2 Carregar e desenhar textura/sprite com origem/pivô, escala e flip. Fechado no CI #49944182224.
+- [~] 0.4.3 Definir atlas e regiões nomeadas, validar metadados e limites. Inventário do pipeline em andamento.
 - 0.4.3 Definir atlas e regiões nomeadas, validar metadados e limites.
 - 0.4.4 Implementar camadas, profundidade e ordenação estável.
 - 0.4.5 Implementar batching/culling medido.
@@ -302,8 +303,8 @@ Fora do requisito: 3D, multiplayer, editor de fases, editor de animação e engi
 ## 7. Estado e próxima tarefa
 
 **Tarefa ativa:** 0.4 — Renderização 2D e câmera.
-**Subtarefa ativa:** 0.4.2 — Desenhar textura/sprite com origem, pivô, escala e flip sobre o backend validado.
-**Estado:** 0.1–0.3 concluídas; 0.4.1 concluída com contrato neutro, adaptador Miniquad e CI completo. A renderização de cena de jogo, câmera, atlas, camadas e gameplay ainda não foi concluída.
+**Subtarefa ativa:** 0.4.3 — Definir atlas e regiões nomeadas com validação dos metadados reais do pipeline.
+**Estado:** 0.1–0.3 concluídas; 0.4.1 (backend neutro/Miniquad) e 0.4.2 (SpriteInstance/SpriteRenderer) concluídas com CI completo. Ainda faltam atlas, camadas, batching/culling, câmera, integração de cena e gameplay.
 
 
 ## 8. Resultado da pesquisa técnica — subtarefa 0.1.2 (16/12/2026)
@@ -928,3 +929,14 @@ Subtarefas:
 Fontes técnicas inspecionadas: [Miniquad RenderingBackend](https://github.com/not-fl3/miniquad/blob/39c928fb7e09fd44e45f37fe9a98503968bca412/src/graphics.rs), [exemplo oficial de quad](https://github.com/not-fl3/miniquad/blob/39c928fb7e09fd44e45f37fe9a98503968bca412/examples/quad.rs), [GDD — Direção visual e tecnologia](GDD-APOSENTADORIA-ARMADA.md#17-direção-visual-e-áudio).
 
 **Resultado:** inspeção concluída; contrato de alto nível será proposto em `docs/PROPOSTA-RENDERBACKEND-0.4.1.md`. Nenhum código de renderização foi escrito nesta subtarefa.
+
+
+### Resultado da subtarefa 0.4.2 — SpriteInstance e SpriteRenderer (17/12/2026)
+
+- `SpriteInstance` separa transform de sprite do comando final de backend. Position é screen-space lógico nesta fase; origin é normalizada e explícita; escala é independente por eixo; rotação, tint e flips são preservados.
+- A região-fonte determina o tamanho base em texels; escala gera a dimensão final. Origem padrão top-left evita offsets implícitos.
+- `SpriteRenderer` acumula comandos e preserva ordem de inserção; submete o frame ao trait RenderBackend.
+- Testes cobrem origem top-left/center, escala não uniforme, rotação, tint, flips, dados inválidos, ordem e limpeza da fila.
+- Engine CI [#49944182224](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49944182224), commit `d9d960b8648139378795288a7504a0d24f2dbf17`, success: fmt, Clippy, 46 testes, build nativo, cargo-deny, WASM e Chromium smoke. Build HTML5 #49944182152 e Deploy Pages #49944182151 passaram no mesmo SHA.
+
+**Limite:** SpriteRenderer trabalha em screen-space e mantém ordem de inserção; câmera/mundo e ordenação por camada serão adicionados em 0.4.4–0.4.6. O backend real recebe os comandos, mas ainda falta uma cena visual integrada com atlas.
