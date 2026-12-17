@@ -479,7 +479,9 @@ mod tests {
             include_str!("../../../../public/assets/environment/farm_pickup/farm_pickup.json"),
             include_str!("../../../../public/assets/environment/farm_tree/farm_tree.json"),
             include_str!("../../../../public/assets/environment/farm_well/farm_well.json"),
-            include_str!("../../../../public/assets/environment/farm_workbench/farm_workbench.json"),
+            include_str!(
+                "../../../../public/assets/environment/farm_workbench/farm_workbench.json"
+            ),
             include_str!("../../../../public/assets/environment/fence_section/fence_section.json"),
             include_str!("../../../../public/assets/environment/gate_section/gate_section.json"),
             include_str!("../../../../public/assets/environment/grass_tile/grass_tile.json"),
