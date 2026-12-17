@@ -456,7 +456,10 @@ mod tests {
         let protagonist = SpriteAtlas::parse_json(PROTAGONIST).unwrap();
         assert_eq!(protagonist.regions.len(), 112);
         assert_eq!((protagonist.width, protagonist.height), (512, 1024));
-        assert_eq!(protagonist.normal_map.as_deref(), Some("protagonist_normal.png"));
+        assert_eq!(
+            protagonist.normal_map.as_deref(),
+            Some("protagonist_normal.png")
+        );
 
         let grass = SpriteAtlas::parse_json(GRASS_TILE).unwrap();
         assert_eq!(grass.regions.len(), 1);
