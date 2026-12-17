@@ -506,19 +506,35 @@ mod tests {
             [10.0, 20.0],
         );
         assert_eq!(
-            SpriteInstance { scale: [0.0, 1.0], ..base }.to_draw(),
+            SpriteInstance {
+                scale: [0.0, 1.0],
+                ..base
+            }
+            .to_draw(),
             Err(RenderError::InvalidDrawCommand)
         );
         assert_eq!(
-            SpriteInstance { origin: [1.1, 0.0], ..base }.to_draw(),
+            SpriteInstance {
+                origin: [1.1, 0.0],
+                ..base
+            }
+            .to_draw(),
             Err(RenderError::InvalidDrawCommand)
         );
         assert_eq!(
-            SpriteInstance { position: [f32::NAN, 0.0], ..base }.to_draw(),
+            SpriteInstance {
+                position: [f32::NAN, 0.0],
+                ..base
+            }
+            .to_draw(),
             Err(RenderError::InvalidDrawCommand)
         );
         assert_eq!(
-            SpriteInstance { source: TextureRegion::new(0, 0, 0, 4), ..base }.to_draw(),
+            SpriteInstance {
+                source: TextureRegion::new(0, 0, 0, 4),
+                ..base
+            }
+            .to_draw(),
             Err(RenderError::InvalidTextureRegion)
         );
     }

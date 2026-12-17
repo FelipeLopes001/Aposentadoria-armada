@@ -29,11 +29,7 @@ impl SpriteInstance {
     /// Cria um sprite sem deslocamento implícito: origem no canto superior esquerdo,
     /// escala 1:1 e sem rotação/espelhamento.
     #[must_use]
-    pub const fn new(
-        texture: TextureHandle,
-        source: TextureRegion,
-        position: [f32; 2],
-    ) -> Self {
+    pub const fn new(texture: TextureHandle, source: TextureRegion, position: [f32; 2]) -> Self {
         Self {
             texture,
             source,
@@ -64,7 +60,10 @@ impl SpriteInstance {
         if !transform_values.into_iter().all(f32::is_finite)
             || self.scale[0] <= 0.0
             || self.scale[1] <= 0.0
-            || !self.origin.into_iter().all(|value| (0.0..=1.0).contains(&value))
+            || !self
+                .origin
+                .into_iter()
+                .all(|value| (0.0..=1.0).contains(&value))
         {
             return Err(RenderError::InvalidDrawCommand);
         }
@@ -104,8 +103,7 @@ pub struct SpriteRenderer {
 impl SpriteRenderer {
     /// Adiciona uma instância depois de validar seu transform.
     pub fn draw_sprite(&mut self, sprite: SpriteInstance) -> Result<(), RenderError> {
-        self.commands
-            .push(RenderCommand::Sprite(sprite.to_draw()?));
+        self.commands.push(RenderCommand::Sprite(sprite.to_draw()?));
         Ok(())
     }
 
@@ -136,10 +134,6 @@ impl SpriteRenderer {
         viewport: RenderViewport,
         clear_color: Color,
     ) -> Result<(), RenderError> {
-        backend.render_frame(&RenderFrame::new(
-            viewport,
-            clear_color,
-            &self.commands,
-        ))
+        backend.render_frame(&RenderFrame::new(viewport, clear_color, &self.commands))
     }
 }
