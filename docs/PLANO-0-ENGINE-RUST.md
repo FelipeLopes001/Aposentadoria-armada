@@ -166,8 +166,8 @@ Aceite: pipeline reproduzível com builds e testes verdes; nenhum passo depende 
 Aceite: core/sim headless; limite por frame respeitado; hosts nativo/web usam o mesmo contrato; suspensão não injeta tempo inativo; draw não avança a simulação.
 
 ### 0.4 — Renderização 2D e câmera
-- 0.4.1 Definir RenderBackend e comandos de desenho independentes da biblioteca escolhida.
-- 0.4.2 Carregar e desenhar textura/sprite com origem/pivô, escala e flip.
+- [x] 0.4.1 Definir RenderBackend e comandos de desenho independentes da biblioteca escolhida. Fechado no CI #49943048926.
+- [~] 0.4.2 Carregar e desenhar textura/sprite com origem/pivô, escala e flip. Subtarefas em docs/TAREFA-ATIVA.md.
 - 0.4.3 Definir atlas e regiões nomeadas, validar metadados e limites.
 - 0.4.4 Implementar camadas, profundidade e ordenação estável.
 - 0.4.5 Implementar batching/culling medido.

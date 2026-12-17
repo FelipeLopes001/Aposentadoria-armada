@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** etapas 0.1, 0.2 e 0.3 concluídas com CI verde. Subtarefa 0.4.1 concluída e validada no CI; etapa ativa: 0.4.2 — desenho de textura/sprite com transformações.
+**Status:** etapas 0.1–0.3 concluídas; 0.4.1 concluída e validada. Etapa ativa: 0.4.2 — desenho de textura/sprite com origem, pivô, escala e flip.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -55,6 +55,17 @@ Limite: FrameRunner produz plano e aplica lifecycle/orçamento; GameRuntime agor
 **Limites remanescentes da etapa:** ainda não há fachada de alto nível que gere comandos a partir de sprites/câmera do mundo, atlas, camadas/ordenação ou batching/culling. O smoke Chromium valida a inicialização do backend e o loop de apresentação; não é prova de gameplay nem teste físico de aparelho. Esses itens pertencem às subtarefas seguintes de 0.4.
 
 **Próxima tarefa:** 0.4.2 — desenho de textura/sprite com origem, pivô, escala e flip, seguida por atlas, camadas, câmera e validação visual.
+
+**Subtarefas ativas 0.4.2 — SpriteInstance e SpriteRenderer:**
+- [x] 0.4.2.1 Revisar o contrato SpriteDraw e separar transform de sprite do comando final de backend.
+- [~] 0.4.2.2 Implementar SpriteInstance com posição, origem normalizada, escala por eixo, rotação, tint e flip.
+- [~] 0.4.2.3 Implementar fila SpriteRenderer preservando ordem e submetendo frames pelo trait neutro.
+- [ ] 0.4.2.4 Testar origem top-left/center, escala não uniforme, rotação, tint, flip e transform inválido.
+- [ ] 0.4.2.5 Executar fmt, Clippy, testes, cargo-deny, builds nativo/WASM e smoke Chromium.
+- [ ] 0.4.2.6 Registrar evidências e fechar a subtarefa.
+
+**Arquivos:** engine/crates/aa_engine_render/src/sprite.rs, engine/crates/aa_engine_render/src/lib.rs e documentação.
+**Regra de coordenadas:** SpriteInstance.position é screen-space lógico. A conversão mundo/câmera será adicionada em 0.4.6; não há offsets implícitos, a origem inicial é top-left e a escala base deriva da região-fonte.
 
 ## Histórico e aceite da etapa 0.1
 - [x] 0.1.5.1 Registrar fronteiras de crates e dependências permitidas.

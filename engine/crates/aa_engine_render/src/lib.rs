@@ -5,6 +5,9 @@
 
 pub const CRATE_NAME: &str = "aa_engine_render";
 
+mod sprite;
+pub use sprite::{SpriteInstance, SpriteRenderer};
+
 #[cfg(feature = "miniquad-backend")]
 pub mod miniquad_backend;
 
@@ -444,6 +447,120 @@ mod tests {
             flip_x: true,
             flip_y: false,
         })
+    }
+
+    #[test]
+    fn sprite_instance_uses_explicit_top_left_origin_and_source_size() {
+        let texture = TextureHandle::from_parts(3, 7);
+        let sprite = SpriteInstance::new(texture, TextureRegion::new(2, 4, 8, 4), [10.0, 20.0]);
+        let draw = sprite.to_draw().unwrap();
+
+        assert_eq!(draw.destination, ScreenRect::new(10.0, 20.0, 8.0, 4.0));
+        assert_eq!(draw.pivot, [0.0, 0.0]);
+        assert_eq!(draw.texture, texture);
+    }
+
+    #[test]
+    fn sprite_instance_applies_nonuniform_scale_around_origin() {
+        let sprite = SpriteInstance {
+            origin: [0.5, 0.5],
+            scale: [2.0, 3.0],
+            ..SpriteInstance::new(
+                TextureHandle::from_parts(0, 1),
+                TextureRegion::new(0, 0, 8, 4),
+                [20.0, 30.0],
+            )
+        };
+        let draw = sprite.to_draw().unwrap();
+
+        assert_eq!(draw.destination, ScreenRect::new(12.0, 18.0, 16.0, 12.0));
+        assert_eq!(draw.pivot, [0.5, 0.5]);
+    }
+
+    #[test]
+    fn sprite_instance_preserves_rotation_tint_and_flips() {
+        let sprite = SpriteInstance {
+            origin: [0.25, 0.75],
+            rotation_radians: 0.5,
+            tint: Color::rgba(20, 40, 60, 80),
+            flip_x: true,
+            flip_y: true,
+            ..SpriteInstance::new(
+                TextureHandle::from_parts(1, 2),
+                TextureRegion::new(0, 0, 4, 8),
+                [15.0, 25.0],
+            )
+        };
+        let draw = sprite.to_draw().unwrap();
+
+        assert_eq!(draw.rotation_radians, 0.5);
+        assert_eq!(draw.tint, Color::rgba(20, 40, 60, 80));
+        assert!(draw.flip_x && draw.flip_y);
+    }
+
+    #[test]
+    fn sprite_instance_rejects_invalid_transform_values() {
+        let base = SpriteInstance::new(
+            TextureHandle::from_parts(0, 1),
+            TextureRegion::new(0, 0, 8, 4),
+            [10.0, 20.0],
+        );
+        assert_eq!(
+            SpriteInstance { scale: [0.0, 1.0], ..base }.to_draw(),
+            Err(RenderError::InvalidDrawCommand)
+        );
+        assert_eq!(
+            SpriteInstance { origin: [1.1, 0.0], ..base }.to_draw(),
+            Err(RenderError::InvalidDrawCommand)
+        );
+        assert_eq!(
+            SpriteInstance { position: [f32::NAN, 0.0], ..base }.to_draw(),
+            Err(RenderError::InvalidDrawCommand)
+        );
+        assert_eq!(
+            SpriteInstance { source: TextureRegion::new(0, 0, 0, 4), ..base }.to_draw(),
+            Err(RenderError::InvalidTextureRegion)
+        );
+    }
+
+    #[test]
+    fn sprite_renderer_preserves_insertion_order_and_can_clear_queue() {
+        let mut backend = FakeBackend::default();
+        let texture = backend
+            .create_texture(TextureDescriptor::rgba8(8, 4), &[255; 8 * 4 * 4])
+            .unwrap();
+        let mut renderer = SpriteRenderer::default();
+        renderer
+            .draw_sprite(SpriteInstance::new(
+                texture,
+                TextureRegion::new(0, 0, 8, 4),
+                [10.0, 20.0],
+            ))
+            .unwrap();
+        renderer
+            .draw_sprite(SpriteInstance::new(
+                texture,
+                TextureRegion::new(0, 0, 4, 4),
+                [30.0, 40.0],
+            ))
+            .unwrap();
+
+        renderer
+            .render(
+                &mut backend,
+                RenderViewport::new(0, 0, 100, 100),
+                Color::BLACK,
+            )
+            .unwrap();
+        let (_, _, commands) = backend.last_frame.unwrap();
+        assert_eq!(commands.len(), 2);
+        let RenderCommand::Sprite(first) = commands[0];
+        let RenderCommand::Sprite(second) = commands[1];
+        assert_eq!(first.destination.x, 10.0);
+        assert_eq!(second.destination.x, 30.0);
+
+        renderer.clear();
+        assert!(renderer.is_empty());
     }
 
     #[test]
