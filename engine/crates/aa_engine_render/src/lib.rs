@@ -592,6 +592,78 @@ mod tests {
     }
 
     #[test]
+    fn sprite_renderer_culls_offscreen_sprites_without_reordering_visible_sprites() {
+        let mut backend = FakeBackend::default();
+        let texture = backend
+            .create_texture(TextureDescriptor::rgba8(8, 4), &[255; 8 * 4 * 4])
+            .unwrap();
+        let mut renderer = SpriteRenderer::default();
+
+        for (x, order) in [
+            (-8.0, SpriteOrder { layer: 0, depth: 0 }),
+            (-4.0, SpriteOrder { layer: 1, depth: 0 }),
+            (20.0, SpriteOrder { layer: 0, depth: 1 }),
+            (100.0, SpriteOrder { layer: 2, depth: 0 }),
+        ] {
+            renderer
+                .draw_sprite_with_order(
+                    SpriteInstance::new(texture, TextureRegion::new(0, 0, 8, 4), [x, 10.0]),
+                    order,
+                )
+                .unwrap();
+        }
+
+        renderer
+            .render(
+                &mut backend,
+                RenderViewport::new(0, 0, 100, 100),
+                Color::BLACK,
+            )
+            .unwrap();
+
+        let (_, _, commands) = backend.last_frame.unwrap();
+        let positions: Vec<f32> = commands
+            .iter()
+            .map(|command| {
+                let RenderCommand::Sprite(sprite) = command;
+                sprite.destination.x
+            })
+            .collect();
+        // x=-4 cruza a borda; x=20 está dentro. O x=-8 e x=100
+        // ficam totalmente fora e são removidos.
+        assert_eq!(positions, vec![-4.0, 20.0]);
+    }
+
+    #[test]
+    fn sprite_renderer_can_disable_culling_for_offscreen_commands() {
+        let mut backend = FakeBackend::default();
+        let texture = backend
+            .create_texture(TextureDescriptor::rgba8(8, 4), &[255; 8 * 4 * 4])
+            .unwrap();
+        let mut renderer = SpriteRenderer::default();
+        renderer.set_culling_enabled(false);
+        assert!(!renderer.culling_enabled());
+
+        renderer
+            .draw_sprite(SpriteInstance::new(
+                texture,
+                TextureRegion::new(0, 0, 8, 4),
+                [-20.0, 10.0],
+            ))
+            .unwrap();
+        renderer
+            .render(
+                &mut backend,
+                RenderViewport::new(0, 0, 100, 100),
+                Color::BLACK,
+            )
+            .unwrap();
+
+        let (_, _, commands) = backend.last_frame.unwrap();
+        assert_eq!(commands.len(), 1);
+    }
+
+    #[test]
     fn sprite_renderer_preserves_insertion_order_and_can_clear_queue() {
         let mut backend = FakeBackend::default();
         let texture = backend
