@@ -12,7 +12,7 @@ use miniquad::{
 };
 
 use crate::{
-    Color, RenderBackend, RenderCommand, RenderError, RenderFrame, SpriteDraw, TextureDescriptor,
+    RenderBackend, RenderCommand, RenderError, RenderFrame, SpriteDraw, TextureDescriptor,
     TextureFilter, TextureHandle, TextureRegion, TextureWrap, validate_region_data,
     validate_texture_data,
 };
