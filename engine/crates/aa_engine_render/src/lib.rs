@@ -23,10 +23,14 @@ impl TextureHandle {
     }
 
     #[must_use]
-    pub const fn slot(self) -> u32 { self.slot }
+    pub const fn slot(self) -> u32 {
+        self.slot
+    }
 
     #[must_use]
-    pub const fn generation(self) -> u32 { self.generation }
+    pub const fn generation(self) -> u32 {
+        self.generation
+    }
 }
 
 /// Filtro usado ao amostrar uma textura.
@@ -59,7 +63,12 @@ pub struct TextureDescriptor {
 impl TextureDescriptor {
     #[must_use]
     pub const fn rgba8(width: u32, height: u32) -> Self {
-        Self { width, height, filter: TextureFilter::Nearest, wrap: TextureWrap::ClampToEdge }
+        Self {
+            width,
+            height,
+            filter: TextureFilter::Nearest,
+            wrap: TextureWrap::ClampToEdge,
+        }
     }
 
     /// Quantidade de bytes necessária para o conteúdo inicial RGBA8.
@@ -85,7 +94,12 @@ pub struct TextureRegion {
 
 impl TextureRegion {
     pub const fn new(x: u32, y: u32, width: u32, height: u32) -> Self {
-        Self { x, y, width, height }
+        Self {
+            x,
+            y,
+            width,
+            height,
+        }
     }
 
     pub fn byte_len(self) -> Result<usize, RenderError> {
@@ -102,8 +116,14 @@ impl TextureRegion {
     pub fn fits(self, texture_width: u32, texture_height: u32) -> bool {
         self.width > 0
             && self.height > 0
-            && self.x.checked_add(self.width).is_some_and(|right| right <= texture_width)
-            && self.y.checked_add(self.height).is_some_and(|bottom| bottom <= texture_height)
+            && self
+                .x
+                .checked_add(self.width)
+                .is_some_and(|right| right <= texture_width)
+            && self
+                .y
+                .checked_add(self.height)
+                .is_some_and(|bottom| bottom <= texture_height)
     }
 }
 
@@ -119,13 +139,21 @@ pub struct ScreenRect {
 impl ScreenRect {
     #[must_use]
     pub const fn new(x: f32, y: f32, width: f32, height: f32) -> Self {
-        Self { x, y, width, height }
+        Self {
+            x,
+            y,
+            width,
+            height,
+        }
     }
 
     #[must_use]
     pub fn is_valid(self) -> bool {
-        [self.x, self.y, self.width, self.height].into_iter().all(f32::is_finite)
-            && self.width > 0.0 && self.height > 0.0
+        [self.x, self.y, self.width, self.height]
+            .into_iter()
+            .all(f32::is_finite)
+            && self.width > 0.0
+            && self.height > 0.0
     }
 }
 
@@ -145,7 +173,9 @@ impl RenderViewport {
     }
 
     #[must_use]
-    pub const fn is_valid(self) -> bool { self.width > 0 && self.height > 0 }
+    pub const fn is_valid(self) -> bool {
+        self.width > 0 && self.height > 0
+    }
 }
 
 /// Cor RGBA de 8 bits por canal.
@@ -163,7 +193,9 @@ impl Color {
     pub const WHITE: Self = Self::rgba(255, 255, 255, 255);
 
     #[must_use]
-    pub const fn rgba(r: u8, g: u8, b: u8, a: u8) -> Self { Self { r, g, b, a } }
+    pub const fn rgba(r: u8, g: u8, b: u8, a: u8) -> Self {
+        Self { r, g, b, a }
+    }
 }
 
 /// Transformação final de um sprite em coordenadas de tela.
@@ -187,7 +219,10 @@ impl SpriteDraw {
     #[must_use]
     pub fn is_valid(self) -> bool {
         self.destination.is_valid()
-            && self.pivot.into_iter().all(|value| value.is_finite() && (0.0..=1.0).contains(&value))
+            && self
+                .pivot
+                .into_iter()
+                .all(|value| value.is_finite() && (0.0..=1.0).contains(&value))
             && self.rotation_radians.is_finite()
             && self.source.width > 0
             && self.source.height > 0
@@ -211,12 +246,22 @@ pub struct RenderFrame<'a> {
 
 impl<'a> RenderFrame<'a> {
     #[must_use]
-    pub const fn new(viewport: RenderViewport, clear_color: Color, commands: &'a [RenderCommand]) -> Self {
-        Self { viewport, clear_color, commands }
+    pub const fn new(
+        viewport: RenderViewport,
+        clear_color: Color,
+        commands: &'a [RenderCommand],
+    ) -> Self {
+        Self {
+            viewport,
+            clear_color,
+            commands,
+        }
     }
 
     pub fn validate(&self) -> Result<(), RenderError> {
-        if !self.viewport.is_valid() { return Err(RenderError::InvalidViewport); }
+        if !self.viewport.is_valid() {
+            return Err(RenderError::InvalidViewport);
+        }
         if self.commands.iter().any(|command| match command {
             RenderCommand::Sprite(sprite) => !sprite.is_valid(),
         }) {
@@ -241,10 +286,16 @@ pub enum RenderError {
 }
 
 /// Valida o conteúdo inicial de uma textura RGBA8.
-pub fn validate_texture_data(descriptor: TextureDescriptor, rgba8: &[u8]) -> Result<(), RenderError> {
+pub fn validate_texture_data(
+    descriptor: TextureDescriptor,
+    rgba8: &[u8],
+) -> Result<(), RenderError> {
     let expected = descriptor.byte_len()?;
     if rgba8.len() != expected {
-        return Err(RenderError::InvalidTextureDataLength { expected, actual: rgba8.len() });
+        return Err(RenderError::InvalidTextureDataLength {
+            expected,
+            actual: rgba8.len(),
+        });
     }
     Ok(())
 }
@@ -292,14 +343,19 @@ mod tests {
 
     impl FakeBackend {
         fn is_live(&self, handle: TextureHandle) -> bool {
-            self.slots.get(handle.slot() as usize)
+            self.slots
+                .get(handle.slot() as usize)
                 .is_some_and(|slot| slot.is_some())
                 && self.generations.get(handle.slot() as usize) == Some(&handle.generation())
         }
     }
 
     impl RenderBackend for FakeBackend {
-        fn create_texture(&mut self, descriptor: TextureDescriptor, rgba8: &[u8]) -> Result<TextureHandle, RenderError> {
+        fn create_texture(
+            &mut self,
+            descriptor: TextureDescriptor,
+            rgba8: &[u8],
+        ) -> Result<TextureHandle, RenderError> {
             validate_texture_data(descriptor, rgba8)?;
             let slot = self.slots.iter().position(Option::is_none).unwrap_or(self.slots.len());
             if slot == self.slots.len() {
@@ -311,15 +367,23 @@ mod tests {
             Ok(TextureHandle::from_parts(slot as u32, generation))
         }
 
-        fn update_texture(&mut self, texture: TextureHandle, region: TextureRegion, rgba8: &[u8]) -> Result<(), RenderError> {
+        fn update_texture(
+            &mut self,
+            texture: TextureHandle,
+            region: TextureRegion,
+            rgba8: &[u8],
+        ) -> Result<(), RenderError> {
             validate_region_data(region, rgba8)?;
-            if !self.is_live(texture) { return Err(RenderError::InvalidTextureHandle); }
+            if !self.is_live(texture) {
+                return Err(RenderError::InvalidTextureHandle);
+            }
             let (width, height, pixels) = self.slots[texture.slot() as usize].as_mut().expect("live slot");
             if !region.fits(*width, *height) { return Err(RenderError::TextureRegionOutOfBounds); }
             for row in 0..region.height as usize {
                 let source_start = row * region.width as usize * 4;
                 let source_end = source_start + region.width as usize * 4;
-                let target_start = ((region.y as usize + row) * *width as usize + region.x as usize) * 4;
+                let target_start =
+                    ((region.y as usize + row) * *width as usize + region.x as usize) * 4;
                 let target_end = target_start + region.width as usize * 4;
                 pixels[target_start..target_end].copy_from_slice(&rgba8[source_start..source_end]);
             }
@@ -329,7 +393,9 @@ mod tests {
         fn destroy_texture(&mut self, texture: TextureHandle) -> Result<(), RenderError> {
             if !self.is_live(texture) { return Err(RenderError::InvalidTextureHandle); }
             self.slots[texture.slot() as usize] = None;
-            self.generations[texture.slot() as usize] = self.generations[texture.slot() as usize].wrapping_add(1).max(1);
+            self.generations[texture.slot() as usize] = self.generations[texture.slot() as usize]
+                .wrapping_add(1)
+                .max(1);
             Ok(())
         }
 
@@ -337,10 +403,16 @@ mod tests {
             frame.validate()?;
             for command in frame.commands {
                 if let RenderCommand::Sprite(sprite) = command {
-                    if !self.is_live(sprite.texture) { return Err(RenderError::InvalidTextureHandle); }
+                    if !self.is_live(sprite.texture) {
+                        return Err(RenderError::InvalidTextureHandle);
+                    }
                 }
             }
-            self.last_frame = Some((frame.viewport, frame.clear_color, frame.commands.to_vec()));
+            self.last_frame = Some((
+                frame.viewport,
+                frame.clear_color,
+                frame.commands.to_vec(),
+            ));
             Ok(())
         }
     }
