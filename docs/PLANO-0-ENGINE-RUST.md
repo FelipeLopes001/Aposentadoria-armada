@@ -1,6 +1,6 @@
 # Plano 0 — Engine própria em Rust para Aposentadoria Armada
 
-**Estado:** etapas 0.1, 0.2 e 0.3 concluídas com CI verde; etapa 0.4 ativa. Miniquad 0.4.11 validado em build nativo, WASM e Chromium; teste físico complementar permanece pendente.
+**Estado:** etapas 0.1, 0.2 e 0.3 concluídas; 0.4 ativa. Subtarefa 0.4.1 (contrato RenderBackend e adaptador Miniquad) concluída no CI #49943048926; 0.4.2 é a próxima.
 **Branch de trabalho:** `refatoramento`
 **Branch preservada:** `main` (não modificar).
 **Produto:** engine 2D exclusiva para Aposentadoria Armada; sem editor visual ou interface de criação genérica.
@@ -175,6 +175,22 @@ Aceite: core/sim headless; limite por frame respeitado; hosts nativo/web usam o 
 - 0.4.7 Criar testes de imagem/capturas de referência para pivôs e ordenação.
 Aceite: cena de teste com sprites e atlas reais, sem offsets mágicos, capturas comparáveis e testes de coordenadas.
 
+### Resultado da subtarefa 0.4.1 — contrato RenderBackend e adaptador Miniquad (17/12/2026)
+
+**Aprovação:** o usuário aprovou as três decisões da proposta 0.4.1: contrato neutro `RenderFrame`/`RenderCommand::Sprite`, handles generacionais; coordenadas Y-down com 1 unidade de mundo equivalente a 1 pixel lógico; Nearest padrão para pixel art e Linear explícito.
+
+**Código entregue:**
+- `aa_engine_render` contém `RenderBackend`, `TextureHandle`, `TextureDescriptor`, `TextureRegion`, `RenderViewport`, `Color`, `ScreenRect`, `SpriteDraw`, `RenderFrame` e erros portáveis.
+- Upload e atualização RGBA8 são validados; regiões fora dos limites e handles obsoletos são rejeitados.
+- `FakeBackend` valida lifecycle, ordem dos comandos, viewport, clear color, dimensões e atualização parcial.
+- O módulo opcional `miniquad_backend` encapsula todos os tipos Miniquad, seleciona GLSL/OpenGL-WebGL ou MSL/Metal, cria shader/pipeline/buffers, gerencia texturas e desenha sprites com pivô, rotação, tint e flip.
+- Os executáveis desktop e web criam o adaptador na raiz de composição e apresentam frames pelo trait. O jogo e a simulação não dependem de Miniquad.
+- `shutdown` libera recursos explicitamente enquanto o contexto está válido; o adaptador não depende de `Drop` para liberar recursos gráficos.
+
+**Evidência:** [Engine CI #49943048926](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49943048926), commit `8eacbae38b08d8e67321ea3fdbfe99d5647be725`, `success`. Passaram `cargo fmt`, Clippy, 41 testes, build nativo, cargo-deny, build WebAssembly, preparação HTML5 e Chromium smoke. Macroquad continua suspenso por RUSTSEC-2025-0035, sem supressão.
+
+**Limites conhecidos:** o adaptador desenha comandos de sprite individuais e preserva sua ordem, mas ainda não há batching, culling, atlas, camada de mundo, câmera ou teste de imagem comparativa. A criação de uma janela nativa foi compilada, mas não foi executada num desktop com display nesta validação. O smoke browser valida inicialização, apresentação e resize, não gameplay nem hardware físico.
+
 ### 0.5 — Mundo e assets
 - 0.5.1 Definir coordenadas, tile size, grid e conversões.
 - 0.5.2 Definir formato versionado de mapa e camadas.
@@ -286,8 +302,8 @@ Fora do requisito: 3D, multiplayer, editor de fases, editor de animação e engi
 ## 7. Estado e próxima tarefa
 
 **Tarefa ativa:** 0.4 — Renderização 2D e câmera.
-**Subtarefa ativa:** 0.4.1 — Definir RenderBackend e comandos de desenho independentes do backend.
-**Estado:** etapas 0.1–0.3 concluídas com evidências; nenhuma renderização 2D completa ou gameplay foi iniciada.
+**Subtarefa ativa:** 0.4.2 — Desenhar textura/sprite com origem, pivô, escala e flip sobre o backend validado.
+**Estado:** 0.1–0.3 concluídas; 0.4.1 concluída com contrato neutro, adaptador Miniquad e CI completo. A renderização de cena de jogo, câmera, atlas, camadas e gameplay ainda não foi concluída.
 
 
 ## 8. Resultado da pesquisa técnica — subtarefa 0.1.2 (16/12/2026)

@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** etapas 0.1, 0.2 e 0.3 concluídas com CI verde. Etapa ativa: 0.4.1 — contrato de renderização independente do backend.
+**Status:** etapas 0.1, 0.2 e 0.3 concluídas com CI verde. Subtarefa 0.4.1 concluída e validada no CI; etapa ativa: 0.4.2 — desenho de textura/sprite com transformações.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -20,7 +20,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.4.1.2 — Proposta do contrato RenderBackend e comandos de desenho (aguardando aprovação).**
+**0.4.2 — Implementar desenho de textura/sprite com origem, pivô, escala e flip, sobre o backend validado.**
 
 O Engine CI [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), SHA `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, concluiu com sucesso em todos os gates: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, pacote HTML, smoke Chromium via HTTP e upload de artefato. O artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado. Macroquad foi suspenso por RUSTSEC-2025-0035, sem supressão; Miniquad 0.4.11 é aprovado para continuar a prototipagem, ainda sem renderer 2D completo ou teste físico.
 
@@ -38,21 +38,23 @@ Limite: FrameRunner produz plano e aplica lifecycle/orçamento; GameRuntime agor
 
 **Limites:** o FramePlan ainda não executa callbacks de gameplay; não há renderer 2D final. O Chromium smoke valida inicialização do WASM e resize, não gameplay nem teste físico. Nenhum arquivo de `main`, GDD, saves ou assets legados foi alterado.
 
-**Subtarefas da tarefa ativa 0.4.1:**
+**Subtarefas 0.4.1 — concluídas:**
 - [x] 0.4.1.1 Inspecionar `aa_engine_render`, GDD e fronteiras atuais dos hosts.
-- [x] 0.4.1.2 Aprovação do contrato: RenderFrame + RenderCommand::Sprite + TextureHandle generacional; coordenadas Y-down e filtro Nearest padrão.
-- [~] 0.4.1.3 Implementar trait `RenderBackend`, tipos neutros e comandos mínimos de sprite/viewport/clear.
-- [~] 0.4.1.4 Definir ciclo de vida explícito, validação de uploads/regiões e rejeição de handles obsoletos.
-- [~] 0.4.1.5 Criar backend fake/headless e testes de contrato/ordem; aguardando CI.
-- [ ] 0.4.1.6 Implementar adaptador Miniquad em desktop/WASM sem acoplar `aa_game` ao backend concreto.
-- [ ] 0.4.1.7 Rodar fmt, Clippy, testes, cargo-deny, builds e Chromium.
-- [ ] 0.4.1.8 Registrar ADR/limitações e fechar a subtarefa.
+- [x] 0.4.1.2 Aprovar RenderFrame + RenderCommand::Sprite + TextureHandle generacional; coordenadas Y-down e filtro Nearest padrão.
+- [x] 0.4.1.3 Implementar trait `RenderBackend`, tipos neutros e comandos de sprite/viewport/clear.
+- [x] 0.4.1.4 Definir ciclo de vida explícito, validação RGBA8/regiões e rejeição de handles obsoletos.
+- [x] 0.4.1.5 Criar FakeBackend headless e testes de contrato/ordem.
+- [x] 0.4.1.6 Implementar adaptador Miniquad em desktop/WASM, feature-gated dentro de `aa_engine_render`.
+- [x] 0.4.1.7 Executar fmt, Clippy, testes, cargo-deny, builds nativo/WASM e smoke Chromium.
+- [x] 0.4.1.8 Registrar decisão, limitações e evidência de fechamento.
 
-**Implementação inicial:** `engine/crates/aa_engine_render/src/lib.rs` agora contém os tipos neutros, validação RGBA8, regiões, viewport, comandos de sprite, trait RenderBackend e FakeBackend de testes. Commit inicial: `b7b262359b10d8f536a4a479e93c1a60607add40`. A compilação e os testes ainda precisam ser confirmados pelo CI; o adaptador Miniquad permanece pendente.
+**Implementação validada:** `engine/crates/aa_engine_render/src/lib.rs` contém o contrato neutro, validações e FakeBackend; `engine/crates/aa_engine_render/src/miniquad_backend.rs` contém o adaptador Miniquad com shader GLSL/MSL, texturas RGBA8, atualização parcial, filtros Nearest/Linear, wrap, buffers, pipeline alpha e desenho de sprites com rotação/pivô/flip. `aa_desktop` e `aa_web` instanciam o adaptador somente na composição do host. O `aa_game` e a simulação não recebem tipos Miniquad.
 
-**Arquivos previstos:** `engine/crates/aa_engine_render/src/lib.rs` e módulos; adaptador privado Miniquad; testes e documentação.
+**Evidência:** Engine CI [#49943048926](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49943048926), commit `8eacbae38b08d8e67321ea3fdbfe99d5647be725`, conclusão `success`: fmt, Clippy, 41 testes (16 core, 5 sim, 11 render, 5 platform, 4 game), build nativo, inspeção de dependências, cargo-deny, WASM, pacote web, Chromium smoke e upload de artefato. O `engine/Cargo.lock` registra a dependência opcional Miniquad do adaptador.
 
-**Aceite:** contrato de renderização testável headless, sem tipos Miniquad vazando para `aa_game`/simulação, com backend real selecionável somente na composição do host.
+**Limites remanescentes da etapa:** ainda não há fachada de alto nível que gere comandos a partir de sprites/câmera do mundo, atlas, camadas/ordenação ou batching/culling. O smoke Chromium valida a inicialização do backend e o loop de apresentação; não é prova de gameplay nem teste físico de aparelho. Esses itens pertencem às subtarefas seguintes de 0.4.
+
+**Próxima tarefa:** 0.4.2 — desenho de textura/sprite com origem, pivô, escala e flip, seguida por atlas, camadas, câmera e validação visual.
 
 ## Histórico e aceite da etapa 0.1
 - [x] 0.1.5.1 Registrar fronteiras de crates e dependências permitidas.

@@ -79,3 +79,8 @@ Até a evidência desses gates, não declarar backend aprovado, não publicar re
 - `engine/Cargo.lock` foi versionado após extração do artefato validado. Macroquad continua suspenso por RUSTSEC-2025-0035, sem supressão.
 
 **Limites:** renderer 2D real, execução desktop com display, input funcional, gameplay e teste físico em aparelho ainda não foram validados. Miniquad segue aprovado para a próxima fase de prototipagem, não para release final.
+
+
+## Validação posterior — adaptador 2D inicial (17/12/2026)
+
+Miniquad 0.4.11 foi integrado como adaptador feature-gated em `aa_engine_render`. A API neutra, os testes headless e os hosts desktop/WASM passaram no Engine CI [#49943048926](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49943048926), commit `8eacbae38b08d8e67321ea3fdbfe99d5647be725`. Resultado: fmt, Clippy, 41 testes, build nativo, cargo-deny, build WASM e Chromium smoke em success. Isso valida a fundação e a inicialização/apresentação; não fecha a etapa de renderização 2D, que ainda precisa de atlas, câmera, camadas, culling/batching e teste visual integrado.

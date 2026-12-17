@@ -1,6 +1,6 @@
 # Proposta 0.4.1 — Contrato RenderBackend
 
-**Estado:** aprovada pelo usuário em 16/12/2026; contrato neutro em implementação na branch `refatoramento`.
+**Estado:** aprovada e implementada na branch `refatoramento`; validação completa no Engine CI #49943048926 (success).
 **Branch:** `refatoramento`.
 **Base:** GDD do jogo, arquitetura aprovada em 0.1.5 e inspeção de Miniquad 0.4.11.
 
@@ -68,7 +68,7 @@ pub trait RenderBackend {
 }
 ```
 
-A assinatura é ilustrativa; os tipos finais serão definidos nos testes de contrato antes da implementação do adaptador.
+A assinatura conceitual foi materializada em `engine/crates/aa_engine_render/src/lib.rs`. O adaptador concreto está em `engine/crates/aa_engine_render/src/miniquad_backend.rs`, ativado pela feature opcional `miniquad-backend` e usado somente por `aa_desktop` e `aa_web`.
 
 ### 3.2 Responsabilidades
 
@@ -137,3 +137,14 @@ Não implementar nesta subtarefa: atlas automático, animação, câmera de mund
 3. Aprovar Nearest como filtro padrão de texturas pixel art, com Linear apenas por opção explícita.
 
 **Aprovação:** as três decisões desta proposta foram aprovadas pelo usuário em 16/12/2026. A implementação começou em `engine/crates/aa_engine_render/src/lib.rs`; os resultados de CI e a integração Miniquad serão registrados após validação.
+
+
+## 8. Implementação e validação (17/12/2026)
+
+- Contrato neutro implementado em `aa_engine_render`, sem tipos Miniquad na API pública.
+- Adaptador Miniquad 0.4.11 implementado com seleção GLSL/MSL, textura RGBA8, filtro Nearest padrão, atualização parcial, buffer de vértices dinâmico, pipeline alpha e desenho de sprite com pivô/rotação/flip.
+- Ciclo de vida explícito: `destroy_texture` e `shutdown`; a liberação de recursos não depende de `Drop` após perda de contexto.
+- Desktop e WebAssembly constroem o adaptador no ponto de composição; a simulação permanece isolada.
+- Testes do contrato e da transformação de vértices passaram. Engine CI [#49943048926](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49943048926), commit `8eacbae38b08d8e67321ea3fdbfe99d5647be725`, conclusão `success`: fmt, Clippy, 41 testes, build nativo, cargo-deny, WASM e smoke Chromium.
+
+**Fora do aceite desta proposta:** atlas, câmera, culling, batching, ordenação de camadas e cena de jogo; esses itens seguem em 0.4.2–0.4.7. A proposta está fechada como contrato e adaptador inicial, não como renderer 2D completo.

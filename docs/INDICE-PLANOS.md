@@ -22,4 +22,4 @@
 - A engine deve estar aprovada e funcional antes de iniciar a reexecução do Plano 1.
 
 ## Estado
-Plano 0 ativo. Etapas 0.1, 0.2 e 0.3 concluídas. Próxima subtarefa: 0.4.1 — contrato de renderização independente do backend.
+Plano 0 ativo. Etapas 0.1, 0.2 e 0.3 concluídas; 0.4.1 (contrato RenderBackend + adaptador Miniquad) concluída e validada no CI #49943048926. Próxima subtarefa: 0.4.2 — desenho de textura/sprite com origem, pivô, escala e flip.
