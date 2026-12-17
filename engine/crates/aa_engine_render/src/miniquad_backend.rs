@@ -492,13 +492,8 @@ mod tests {
     fn sprite_rotation_uses_clockwise_screen_coordinates() {
         let mut sprite = test_sprite();
         sprite.rotation_radians = std::f32::consts::FRAC_PI_2;
-        let vertices = build_vertices(
-            sprite,
-            8,
-            4,
-            crate::RenderViewport::new(0, 0, 100, 100),
-        )
-        .unwrap();
+        let vertices =
+            build_vertices(sprite, 8, 4, crate::RenderViewport::new(0, 0, 100, 100)).unwrap();
         assert!((vertices[0].position[0] + 0.68).abs() < 0.0001);
         assert!((vertices[0].position[1] - 0.64).abs() < 0.0001);
     }
