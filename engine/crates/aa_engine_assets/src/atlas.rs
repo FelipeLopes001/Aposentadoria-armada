@@ -131,13 +131,13 @@ impl SpriteAtlas {
             return Err(AssetError::InvalidField("spritekiln.name"));
         }
         let image_file = safe_filename(string_field(meta, "image")?, "meta.image")?;
-        let (width, height) = size_fields(object_field(meta, "size")?)?;
+        let (width, height) = size_fields(map_field(meta, "size")?)?;
         let frame_size = u32_field(kiln, "frame_size")?;
         if frame_size == 0 {
             return Err(AssetError::InvalidField("spritekiln.frame_size"));
         }
 
-        let pivot_object = object_field(kiln, "pivot")?;
+        let pivot_object = map_field(kiln, "pivot")?;
         let pivot = [
             finite_f32_field(pivot_object, "x")?,
             finite_f32_field(pivot_object, "y")?,
@@ -222,6 +222,16 @@ fn object_field<'a>(
         .ok_or(AssetError::MissingField(field))
 }
 
+fn map_field<'a>(
+    object: &'a Map<String, Value>,
+    field: &'static str,
+) -> Result<&'a Map<String, Value>, AssetError> {
+    object
+        .get(field)
+        .and_then(Value::as_object)
+        .ok_or(AssetError::MissingField(field))
+}
+
 fn string_field<'a>(
     object: &'a Map<String, Value>,
     field: &'static str,
@@ -293,8 +303,8 @@ fn parse_region(
         .get("trimmed")
         .and_then(Value::as_bool)
         .ok_or(AssetError::MissingField("frames.trimmed"))?;
-    let sprite_source_rect = rect_fields(object_field(value, "spriteSourceSize")?)?;
-    let (source_width, source_height) = size_fields(object_field(value, "sourceSize")?)?;
+    let sprite_source_rect = rect_fields(map_field(value.as_object().ok_or(AssetError::InvalidField("frames"))?, "spriteSourceSize")?)?;
+    let (source_width, source_height) = size_fields(map_field(value.as_object().ok_or(AssetError::InvalidField("frames"))?, "sourceSize")?)?;
     if !sprite_source_rect.fits(source_width, source_height) {
         return Err(AssetError::SourceOutsideOriginalFrame(name.to_owned()));
     }
