@@ -630,8 +630,8 @@ mod tests {
             })
             .collect();
         // x=-4 cruza a borda; x=20 está dentro. O x=-8 e x=100
-        // ficam totalmente fora e são removidos.
-        assert_eq!(positions, vec![-4.0, 20.0]);
+        // ficam totalmente fora. Os visíveis continuam na ordem layer/depth.
+        assert_eq!(positions, vec![20.0, -4.0]);
     }
 
     #[test]
