@@ -168,7 +168,8 @@ Aceite: core/sim headless; limite por frame respeitado; hosts nativo/web usam o 
 ### 0.4 — Renderização 2D e câmera
 - [x] 0.4.1 Definir RenderBackend e comandos de desenho independentes da biblioteca escolhida. Fechado no CI #49943048926.
 - [x] 0.4.2 Carregar e desenhar textura/sprite com origem/pivô, escala e flip. Fechado no CI #49944182224.
-- [~] 0.4.3 Definir atlas e regiões nomeadas, validar metadados e limites. Inventário do pipeline em andamento.
+- [x] 0.4.3 Definir atlas e regiões nomeadas, validar metadados e limites. Fechado no CI #49946561103.
+- [~] 0.4.4 Implementar ordenação estável de sprites por camada/profundidade, preservando ordem de inserção nos empates.
 - 0.4.3 Definir atlas e regiões nomeadas, validar metadados e limites.
 - 0.4.4 Implementar camadas, profundidade e ordenação estável.
 - 0.4.5 Implementar batching/culling medido.
@@ -309,8 +310,8 @@ Fora do requisito: 3D, multiplayer, editor de fases, editor de animação e engi
 ## 7. Estado e próxima tarefa
 
 **Tarefa ativa:** 0.4 — Renderização 2D e câmera.
-**Subtarefa ativa:** 0.4.3 — Definir atlas e regiões nomeadas com validação dos metadados reais do pipeline.
-**Estado:** 0.1–0.3 concluídas; 0.4.1 (backend neutro/Miniquad) e 0.4.2 (SpriteInstance/SpriteRenderer) concluídas com CI completo. Ainda faltam atlas, camadas, batching/culling, câmera, integração de cena e gameplay.
+**Subtarefa ativa:** 0.4.4 — Ordenação estável por camada e profundidade.
+**Estado:** 0.1–0.3 e 0.4.1–0.4.3 concluídas com CI completo. Ainda faltam camadas finais, batching/culling, câmera, integração de cena e gameplay.
 
 
 ## 8. Resultado da pesquisa técnica — subtarefa 0.1.2 (16/12/2026)
@@ -946,3 +947,15 @@ Fontes técnicas inspecionadas: [Miniquad RenderingBackend](https://github.com/n
 - Engine CI [#49944182224](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49944182224), commit `d9d960b8648139378795288a7504a0d24f2dbf17`, success: fmt, Clippy, 46 testes, build nativo, cargo-deny, WASM e Chromium smoke. Build HTML5 #49944182152 e Deploy Pages #49944182151 passaram no mesmo SHA.
 
 **Limite:** SpriteRenderer trabalha em screen-space e mantém ordem de inserção; câmera/mundo e ordenação por camada serão adicionados em 0.4.4–0.4.6. O backend real recebe os comandos, mas ainda falta uma cena visual integrada com atlas.
+
+
+### Resultado da subtarefa 0.4.3 — atlas e regiões nomeadas (17/12/2026)
+
+- Inventário dos 18 JSONs SpriteKiln confirmou a estrutura frames/meta/spritekiln e 178 regiões. Os assets usam atlas individual PNG/JSON; o SVG farm-atlas é apenas referência.
+- Implementado parser headless em `aa_engine_assets`: `SpriteAtlas`, `AtlasRegion`, `PixelRect`, `PixelSize`, região nomeada, pivot normalizado e referências image/normal/emissive.
+- Valida formato SpriteKiln 1, RGBA8888, nomes, caminhos, dimensões, bounds, trim, rotação, duração, pivô e direções; tolera campos extras como animações/sockets/eventos para compatibilidade futura.
+- Testes incluem todos os 18 JSONs reais, frame trim/rotacionado e erros de metadados.
+- Atualizado `serde_json` para 1.0.157 após cargo-deny detectar vulnerabilidades em 1.0.145. Sem supressão de advisory. `engine/Cargo.lock` atualizado com lockfile gerado pelo Cargo.
+- Engine CI [#49946561103](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49946561103), commit `bcbe310ccb6403ceb40f1758668fe25d50210200`, success: fmt, Clippy, 54 testes, build nativo, cargo-deny, WASM, Chromium smoke e artefato. Build HTML5 #49946561169 e Deploy Pages #49946561110 success.
+
+**Limite:** parser de metadados está pronto; decodificação de PNG, TextureHandle e catálogo/cache de assets pertencem a 0.5. Animação pertence a 0.6.4.

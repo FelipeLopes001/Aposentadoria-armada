@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** etapas 0.1–0.3 concluídas; 0.4.1 e 0.4.2 concluídas e validadas. Etapa ativa: 0.4.3 — atlas e regiões nomeadas.
+**Status:** etapas 0.1–0.3, 0.4.1, 0.4.2 e 0.4.3 concluídas e validadas. Etapa ativa: 0.4.4 — ordenação estável por camada e profundidade.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -20,7 +20,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.4.3 — Definir atlas e regiões nomeadas, validando metadados e limites sem alterar o pipeline Sprite Studio/SpriteKiln.**
+**0.4.4 — Implementar ordenação estável de sprites por camada/profundidade, preservando ordem de inserção em empates.**
 
 O Engine CI [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), SHA `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, concluiu com sucesso em todos os gates: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, pacote HTML, smoke Chromium via HTTP e upload de artefato. O artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado. Macroquad foi suspenso por RUSTSEC-2025-0035, sem supressão; Miniquad 0.4.11 é aprovado para continuar a prototipagem, ainda sem renderer 2D completo ou teste físico.
 
@@ -70,17 +70,27 @@ Limite: FrameRunner produz plano e aplica lifecycle/orçamento; GameRuntime agor
 
 **Aceite 0.4.2:** SpriteInstance converte transform explícito em SpriteDraw; SpriteRenderer preserva ordem e submete o frame ao RenderBackend. A origem padrão é top-left sem deslocamento implícito; scale é por eixo e baseada no tamanho da região-fonte. A conversão mundo/câmera permanece em 0.4.6.
 
-**Subtarefas 0.4.3 — atlas e regiões nomeadas:**
-- [x] 0.4.3.1 Inventariar pipeline de geração e arquivos de atlas existentes sem alterar produtores.
-- [~] 0.4.3.2 Definir contrato de metadados SpriteKiln/Aseprite versionado e independente do backend.
-- [ ] 0.4.3.3 Implementar regiões nomeadas e referência de textura/atlas.
-- [ ] 0.4.3.4 Validar bounds, dimensões, nomes duplicados, frames e metadados inválidos.
-- [ ] 0.4.3.5 Criar testes headless para regiões normais, trim/padding e erros.
-- [ ] 0.4.3.6 Executar CI completo e registrar evidências.
+**Subtarefas 0.4.4 — ordenação estável:**
+- [x] 0.4.4.1 Revisar a fila atual e o contrato RenderCommand sem alterar o backend.
+- [~] 0.4.4.2 Definir SpriteOrder com layer e depth explícitos, sem inferir ordenação a partir de posição.
+- [ ] 0.4.4.3 Implementar ordenação estável: valores menores primeiro; empates preservam inserção.
+- [ ] 0.4.4.4 Manter draw_sprite com ordem padrão e adicionar draw_sprite_with_order.
+- [ ] 0.4.4.5 Testar camadas, profundidade, empates, fila vazia e renderização.
+- [ ] 0.4.4.6 Executar CI completo e registrar evidências.
 
-**Inventário real do Sprite Studio/SpriteKiln concluído:** os 18 JSONs de runtime existentes usam a mesma estrutura raiz: frames (mapa de nomes para retângulos), meta (app/version/image/format/size/scale/frameTags) e spritekiln (format/name/frame_size/pivot/directions/camera/normal_map/emissive_map/animations). O PNG por spec é um atlas individual, não um atlas global. Os 18 arquivos atuais usam spritekiln.format=1, RGBA8888, sem frames rotated ou trimmed; o contrato aceitará ambos e os validará. Os metadados também contêm pivot fracionário, tags/direções, durações, sockets/eventos e referências de mapas normal/emissive; a etapa 0.4.3 preservará a leitura necessária sem implementar animação (0.6.4). O farm-atlas.svg é referência SVG, não o JSON/PNG runtime gerado. Nenhum produtor ou asset foi alterado.
+**Regra:** layer/depth são metadados de apresentação fornecidos pelo chamador; não alteram posição, física ou regras do jogo.
 
-**Próxima:** fechar o contrato versionado e implementar o parser headless sem reescrever os arquivos gerados.
+**Inventário real do Sprite Studio/SpriteKiln concluído:** 18 JSONs de runtime usam frames, meta (compatível com Aseprite) e spritekiln (extensão própria). Cada asset tem seu próprio PNG/JSON; não há atlas global combinado. Os 18 arquivos atuais usam spritekiln.format=1 e RGBA8888; não usam frames rotated/trimmed atualmente, mas o parser preserva e valida ambos. O formato contém pivot fracionário, direções, durações, frameTags, animações, sockets/eventos e referências a mapas normal/emissive. O farm-atlas.svg é referência SVG, não atlas runtime. Nenhum produtor ou asset foi alterado.
+
+**Implementação:** aa_engine_assets agora oferece SpriteAtlas, AtlasRegion, PixelRect e PixelSize, com parser JSON, regiões nomeadas, pivot normalizado, referências de PNG/normal/emissive, validação de dimensões, retângulos, trim/rotação, duração, direções e nomes de arquivos. Campos extras são tolerados para permitir evolução do formato sem perder compatibilidade. serde_json está fixado em 1.0.157 e o Cargo.lock foi atualizado com versões e checksums gerados pelo Cargo.
+
+**Testes:** 8 testes do crate de assets, incluindo parsing de todos os 18 JSONs reais (178 regiões), frame trim/rotacionado, bounds, pivot, duração, caminhos e dimensões.
+
+**Evidência 0.4.3:** Engine CI [#49946561103](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49946561103), commit bcbe310ccb6403ceb40f1758668fe25d50210200, success: fmt, Clippy, 54 testes, build nativo, cargo-deny, WASM, Chromium smoke e artefato. Build HTML5 [#49946561169](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49946561169) e Deploy Pages [#49946561110](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49946561110) também passaram.
+
+**Limites:** o parser valida metadados; a leitura/decodificação da imagem PNG e a criação do TextureHandle permanecem no carregador de assets da etapa 0.5. Campos de animação são tolerados, mas sua execução pertence a 0.6.4. A etapa não modifica nem reexporta sprites.
+
+**Próxima:** 0.4.4 — ordenação estável de sprites por camada e profundidade.
 **Regra de coordenadas:** SpriteInstance.position é screen-space lógico. A conversão mundo/câmera será adicionada em 0.4.6; não há offsets implícitos, a origem inicial é top-left e a escala base deriva da região-fonte.
 
 ## Histórico e aceite da etapa 0.1
