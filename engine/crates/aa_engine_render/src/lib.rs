@@ -309,7 +309,10 @@ pub fn validate_texture_data(
 pub fn validate_region_data(region: TextureRegion, rgba8: &[u8]) -> Result<(), RenderError> {
     let expected = region.byte_len()?;
     if rgba8.len() != expected {
-        return Err(RenderError::InvalidTextureDataLength { expected, actual: rgba8.len() });
+        return Err(RenderError::InvalidTextureDataLength {
+            expected,
+            actual: rgba8.len(),
+        });
     }
     Ok(())
 }
@@ -362,7 +365,11 @@ mod tests {
             rgba8: &[u8],
         ) -> Result<TextureHandle, RenderError> {
             validate_texture_data(descriptor, rgba8)?;
-            let slot = self.slots.iter().position(Option::is_none).unwrap_or(self.slots.len());
+            let slot = self
+                .slots
+                .iter()
+                .position(Option::is_none)
+                .unwrap_or(self.slots.len());
             if slot == self.slots.len() {
                 self.slots.push(None);
                 self.generations.push(1);
@@ -382,8 +389,12 @@ mod tests {
             if !self.is_live(texture) {
                 return Err(RenderError::InvalidTextureHandle);
             }
-            let (width, height, pixels) = self.slots[texture.slot() as usize].as_mut().expect("live slot");
-            if !region.fits(*width, *height) { return Err(RenderError::TextureRegionOutOfBounds); }
+            let (width, height, pixels) = self.slots[texture.slot() as usize]
+                .as_mut()
+                .expect("live slot");
+            if !region.fits(*width, *height) {
+                return Err(RenderError::TextureRegionOutOfBounds);
+            }
             for row in 0..region.height as usize {
                 let source_start = row * region.width as usize * 4;
                 let source_end = source_start + region.width as usize * 4;
@@ -396,7 +407,9 @@ mod tests {
         }
 
         fn destroy_texture(&mut self, texture: TextureHandle) -> Result<(), RenderError> {
-            if !self.is_live(texture) { return Err(RenderError::InvalidTextureHandle); }
+            if !self.is_live(texture) {
+                return Err(RenderError::InvalidTextureHandle);
+            }
             self.slots[texture.slot() as usize] = None;
             self.generations[texture.slot() as usize] = self.generations[texture.slot() as usize]
                 .wrapping_add(1)
@@ -412,11 +425,7 @@ mod tests {
                     return Err(RenderError::InvalidTextureHandle);
                 }
             }
-            self.last_frame = Some((
-                frame.viewport,
-                frame.clear_color,
-                frame.commands.to_vec(),
-            ));
+            self.last_frame = Some((frame.viewport, frame.clear_color, frame.commands.to_vec()));
             Ok(())
         }
     }
@@ -494,14 +503,22 @@ mod tests {
             .unwrap();
         assert_eq!(old.slot(), new.slot());
         assert_ne!(old.generation(), new.generation());
-        assert_eq!(backend.destroy_texture(old), Err(RenderError::InvalidTextureHandle));
-        assert_eq!(backend.update_texture(old, TextureRegion::new(0, 0, 1, 1), &[0; 4]), Err(RenderError::InvalidTextureHandle));
+        assert_eq!(
+            backend.destroy_texture(old),
+            Err(RenderError::InvalidTextureHandle)
+        );
+        assert_eq!(
+            backend.update_texture(old, TextureRegion::new(0, 0, 1, 1), &[0; 4]),
+            Err(RenderError::InvalidTextureHandle)
+        );
     }
 
     #[test]
     fn frame_preserves_viewport_clear_color_and_command_order() {
         let mut backend = FakeBackend::default();
-        let texture = backend.create_texture(TextureDescriptor::rgba8(2, 2), &[0; 16]).unwrap();
+        let texture = backend
+            .create_texture(TextureDescriptor::rgba8(2, 2), &[0; 16])
+            .unwrap();
         let commands = [sprite(texture, 10.0), sprite(texture, 20.0)];
         let viewport = RenderViewport::new(3, 4, 640, 360);
         let clear = Color::rgba(8, 16, 24, 255);
