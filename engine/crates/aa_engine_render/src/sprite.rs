@@ -108,9 +108,19 @@ struct QueuedSprite {
 }
 
 /// Fila de comandos de sprite com ordenação estável por camada e profundidade.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SpriteRenderer {
     commands: Vec<QueuedSprite>,
+    culling_enabled: bool,
+}
+
+impl Default for SpriteRenderer {
+    fn default() -> Self {
+        Self {
+            commands: Vec::new(),
+            culling_enabled: true,
+        }
+    }
 }
 
 impl SpriteRenderer {
@@ -131,6 +141,16 @@ impl SpriteRenderer {
             command: RenderCommand::Sprite(sprite.to_draw()?),
         });
         Ok(())
+    }
+
+    /// Liga/desliga o descarte de sprites inteiramente fora do viewport.
+    pub fn set_culling_enabled(&mut self, enabled: bool) {
+        self.culling_enabled = enabled;
+    }
+
+    #[must_use]
+    pub const fn culling_enabled(&self) -> bool {
+        self.culling_enabled
     }
 
     /// Remove todos os comandos acumulados para iniciar outro frame.
@@ -163,7 +183,104 @@ impl SpriteRenderer {
         viewport: RenderViewport,
         clear_color: Color,
     ) -> Result<(), RenderError> {
-        let commands = self.commands();
+        let mut commands = self.commands();
+        if self.culling_enabled {
+            commands.retain(|command| {
+                let RenderCommand::Sprite(sprite) = command;
+                intersects_viewport(transformed_bounds(*sprite), viewport)
+            });
+        }
         backend.render_frame(&RenderFrame::new(viewport, clear_color, &commands))
+    }
+}
+
+fn transformed_bounds(sprite: SpriteDraw) -> ScreenRect {
+    if sprite.rotation_radians == 0.0 {
+        return sprite.destination;
+    }
+
+    let destination = sprite.destination;
+    let pivot_x = destination.x + destination.width * sprite.pivot[0];
+    let pivot_y = destination.y + destination.height * sprite.pivot[1];
+    let (sin, cos) = sprite.rotation_radians.sin_cos();
+    let corners = [
+        (destination.x, destination.y),
+        (destination.x + destination.width, destination.y),
+        (
+            destination.x + destination.width,
+            destination.y + destination.height,
+        ),
+        (destination.x, destination.y + destination.height),
+    ];
+
+    let mut min_x = f32::INFINITY;
+    let mut min_y = f32::INFINITY;
+    let mut max_x = f32::NEG_INFINITY;
+    let mut max_y = f32::NEG_INFINITY;
+    for (x, y) in corners {
+        let dx = x - pivot_x;
+        let dy = y - pivot_y;
+        let rotated_x = pivot_x + dx * cos - dy * sin;
+        let rotated_y = pivot_y + dx * sin + dy * cos;
+        min_x = min_x.min(rotated_x);
+        min_y = min_y.min(rotated_y);
+        max_x = max_x.max(rotated_x);
+        max_y = max_y.max(rotated_y);
+    }
+
+    ScreenRect::new(min_x, min_y, max_x - min_x, max_y - min_y)
+}
+
+fn intersects_viewport(bounds: ScreenRect, viewport: RenderViewport) -> bool {
+    if !viewport.is_valid() {
+        return false;
+    }
+    let left = viewport.x as f32;
+    let top = viewport.y as f32;
+    let right = left + viewport.width as f32;
+    let bottom = top + viewport.height as f32;
+    bounds.x < right
+        && bounds.y < bottom
+        && bounds.x + bounds.width > left
+        && bounds.y + bounds.height > top
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rotated_sprite_bounds_expand_around_explicit_pivot() {
+        let sprite = SpriteInstance {
+            origin: [0.5, 0.5],
+            rotation_radians: std::f32::consts::FRAC_PI_2,
+            ..SpriteInstance::new(
+                TextureHandle::from_parts(0, 1),
+                TextureRegion::new(0, 0, 8, 4),
+                [14.0, 22.0],
+            )
+        };
+        let bounds = transformed_bounds(sprite.to_draw().unwrap());
+        assert!((bounds.x - 12.0).abs() < 0.0001);
+        assert!((bounds.y - 18.0).abs() < 0.0001);
+        assert!((bounds.width - 4.0).abs() < 0.0001);
+        assert!((bounds.height - 8.0).abs() < 0.0001);
+    }
+
+    #[test]
+    fn viewport_intersection_keeps_partial_sprites_and_rejects_offscreen() {
+        let viewport = RenderViewport::new(0, 0, 100, 100);
+        assert!(intersects_viewport(
+            ScreenRect::new(-4.0, 10.0, 8.0, 4.0),
+            viewport
+        ));
+        assert!(!intersects_viewport(
+            ScreenRect::new(100.0, 10.0, 8.0, 4.0),
+            viewport
+        ));
+        assert!(!intersects_viewport(
+            ScreenRect::new(-20.0, 10.0, 8.0, 4.0),
+            viewport
+        ));
     }
 }

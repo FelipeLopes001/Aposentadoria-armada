@@ -17,6 +17,8 @@ use crate::{
     validate_texture_data,
 };
 
+const MAX_BATCH_SPRITES: usize = 256;
+
 const VERTEX_SHADER_GLSL: &str = r#"#version 100
 attribute vec2 in_pos;
 attribute vec2 in_uv;
@@ -148,13 +150,18 @@ impl MiniquadRenderBackend {
             },
         );
 
-        let initial_vertices = [Vertex::default(); 4];
+        let initial_vertices = vec![Vertex::default(); MAX_BATCH_SPRITES * 4];
         let vertex_buffer = context.new_buffer(
             BufferType::VertexBuffer,
             BufferUsage::Stream,
             BufferSource::slice(&initial_vertices),
         );
-        let indices: [u16; 6] = [0, 1, 2, 0, 2, 3];
+        let mut indices = Vec::with_capacity(MAX_BATCH_SPRITES * 6);
+        for sprite_index in 0..MAX_BATCH_SPRITES {
+            let base = u16::try_from(sprite_index * 4)
+                .expect("batch vertex indices fit in u16");
+            indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+        }
         let index_buffer = context.new_buffer(
             BufferType::IndexBuffer,
             BufferUsage::Immutable,
@@ -216,25 +223,21 @@ impl MiniquadRenderBackend {
         Ok(())
     }
 
-    fn draw_sprite(
-        &mut self,
-        sprite: SpriteDraw,
-        viewport: crate::RenderViewport,
-    ) -> Result<(), RenderError> {
-        let texture = self.texture_record(sprite.texture)?;
-        let vertices = build_vertices(sprite, texture.width, texture.height, viewport)?;
-        let texture_id = texture.id;
-
+    fn flush_batch(&mut self, texture: TextureId, vertices: &[Vertex]) {
+        if vertices.is_empty() {
+            return;
+        }
         self.context
-            .buffer_update(self.vertex_buffer, BufferSource::slice(&vertices));
+            .buffer_update(self.vertex_buffer, BufferSource::slice(vertices));
         self.context.apply_pipeline(&self.pipeline);
         self.context.apply_bindings_from_slice(
             &[self.vertex_buffer],
             self.index_buffer,
-            &[texture_id],
+            &[texture],
         );
-        self.context.draw(0, 6, 1);
-        Ok(())
+        let index_count = i32::try_from(vertices.len() / 4 * 6)
+            .expect("sprite batch index count fits in i32");
+        self.context.draw(0, index_count, 1);
     }
 }
 
@@ -364,15 +367,49 @@ impl RenderBackend for MiniquadRenderBackend {
             ));
         self.context.apply_viewport(x, y, width, height);
 
-        for command in frame.commands {
-            let RenderCommand::Sprite(sprite) = command;
-            self.draw_sprite(*sprite, viewport)?;
+        for (start, end) in sprite_batch_ranges(frame.commands, MAX_BATCH_SPRITES) {
+            let RenderCommand::Sprite(first) = frame.commands[start];
+            let (texture_id, texture_width, texture_height) = {
+                let texture = self.texture_record(first.texture)?;
+                (texture.id, texture.width, texture.height)
+            };
+            let mut vertices = Vec::with_capacity((end - start) * 4);
+            for command in &frame.commands[start..end] {
+                let RenderCommand::Sprite(sprite) = command;
+                let built = build_vertices(*sprite, texture_width, texture_height, viewport)?;
+                vertices.extend_from_slice(&built);
+            }
+            self.flush_batch(texture_id, &vertices);
         }
 
         self.context.end_render_pass();
         self.context.commit_frame();
         Ok(())
     }
+}
+
+
+fn sprite_batch_ranges(commands: &[RenderCommand], max_batch_sprites: usize) -> Vec<(usize, usize)> {
+    if max_batch_sprites == 0 {
+        return Vec::new();
+    }
+    let mut ranges = Vec::new();
+    let mut start = 0;
+    while start < commands.len() {
+        let RenderCommand::Sprite(first) = commands[start];
+        let texture = first.texture;
+        let mut end = start + 1;
+        while end < commands.len() && end - start < max_batch_sprites {
+            let RenderCommand::Sprite(next) = commands[end];
+            if next.texture != texture {
+                break;
+            }
+            end += 1;
+        }
+        ranges.push((start, end));
+        start = end;
+    }
+    ranges
 }
 
 fn build_vertices(
@@ -459,6 +496,32 @@ mod tests {
             tint: Color::WHITE,
             flip_x: false,
             flip_y: false,
+        }
+    }
+
+    #[test]
+    fn batches_only_consecutive_matching_textures_and_respects_capacity() {
+        let a = TextureHandle::from_parts(0, 1);
+        let b = TextureHandle::from_parts(1, 1);
+        let commands = [
+            RenderCommand::Sprite(test_sprite_with_texture(a)),
+            RenderCommand::Sprite(test_sprite_with_texture(a)),
+            RenderCommand::Sprite(test_sprite_with_texture(b)),
+            RenderCommand::Sprite(test_sprite_with_texture(a)),
+            RenderCommand::Sprite(test_sprite_with_texture(a)),
+            RenderCommand::Sprite(test_sprite_with_texture(a)),
+        ];
+        assert_eq!(
+            sprite_batch_ranges(&commands, 2),
+            vec![(0, 2), (2, 3), (3, 5), (5, 6)]
+        );
+        assert!(sprite_batch_ranges(&commands, 0).is_empty());
+    }
+
+    fn test_sprite_with_texture(texture: TextureHandle) -> SpriteDraw {
+        SpriteDraw {
+            texture,
+            ..test_sprite()
         }
     }
 
