@@ -169,7 +169,8 @@ Aceite: core/sim headless; limite por frame respeitado; hosts nativo/web usam o 
 - [x] 0.4.1 Definir RenderBackend e comandos de desenho independentes da biblioteca escolhida. Fechado no CI #49943048926.
 - [x] 0.4.2 Carregar e desenhar textura/sprite com origem/pivô, escala e flip. Fechado no CI #49944182224.
 - [x] 0.4.3 Definir atlas e regiões nomeadas, validar metadados e limites. Fechado no CI #49946561103.
-- [~] 0.4.4 Implementar ordenação estável de sprites por camada/profundidade, preservando ordem de inserção nos empates.
+- [x] 0.4.4 Implementar ordenação estável de sprites por camada/profundidade, preservando ordem de inserção nos empates. Fechado no CI #49947148107.
+- [~] 0.4.5 Implementar culling e batching de sprites sem reordenar comandos incompatíveis.
 - 0.4.3 Definir atlas e regiões nomeadas, validar metadados e limites.
 - 0.4.4 Implementar camadas, profundidade e ordenação estável.
 - 0.4.5 Implementar batching/culling medido.
@@ -310,8 +311,8 @@ Fora do requisito: 3D, multiplayer, editor de fases, editor de animação e engi
 ## 7. Estado e próxima tarefa
 
 **Tarefa ativa:** 0.4 — Renderização 2D e câmera.
-**Subtarefa ativa:** 0.4.4 — Ordenação estável por camada e profundidade.
-**Estado:** 0.1–0.3 e 0.4.1–0.4.3 concluídas com CI completo. Ainda faltam camadas finais, batching/culling, câmera, integração de cena e gameplay.
+**Subtarefa ativa:** 0.4.5 — Culling e batching preservando ordem visual.
+**Estado:** 0.1–0.3 e 0.4.1–0.4.4 concluídas com CI completo. Ainda faltam culling/batching, câmera, integração de cena e gameplay.
 
 
 ## 8. Resultado da pesquisa técnica — subtarefa 0.1.2 (16/12/2026)
@@ -959,3 +960,13 @@ Fontes técnicas inspecionadas: [Miniquad RenderingBackend](https://github.com/n
 - Engine CI [#49946561103](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49946561103), commit `bcbe310ccb6403ceb40f1758668fe25d50210200`, success: fmt, Clippy, 54 testes, build nativo, cargo-deny, WASM, Chromium smoke e artefato. Build HTML5 #49946561169 e Deploy Pages #49946561110 success.
 
 **Limite:** parser de metadados está pronto; decodificação de PNG, TextureHandle e catálogo/cache de assets pertencem a 0.5. Animação pertence a 0.6.4.
+
+
+### Resultado da subtarefa 0.4.4 — ordenação estável por camada/profundidade (17/12/2026)
+
+- Adicionado `SpriteOrder { layer: i16, depth: i32 }` e `draw_sprite_with_order`; `draw_sprite` mantém compatibilidade com ordem padrão (0,0).
+- Valores menores são desenhados primeiro; ordenação estável mantém inserção para empates. O renderer não deduz depth a partir de posição nem altera gameplay.
+- A ordem é aplicada antes da submissão ao RenderBackend; o backend continua recebendo uma lista final ordenada e não reordena.
+- Teste cobre camada, profundidade, empate e preservação de inserção. Engine CI [#49947148107](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49947148107), commit `e73f4857743e1d5b2e46bf2bbf3b0e1432aa98e5`, success: fmt, Clippy, 55 testes, build nativo, cargo-deny, WASM e Chromium smoke. Build HTML5 #49947148260 e Deploy Pages #49947148109 também success.
+
+**Limite:** a fila agora ordena, mas ainda faz uma submissão por sprite e não elimina comandos fora do viewport. Isso é a próxima tarefa 0.4.5.

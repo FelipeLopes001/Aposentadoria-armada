@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** etapas 0.1–0.3, 0.4.1, 0.4.2 e 0.4.3 concluídas e validadas. Etapa ativa: 0.4.4 — ordenação estável por camada e profundidade.
+**Status:** etapas 0.1–0.3 e 0.4.1–0.4.4 concluídas e validadas. Etapa ativa: 0.4.5 — culling e batching preservando ordem.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -20,7 +20,7 @@ Construir uma engine 2D dedicada ao Aposentadoria Armada, com núcleo Rust indep
 - [ ] 0.10 — Robustez, performance e release.
 
 ## Tarefa ativa
-**0.4.4 — Implementar ordenação estável de sprites por camada/profundidade, preservando ordem de inserção em empates.**
+**0.4.5 — Implementar culling e batching de sprites sem reordenar comandos incompatíveis com a ordem visual.**
 
 O Engine CI [#49922710119](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49922710119), SHA `26abb2dd6efd76cdd252eb471c7d10b586d0ec06`, concluiu com sucesso em todos os gates: fmt, Clippy, testes, build nativo, cargo-deny (advisories/licenças/bans/sources), build WASM, pacote HTML, smoke Chromium via HTTP e upload de artefato. O artefato `aa-engine-0.2-26abb2dd6efd76cdd252eb471c7d10b586d0ec06` foi gerado. Macroquad foi suspenso por RUSTSEC-2025-0035, sem supressão; Miniquad 0.4.11 é aprovado para continuar a prototipagem, ainda sem renderer 2D completo ou teste físico.
 
@@ -72,13 +72,15 @@ Limite: FrameRunner produz plano e aplica lifecycle/orçamento; GameRuntime agor
 
 **Subtarefas 0.4.4 — ordenação estável:**
 - [x] 0.4.4.1 Revisar a fila atual e o contrato RenderCommand sem alterar o backend.
-- [~] 0.4.4.2 Definir SpriteOrder com layer e depth explícitos, sem inferir ordenação a partir de posição.
-- [ ] 0.4.4.3 Implementar ordenação estável: valores menores primeiro; empates preservam inserção.
-- [ ] 0.4.4.4 Manter draw_sprite com ordem padrão e adicionar draw_sprite_with_order.
-- [ ] 0.4.4.5 Testar camadas, profundidade, empates, fila vazia e renderização.
-- [ ] 0.4.4.6 Executar CI completo e registrar evidências.
+- [x] 0.4.4.2 Definir SpriteOrder com layer e depth explícitos, sem inferir ordenação a partir de posição.
+- [x] 0.4.4.3 Implementar ordenação estável: valores menores primeiro; empates preservam inserção.
+- [x] 0.4.4.4 Manter draw_sprite com ordem padrão e adicionar draw_sprite_with_order.
+- [x] 0.4.4.5 Testar camadas, profundidade, empates, fila vazia e renderização.
+- [x] 0.4.4.6 Executar CI completo e registrar evidências.
 
 **Regra:** layer/depth são metadados de apresentação fornecidos pelo chamador; não alteram posição, física ou regras do jogo.
+
+**Evidência 0.4.4:** Engine CI [#49947148107](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49947148107), commit e73f4857743e1d5b2e46bf2bbf3b0e1432aa98e5, success: fmt, Clippy, 55 testes, build nativo, cargo-deny, WASM, Chromium smoke e artefato. Build HTML5 [#49947148260](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49947148260) e Deploy Pages [#49947148109](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49947148109) também success.
 
 **Inventário real do Sprite Studio/SpriteKiln concluído:** 18 JSONs de runtime usam frames, meta (compatível com Aseprite) e spritekiln (extensão própria). Cada asset tem seu próprio PNG/JSON; não há atlas global combinado. Os 18 arquivos atuais usam spritekiln.format=1 e RGBA8888; não usam frames rotated/trimmed atualmente, mas o parser preserva e valida ambos. O formato contém pivot fracionário, direções, durações, frameTags, animações, sockets/eventos e referências a mapas normal/emissive. O farm-atlas.svg é referência SVG, não atlas runtime. Nenhum produtor ou asset foi alterado.
 

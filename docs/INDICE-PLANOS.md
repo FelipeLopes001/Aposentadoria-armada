@@ -22,4 +22,4 @@
 - A engine deve estar aprovada e funcional antes de iniciar a reexecução do Plano 1.
 
 ## Estado
-Plano 0 ativo. Etapas 0.1–0.3 e 0.4.1–0.4.3 concluídas e validadas. Próxima subtarefa: 0.4.4 — ordenação estável por camada/profundidade.
+Plano 0 ativo. Etapas 0.1–0.3 e 0.4.1–0.4.4 concluídas e validadas. Próxima subtarefa: 0.4.5 — culling e batching com preservação de ordem.
