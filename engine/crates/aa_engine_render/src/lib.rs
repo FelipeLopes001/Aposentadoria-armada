@@ -534,7 +534,9 @@ mod tests {
     #[test]
     fn frame_rejects_invalid_geometry_and_stale_texture() {
         let mut backend = FakeBackend::default();
-        let texture = backend.create_texture(TextureDescriptor::rgba8(2, 2), &[0; 16]).unwrap();
+        let texture = backend
+            .create_texture(TextureDescriptor::rgba8(2, 2), &[0; 16])
+            .unwrap();
         let bad = [RenderCommand::Sprite(SpriteDraw {
             texture,
             source: TextureRegion::new(0, 0, 2, 2),
