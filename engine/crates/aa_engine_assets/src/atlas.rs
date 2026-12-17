@@ -544,17 +544,9 @@ mod tests {
 
     #[test]
     fn rejects_empty_or_malformed_atlases_and_pivots() {
-        let empty = VALID_ATLAS.replace(
-            r#""idle_s_0": {
-                "frame": {"x": 0, "y": 0, "w": 64, "h": 64},
-                "rotated": false,
-                "trimmed": false,
-                "spriteSourceSize": {"x": 0, "y": 0, "w": 64, "h": 64},
-                "sourceSize": {"w": 64, "h": 64},
-                "duration": 150
-            }"#,
-            "",
-        );
+        let mut empty_value: Value = serde_json::from_str(VALID_ATLAS).unwrap();
+        empty_value["frames"] = Value::Object(Map::new());
+        let empty = empty_value.to_string();
         assert_eq!(SpriteAtlas::parse_json(&empty), Err(AssetError::EmptyAtlas));
         assert_eq!(SpriteAtlas::parse_json("{"), Err(AssetError::InvalidJson));
 
