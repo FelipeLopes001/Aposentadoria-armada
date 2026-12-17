@@ -4,11 +4,11 @@
 //! gráfico e seus recursos; chame `shutdown` antes de destruir/perder o contexto.
 
 use miniquad::{
-    Backend, BlendFactor, BlendState, BlendValue, BufferId, BufferSource, BufferType,
-    BufferUsage, BufferLayout, Equation, FilterMode, Pipeline, PipelineParams, PrimitiveType,
-    RenderingBackend, ShaderId, ShaderMeta, ShaderSource, TextureAccess, TextureFormat,
-    TextureId, TextureKind, TextureParams, TextureSource, TextureWrap as MiniquadTextureWrap,
-    UniformBlockLayout, VertexAttribute, VertexFormat,
+    Backend, BlendFactor, BlendState, BlendValue, BufferId, BufferLayout, BufferSource, BufferType,
+    BufferUsage, Equation, FilterMode, Pipeline, PipelineParams, PrimitiveType, RenderingBackend,
+    ShaderId, ShaderMeta, ShaderSource, TextureAccess, TextureFormat, TextureId, TextureKind,
+    TextureParams, TextureSource, TextureWrap as MiniquadTextureWrap, UniformBlockLayout,
+    VertexAttribute, VertexFormat,
 };
 
 use crate::{
@@ -217,15 +217,17 @@ impl MiniquadRenderBackend {
         Ok(())
     }
 
-    fn draw_sprite(&mut self, sprite: SpriteDraw, viewport: crate::RenderViewport) -> Result<(), RenderError> {
+    fn draw_sprite(
+        &mut self,
+        sprite: SpriteDraw,
+        viewport: crate::RenderViewport,
+    ) -> Result<(), RenderError> {
         let texture = self.texture_record(sprite.texture)?;
         let vertices = build_vertices(sprite, texture.width, texture.height, viewport)?;
         let texture_id = texture.id;
 
-        self.context.buffer_update(
-            self.vertex_buffer,
-            BufferSource::slice(&vertices),
-        );
+        self.context
+            .buffer_update(self.vertex_buffer, BufferSource::slice(&vertices));
         self.context.apply_pipeline(&self.pipeline);
         self.context.apply_bindings_from_slice(
             &[self.vertex_buffer],
@@ -268,11 +270,9 @@ impl RenderBackend for MiniquadRenderBackend {
             allocate_mipmaps: false,
             sample_count: 1,
         };
-        let id = self.context.new_texture(
-            TextureAccess::Static,
-            TextureSource::Bytes(rgba8),
-            params,
-        );
+        let id =
+            self.context
+                .new_texture(TextureAccess::Static, TextureSource::Bytes(rgba8), params);
 
         let slot_index = self
             .textures
@@ -356,12 +356,13 @@ impl RenderBackend for MiniquadRenderBackend {
         let width = i32::try_from(viewport.width).map_err(|_| RenderError::SizeOverflow)?;
         let height = i32::try_from(viewport.height).map_err(|_| RenderError::SizeOverflow)?;
         let clear = frame.clear_color;
-        self.context.begin_default_pass(miniquad::PassAction::clear_color(
-            f32::from(clear.r) / 255.0,
-            f32::from(clear.g) / 255.0,
-            f32::from(clear.b) / 255.0,
-            f32::from(clear.a) / 255.0,
-        ));
+        self.context
+            .begin_default_pass(miniquad::PassAction::clear_color(
+                f32::from(clear.r) / 255.0,
+                f32::from(clear.g) / 255.0,
+                f32::from(clear.b) / 255.0,
+                f32::from(clear.a) / 255.0,
+            ));
         self.context.apply_viewport(x, y, width, height);
 
         for command in frame.commands {
@@ -410,24 +411,14 @@ fn build_vertices(
     let (sin, cos) = sprite.rotation_radians.sin_cos();
     let corners = [
         (destination.x, destination.y, u0, v0),
-        (
-            destination.x + destination.width,
-            destination.y,
-            u1,
-            v0,
-        ),
+        (destination.x + destination.width, destination.y, u1, v0),
         (
             destination.x + destination.width,
             destination.y + destination.height,
             u1,
             v1,
         ),
-        (
-            destination.x,
-            destination.y + destination.height,
-            u0,
-            v1,
-        ),
+        (destination.x, destination.y + destination.height, u0, v1),
     ];
     let tint = [
         f32::from(sprite.tint.r) / 255.0,
@@ -491,13 +482,8 @@ mod tests {
         let mut sprite = test_sprite();
         sprite.flip_x = true;
         sprite.flip_y = true;
-        let vertices = build_vertices(
-            sprite,
-            8,
-            4,
-            crate::RenderViewport::new(0, 0, 100, 100),
-        )
-        .unwrap();
+        let vertices =
+            build_vertices(sprite, 8, 4, crate::RenderViewport::new(0, 0, 100, 100)).unwrap();
         assert_eq!(vertices[0].uv, [1.0, 1.0]);
         assert_eq!(vertices[2].uv, [0.0, 0.0]);
         assert_eq!(vertices[0].position, [-0.8, 0.6]);

@@ -2,8 +2,7 @@ use std::time::{Duration, Instant};
 
 use aa_engine_platform::FrameTimeTracker;
 use aa_engine_render::{
-    Color, RenderBackend, RenderFrame, RenderViewport,
-    miniquad_backend::MiniquadRenderBackend,
+    Color, RenderBackend, RenderFrame, RenderViewport, miniquad_backend::MiniquadRenderBackend,
 };
 use aa_game::GameRuntime;
 use miniquad::{EventHandler, conf::Conf};
@@ -32,7 +31,11 @@ impl EventHandler for EngineShell {
         let (width, height) = miniquad::window::screen_size();
         let viewport = RenderViewport::new(0, 0, width.max(1.0) as u32, height.max(1.0) as u32);
         self.renderer
-            .render_frame(&RenderFrame::new(viewport, Color::rgba(16, 20, 32, 255), &[]))
+            .render_frame(&RenderFrame::new(
+                viewport,
+                Color::rgba(16, 20, 32, 255),
+                &[],
+            ))
             .expect("desktop renderer must present a valid frame");
     }
 
