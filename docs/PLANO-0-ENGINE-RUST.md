@@ -961,7 +961,7 @@ Fontes técnicas inspecionadas: [Miniquad RenderingBackend](https://github.com/n
 - Testes cobrem origem top-left/center, escala não uniforme, rotação, tint, flips, dados inválidos, ordem e limpeza da fila.
 - Engine CI [#49944182224](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49944182224), commit `d9d960b8648139378795288a7504a0d24f2dbf17`, success: fmt, Clippy, 46 testes, build nativo, cargo-deny, WASM e Chromium smoke. Build HTML5 #49944182152 e Deploy Pages #49944182151 passaram no mesmo SHA.
 
-**Limite:** SpriteRenderer trabalha em screen-space e mantém ordem de inserção; câmera/mundo e ordenação por camada serão adicionados em 0.4.4–0.4.6. O backend real recebe os comandos, mas ainda falta uma cena visual integrada com atlas.
+**Limite:** SpriteRenderer trabalha em screen-space e mantém ordem de inserção; ordenação por camada/profundidade foi concluída em 0.4.4; câmera e conversão mundo/tela estão planejadas para 0.4.6. O backend real recebe os comandos, mas ainda falta uma cena visual integrada com atlas.
 
 
 ### Resultado da subtarefa 0.4.3 — atlas e regiões nomeadas (17/12/2026)
@@ -983,4 +983,18 @@ Fontes técnicas inspecionadas: [Miniquad RenderingBackend](https://github.com/n
 - A ordem é aplicada antes da submissão ao RenderBackend; o backend continua recebendo uma lista final ordenada e não reordena.
 - Teste cobre camada, profundidade, empate e preservação de inserção. Engine CI [#49947148107](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/49947148107), commit `e73f4857743e1d5b2e46bf2bbf3b0e1432aa98e5`, success: fmt, Clippy, 55 testes, build nativo, cargo-deny, WASM e Chromium smoke. Build HTML5 #49947148260 e Deploy Pages #49947148109 também success.
 
-**Limite:** a fila agora ordena, mas ainda faz uma submissão por sprite e não elimina comandos fora do viewport. Isso é a próxima tarefa 0.4.5.
+**Limite:** a fila agora ordena, mas ainda faz uma submissão por sprite e não elimina comandos fora do viewport. Isso foi concluído em 0.4.5; a próxima tarefa é 0.4.6 — câmera e transformação mundo/tela.
+
+
+### Resultado da subtarefa 0.4.5 — culling e batching (17/12/2026)
+
+- SpriteRenderer ordena por layer/depth, calcula bounds de sprites rotacionados em torno do pivô e remove somente sprites totalmente fora do viewport. Sprites que cruzam as bordas são mantidos.
+- O culling fica habilitado por padrão e pode ser desativado explicitamente com set_culling_enabled(false).
+- O backend Miniquad agrupa até 256 sprites consecutivos com o mesmo texture handle. Uma textura diferente encerra o batch; a ordem original nunca é reordenada para maximizar agrupamento.
+- Testes verificam AABB rotacionado, interseção parcial, culling end-to-end, culling desativado, ordenação, batching de texturas consecutivas e limite de capacidade.
+- Engine CI [#50071961077](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/50071961077), SHA 8844cb0ba069d64eed4bbcdf6240f43258369403, success: fmt, Clippy, 60 testes, build nativo, cargo-deny, WASM, Chromium smoke e artefato.
+- Build HTML5 [#50071961217](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/50071961217), tentativa 2, success; TypeScript, testes unitários/persistência, produção e 11 E2E. Deploy Pages [#50071961124](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/50071961124), success.
+- A primeira tentativa de Engine CI falhou por rustfmt; a segunda por expectativa incorreta no novo teste de culling (a ordenação layer/depth já colocava x=20 antes de x=-4). A expectativa foi corrigida, sem alterar a implementação correta. A tentativa final passou.
+- A primeira tentativa do Build HTML5 teve falha intermitente no teste legado de colisão de foundation.spec.ts; retry sem alteração de código passou nos 11 testes. Nenhum arquivo legado foi alterado nesta etapa.
+
+**Limites:** culling atua em screen-space, antes da submissão ao backend. A conversão de mundo/câmera ainda não existe; o contrato Camera2D deve ser definido na 0.4.6 antes de modificar a entrada de SpriteRenderer.

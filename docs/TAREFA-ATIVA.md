@@ -48,3 +48,27 @@ Implementação validada no código de `aa_engine_render`:
 - Preservar GDD, assets-fonte, saves e a branch `main`.
 - Não inventar mecânicas de gameplay nem tomar decisões técnicas reservadas ao usuário.
 - Não iniciar a próxima etapa sem decompor a tarefa em subtarefas e registrar critérios de aceite.
+
+
+**Subtarefas 0.4.5 — culling e batching (concluídas):**
+- [x] 0.4.5.1 Revisar a fila ordenada e semântica do viewport.
+- [x] 0.4.5.2 Calcular bounds visíveis de sprites, incluindo rotação em torno do pivô.
+- [x] 0.4.5.3 Remover sprites totalmente fora do viewport e manter os parcialmente visíveis.
+- [x] 0.4.5.4 Permitir desativar culling explicitamente; padrão habilitado.
+- [x] 0.4.5.5 Agrupar somente sprites consecutivos com a mesma textura, com limite de 256 sprites por batch.
+- [x] 0.4.5.6 Garantir que mudanças de textura e ordem visual interrompam o batch, sem reordenação global.
+- [x] 0.4.5.7 Testar limites de batch, textura alternada, culling parcial/total, desativação e ordem estável.
+- [x] 0.4.5.8 Executar Engine CI, Build HTML5 e Deploy Pages.
+
+**Resultado técnico:** SpriteRenderer ordena primeiro por SpriteOrder, calcula o AABB do sprite já rotacionado, elimina somente os que não intersectam o viewport e preserva a ordem dos restantes. O culling pode ser desativado por set_culling_enabled(false). MiniquadRenderBackend agrupa batches de até 256 sprites consecutivos que usam o mesmo TextureHandle; não reorganiza sprites por textura, portanto transparência e sobreposição mantêm a ordem visual definida.
+
+**Evidência 0.4.5:** Engine CI [#50071961077](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/50071961077), SHA 8844cb0ba069d64eed4bbcdf6240f43258369403, success: fmt, Clippy, 60 testes, build nativo, cargo-deny, WASM, pacote HTML e Chromium smoke. Build HTML5 [#50071961217](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/50071961217), tentativa 2, success: TypeScript, testes unitários/persistência, build de produção e 11 testes E2E. Deploy Pages [#50071961124](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/50071961124), success. Na primeira tentativa do Build HTML5 houve uma falha intermitente no teste legado de colisão em foundation.spec.ts (posição 281.5 vs limite 280); o retry sem alteração de código passou nos 11 testes. O Engine CI anterior falhou primeiro por formatação e depois por expectativa incorreta no teste recém-adicionado; ambos foram corrigidos antes da execução aprovada.
+
+**Limite:** culling é feito em coordenadas de tela, antes do backend. Ainda não existe transformação de câmera/mundo; a próxima subtarefa 0.4.6 deve definir esse contrato antes de alterar SpriteInstance.
+
+**Próxima tarefa — 0.4.6: Camera2D e transformação mundo/tela.**
+- [~] 0.4.6.1 Levantar requisitos de câmera do GDD e contratos atuais de SpriteInstance/RenderViewport.
+- [ ] 0.4.6.2 Propor API Camera2D, semântica de centro/posição, zoom, rotação e viewport.
+- [ ] 0.4.6.3 Definir política de conversão world-space para screen-space e ordem de aplicação dos transforms.
+- [ ] 0.4.6.4 Apresentar a proposta para aprovação antes da implementação, pois os detalhes de comportamento ainda não foram aprovados.
+- [ ] 0.4.6.5 Implementar apenas após aprovação.
