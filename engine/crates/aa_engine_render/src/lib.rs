@@ -549,17 +549,25 @@ mod tests {
 
         for (x, order) in [
             (10.0, SpriteOrder { layer: 1, depth: 0 }),
-            (20.0, SpriteOrder { layer: 0, depth: 100 }),
+            (
+                20.0,
+                SpriteOrder {
+                    layer: 0,
+                    depth: 100,
+                },
+            ),
             (30.0, SpriteOrder { layer: 1, depth: 0 }),
-            (40.0, SpriteOrder { layer: 1, depth: -1 }),
+            (
+                40.0,
+                SpriteOrder {
+                    layer: 1,
+                    depth: -1,
+                },
+            ),
         ] {
             renderer
                 .draw_sprite_with_order(
-                    SpriteInstance::new(
-                        texture,
-                        TextureRegion::new(0, 0, 8, 4),
-                        [x, 10.0],
-                    ),
+                    SpriteInstance::new(texture, TextureRegion::new(0, 0, 8, 4), [x, 10.0]),
                     order,
                 )
                 .unwrap();
