@@ -169,7 +169,12 @@ pub struct RenderViewport {
 impl RenderViewport {
     #[must_use]
     pub const fn new(x: u32, y: u32, width: u32, height: u32) -> Self {
-        Self { x, y, width, height }
+        Self {
+            x,
+            y,
+            width,
+            height,
+        }
     }
 
     #[must_use]
@@ -402,10 +407,9 @@ mod tests {
         fn render_frame(&mut self, frame: &RenderFrame<'_>) -> Result<(), RenderError> {
             frame.validate()?;
             for command in frame.commands {
-                if let RenderCommand::Sprite(sprite) = command {
-                    if !self.is_live(sprite.texture) {
-                        return Err(RenderError::InvalidTextureHandle);
-                    }
+                let RenderCommand::Sprite(sprite) = command;
+                if !self.is_live(sprite.texture) {
+                    return Err(RenderError::InvalidTextureHandle);
                 }
             }
             self.last_frame = Some((
@@ -432,36 +436,62 @@ mod tests {
 
     #[test]
     fn default_texture_policy_is_nearest_and_clamped() {
-        assert_eq!(TextureDescriptor::rgba8(4, 8).filter, TextureFilter::Nearest);
-        assert_eq!(TextureDescriptor::rgba8(4, 8).wrap, TextureWrap::ClampToEdge);
+        assert_eq!(
+            TextureDescriptor::rgba8(4, 8).filter,
+            TextureFilter::Nearest
+        );
+        assert_eq!(
+            TextureDescriptor::rgba8(4, 8).wrap,
+            TextureWrap::ClampToEdge
+        );
     }
 
     #[test]
     fn texture_upload_requires_exact_rgba8_length_and_nonzero_dimensions() {
         let descriptor = TextureDescriptor::rgba8(2, 2);
-        assert_eq!(validate_texture_data(descriptor, &[0; 15]), Err(RenderError::InvalidTextureDataLength { expected: 16, actual: 15 }));
-        assert_eq!(validate_texture_data(TextureDescriptor::rgba8(0, 2), &[]), Err(RenderError::InvalidTextureDimensions));
+        assert_eq!(
+            validate_texture_data(descriptor, &[0; 15]),
+            Err(RenderError::InvalidTextureDataLength {
+                expected: 16,
+                actual: 15
+            })
+        );
+        assert_eq!(
+            validate_texture_data(TextureDescriptor::rgba8(0, 2), &[]),
+            Err(RenderError::InvalidTextureDimensions)
+        );
         assert_eq!(validate_texture_data(descriptor, &[0; 16]), Ok(()));
     }
 
     #[test]
     fn partial_update_checks_bounds_and_copies_rows() {
         let mut backend = FakeBackend::default();
-        let texture = backend.create_texture(TextureDescriptor::rgba8(2, 2), &[0; 16]).unwrap();
+        let texture = backend
+            .create_texture(TextureDescriptor::rgba8(2, 2), &[0; 16])
+            .unwrap();
         let update = [1, 2, 3, 4, 5, 6, 7, 8];
-        backend.update_texture(texture, TextureRegion::new(1, 0, 1, 2), &update).unwrap();
+        backend
+            .update_texture(texture, TextureRegion::new(1, 0, 1, 2), &update)
+            .unwrap();
         let pixels = &backend.slots[0].as_ref().unwrap().2;
         assert_eq!(&pixels[4..8], &update[..4]);
         assert_eq!(&pixels[12..16], &update[4..]);
-        assert_eq!(backend.update_texture(texture, TextureRegion::new(2, 0, 1, 1), &[0; 4]), Err(RenderError::TextureRegionOutOfBounds));
+        assert_eq!(
+            backend.update_texture(texture, TextureRegion::new(2, 0, 1, 1), &[0; 4]),
+            Err(RenderError::TextureRegionOutOfBounds)
+        );
     }
 
     #[test]
     fn released_handle_is_rejected_after_slot_reuse() {
         let mut backend = FakeBackend::default();
-        let old = backend.create_texture(TextureDescriptor::rgba8(1, 1), &[0; 4]).unwrap();
+        let old = backend
+            .create_texture(TextureDescriptor::rgba8(1, 1), &[0; 4])
+            .unwrap();
         backend.destroy_texture(old).unwrap();
-        let new = backend.create_texture(TextureDescriptor::rgba8(1, 1), &[0; 4]).unwrap();
+        let new = backend
+            .create_texture(TextureDescriptor::rgba8(1, 1), &[0; 4])
+            .unwrap();
         assert_eq!(old.slot(), new.slot());
         assert_ne!(old.generation(), new.generation());
         assert_eq!(backend.destroy_texture(old), Err(RenderError::InvalidTextureHandle));
@@ -475,7 +505,9 @@ mod tests {
         let commands = [sprite(texture, 10.0), sprite(texture, 20.0)];
         let viewport = RenderViewport::new(3, 4, 640, 360);
         let clear = Color::rgba(8, 16, 24, 255);
-        backend.render_frame(&RenderFrame::new(viewport, clear, &commands)).unwrap();
+        backend
+            .render_frame(&RenderFrame::new(viewport, clear, &commands))
+            .unwrap();
         let (actual_viewport, actual_clear, actual_commands) = backend.last_frame.unwrap();
         assert_eq!(actual_viewport, viewport);
         assert_eq!(actual_clear, clear);
@@ -487,20 +519,47 @@ mod tests {
         let mut backend = FakeBackend::default();
         let texture = backend.create_texture(TextureDescriptor::rgba8(2, 2), &[0; 16]).unwrap();
         let bad = [RenderCommand::Sprite(SpriteDraw {
-            texture, source: TextureRegion::new(0, 0, 2, 2),
+            texture,
+            source: TextureRegion::new(0, 0, 2, 2),
             destination: ScreenRect::new(0.0, 0.0, f32::NAN, 2.0),
-            pivot: [0.5, 0.5], rotation_radians: 0.0, tint: Color::WHITE,
-            flip_x: false, flip_y: false,
+            pivot: [0.5, 0.5],
+            rotation_radians: 0.0,
+            tint: Color::WHITE,
+            flip_x: false,
+            flip_y: false,
         })];
-        assert_eq!(backend.render_frame(&RenderFrame::new(RenderViewport::new(0, 0, 10, 10), Color::BLACK, &bad)), Err(RenderError::InvalidDrawCommand));
+        assert_eq!(
+            backend.render_frame(&RenderFrame::new(
+                RenderViewport::new(0, 0, 10, 10),
+                Color::BLACK,
+                &bad
+            )),
+            Err(RenderError::InvalidDrawCommand)
+        );
         backend.destroy_texture(texture).unwrap();
         let commands = [sprite(texture, 0.0)];
-        assert_eq!(backend.render_frame(&RenderFrame::new(RenderViewport::new(0, 0, 10, 10), Color::BLACK, &commands)), Err(RenderError::InvalidTextureHandle));
+        assert_eq!(
+            backend.render_frame(&RenderFrame::new(
+                RenderViewport::new(0, 0, 10, 10),
+                Color::BLACK,
+                &commands
+            )),
+            Err(RenderError::InvalidTextureHandle)
+        );
     }
 
     #[test]
     fn invalid_viewport_and_region_lengths_are_rejected() {
-        assert_eq!(RenderFrame::new(RenderViewport::default(), Color::BLACK, &[]).validate(), Err(RenderError::InvalidViewport));
-        assert_eq!(validate_region_data(TextureRegion::new(0, 0, 2, 2), &[0; 15]), Err(RenderError::InvalidTextureDataLength { expected: 16, actual: 15 }));
+        assert_eq!(
+            RenderFrame::new(RenderViewport::default(), Color::BLACK, &[]).validate(),
+            Err(RenderError::InvalidViewport)
+        );
+        assert_eq!(
+            validate_region_data(TextureRegion::new(0, 0, 2, 2), &[0; 15]),
+            Err(RenderError::InvalidTextureDataLength {
+                expected: 16,
+                actual: 15
+            })
+        );
     }
 }
