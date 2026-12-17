@@ -155,7 +155,10 @@ impl SpriteAtlas {
             return Err(AssetError::InvalidField("spritekiln.directions"));
         }
         let mut direction_set = BTreeSet::new();
-        if directions.iter().any(|direction| !direction_set.insert(direction.clone())) {
+        if directions
+            .iter()
+            .any(|direction| !direction_set.insert(direction.clone()))
+        {
             return Err(AssetError::InvalidField("spritekiln.directions"));
         }
 
@@ -251,10 +254,7 @@ fn u32_field(object: &Map<String, Value>, field: &'static str) -> Result<u32, As
         .ok_or(AssetError::InvalidField(field))
 }
 
-fn finite_f32_field(
-    object: &Map<String, Value>,
-    field: &'static str,
-) -> Result<f32, AssetError> {
+fn finite_f32_field(object: &Map<String, Value>, field: &'static str) -> Result<f32, AssetError> {
     let value = object
         .get(field)
         .and_then(Value::as_f64)
@@ -303,8 +303,8 @@ fn parse_region(
         .get("trimmed")
         .and_then(Value::as_bool)
         .ok_or(AssetError::MissingField("frames.trimmed"))?;
-    let sprite_source_rect = rect_fields(map_field(value.as_object().ok_or(AssetError::InvalidField("frames"))?, "spriteSourceSize")?)?;
-    let (source_width, source_height) = size_fields(map_field(value.as_object().ok_or(AssetError::InvalidField("frames"))?, "sourceSize")?)?;
+    let sprite_source_rect = rect_fields(object_field(value, "spriteSourceSize")?)?;
+    let (source_width, source_height) = size_fields(object_field(value, "sourceSize")?)?;
     if !sprite_source_rect.fits(source_width, source_height) {
         return Err(AssetError::SourceOutsideOriginalFrame(name.to_owned()));
     }
@@ -314,9 +314,7 @@ fn parse_region(
     } else {
         (sprite_source_rect.width, sprite_source_rect.height)
     };
-    if texture_rect.width != expected_frame_size.0
-        || texture_rect.height != expected_frame_size.1
-    {
+    if texture_rect.width != expected_frame_size.0 || texture_rect.height != expected_frame_size.1 {
         return Err(AssetError::FrameDimensionMismatch(name.to_owned()));
     }
     if !trimmed
@@ -399,9 +397,9 @@ fn safe_filename(value: &str, field: &'static str) -> Result<String, AssetError>
 
 fn is_safe_identifier(value: &str) -> bool {
     !value.is_empty()
-        && value
-            .chars()
-            .all(|character| character.is_ascii_alphanumeric() || character == '_' || character == '-')
+        && value.chars().all(|character| {
+            character.is_ascii_alphanumeric() || character == '_' || character == '-'
+        })
 }
 
 #[cfg(test)]
@@ -482,7 +480,13 @@ mod tests {
         assert!(region.rotated && region.trimmed);
         assert_eq!(region.texture_rect, PixelRect::new(8, 4, 8, 4));
         assert_eq!(region.sprite_source_rect, PixelRect::new(1, 2, 4, 8));
-        assert_eq!(region.source_size, PixelSize { width: 8, height: 12 });
+        assert_eq!(
+            region.source_size,
+            PixelSize {
+                width: 8,
+                height: 12
+            }
+        );
     }
 
     #[test]
@@ -502,7 +506,9 @@ mod tests {
         );
         assert_eq!(
             SpriteAtlas::parse_json(&source),
-            Err(AssetError::SourceOutsideOriginalFrame("idle_s_0".to_owned()))
+            Err(AssetError::SourceOutsideOriginalFrame(
+                "idle_s_0".to_owned()
+            ))
         );
     }
 
@@ -514,7 +520,8 @@ mod tests {
             Err(AssetError::UnsupportedSpriteKilnFormat(2))
         );
 
-        let unsafe_path = VALID_ATLAS.replace(r#""image": "hero.png""#, r#""image": "../hero.png""#);
+        let unsafe_path =
+            VALID_ATLAS.replace(r#""image": "hero.png""#, r#""image": "../hero.png""#);
         assert_eq!(
             SpriteAtlas::parse_json(&unsafe_path),
             Err(AssetError::UnsafeAssetFilename("meta.image"))
@@ -551,6 +558,9 @@ mod tests {
         assert_eq!(SpriteAtlas::parse_json("{"), Err(AssetError::InvalidJson));
 
         let invalid_pivot = VALID_ATLAS.replace(r#""y": 52.5"#, r#""y": 90.0"#);
-        assert_eq!(SpriteAtlas::parse_json(&invalid_pivot), Err(AssetError::InvalidPivot));
+        assert_eq!(
+            SpriteAtlas::parse_json(&invalid_pivot),
+            Err(AssetError::InvalidPivot)
+        );
     }
 }
