@@ -1,6 +1,6 @@
 # Proposta 0.4.1 — Contrato RenderBackend
 
-**Estado:** proposta técnica para aprovação; ainda não implementada.
+**Estado:** aprovada pelo usuário em 16/12/2026; contrato neutro em implementação na branch `refatoramento`.
 **Branch:** `refatoramento`.
 **Base:** GDD do jogo, arquitetura aprovada em 0.1.5 e inspeção de Miniquad 0.4.11.
 
@@ -136,4 +136,4 @@ Não implementar nesta subtarefa: atlas automático, animação, câmera de mund
 2. Aprovar 1 unidade de mundo = 1 pixel lógico, origem superior esquerda, X→direita/Y→baixo e rotação positiva horária.
 3. Aprovar Nearest como filtro padrão de texturas pixel art, com Linear apenas por opção explícita.
 
-Nenhuma implementação será iniciada antes da aprovação desta proposta.
+**Aprovação:** as três decisões desta proposta foram aprovadas pelo usuário em 16/12/2026. A implementação começou em `engine/crates/aa_engine_render/src/lib.rs`; os resultados de CI e a integração Miniquad serão registrados após validação.
