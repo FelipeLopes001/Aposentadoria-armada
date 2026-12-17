@@ -72,13 +72,15 @@ Limite: FrameRunner produz plano e aplica lifecycle/orçamento; GameRuntime agor
 
 **Subtarefas 0.4.3 — atlas e regiões nomeadas:**
 - [x] 0.4.3.1 Inventariar pipeline de geração e arquivos de atlas existentes sem alterar produtores.
-- [~] 0.4.3.2 Definir contrato de metadados versionado e independente do backend.
+- [~] 0.4.3.2 Definir contrato de metadados SpriteKiln/Aseprite versionado e independente do backend.
 - [ ] 0.4.3.3 Implementar regiões nomeadas e referência de textura/atlas.
 - [ ] 0.4.3.4 Validar bounds, dimensões, nomes duplicados, frames e metadados inválidos.
 - [ ] 0.4.3.5 Criar testes headless para regiões normais, trim/padding e erros.
 - [ ] 0.4.3.6 Executar CI completo e registrar evidências.
 
-**Próxima:** inspeção dos artefatos reais do pipeline Sprite Studio/SpriteKiln antes de escolher o schema. Nenhum formato será inventado sem verificar o que já é produzido.
+**Inventário real do Sprite Studio/SpriteKiln concluído:** os 18 JSONs de runtime existentes usam a mesma estrutura raiz: frames (mapa de nomes para retângulos), meta (app/version/image/format/size/scale/frameTags) e spritekiln (format/name/frame_size/pivot/directions/camera/normal_map/emissive_map/animations). O PNG por spec é um atlas individual, não um atlas global. Os 18 arquivos atuais usam spritekiln.format=1, RGBA8888, sem frames rotated ou trimmed; o contrato aceitará ambos e os validará. Os metadados também contêm pivot fracionário, tags/direções, durações, sockets/eventos e referências de mapas normal/emissive; a etapa 0.4.3 preservará a leitura necessária sem implementar animação (0.6.4). O farm-atlas.svg é referência SVG, não o JSON/PNG runtime gerado. Nenhum produtor ou asset foi alterado.
+
+**Próxima:** fechar o contrato versionado e implementar o parser headless sem reescrever os arquivos gerados.
 **Regra de coordenadas:** SpriteInstance.position é screen-space lógico. A conversão mundo/câmera será adicionada em 0.4.6; não há offsets implícitos, a origem inicial é top-left e a escala base deriva da região-fonte.
 
 ## Histórico e aceite da etapa 0.1

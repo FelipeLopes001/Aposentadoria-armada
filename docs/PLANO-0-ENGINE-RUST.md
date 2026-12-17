@@ -192,6 +192,12 @@ Aceite: cena de teste com sprites e atlas reais, sem offsets mágicos, capturas 
 
 **Limites conhecidos:** o adaptador desenha comandos de sprite individuais e preserva sua ordem, mas ainda não há batching, culling, atlas, camada de mundo, câmera ou teste de imagem comparativa. A criação de uma janela nativa foi compilada, mas não foi executada num desktop com display nesta validação. O smoke browser valida inicialização, apresentação e resize, não gameplay nem hardware físico.
 
+### Resultado do inventário 0.4.3.1 — Sprite Studio/SpriteKiln (17/12/2026)
+
+A inspeção dos 18 JSONs de runtime confirmou o formato real: raiz com `frames`, `meta` (compatível com Aseprite) e `spritekiln` (extensão própria). Cada asset é exportado como um PNG/JSON individual; não há um atlas global combinado. Todos os 18 usam `spritekiln.format=1`, `RGBA8888`, e atualmente não usam rotação nem trim. O formato registra retângulos de frame, sourceSize, spriteSourceSize, duração, pivot fracionário, direções, frameTags, animações, sockets e mapas normal/emissive. O parser será tolerante a campos adicionais para não bloquear metadados futuros, mas validará rigorosamente os campos que afetam geometria e caminhos.
+
+A ferramenta e os assets gerados permanecem fora do runtime; o engine consome metadados e imagens. O SVG `public/assets/farm-atlas.svg` é uma referência de arte, não o atlas runtime SpriteKiln. Nenhum produtor, workflow ou arquivo de arte foi modificado.
+
 ### 0.5 — Mundo e assets
 - 0.5.1 Definir coordenadas, tile size, grid e conversões.
 - 0.5.2 Definir formato versionado de mapa e camadas.
