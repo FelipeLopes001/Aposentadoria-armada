@@ -205,7 +205,6 @@ impl MiniquadRenderBackend {
             .ok_or(RenderError::InvalidTextureHandle)
     }
 
-
     fn validate_frame_textures(&self, frame: &RenderFrame<'_>) -> Result<(), RenderError> {
         for command in frame.commands {
             let RenderCommand::Sprite(sprite) = command;
