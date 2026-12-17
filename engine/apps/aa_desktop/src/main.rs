@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use aa_engine_platform::FrameTimeTracker;
 use aa_engine_render::{
-    Color, RenderFrame, RenderViewport,
+    Color, RenderBackend, RenderFrame, RenderViewport,
     miniquad_backend::MiniquadRenderBackend,
 };
 use aa_game::GameRuntime;

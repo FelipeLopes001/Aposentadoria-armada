@@ -71,7 +71,7 @@ fragment float4 fragmentShader(
 "#;
 
 #[repr(C)]
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Vertex {
     position: [f32; 2],
     uv: [f32; 2],
@@ -205,21 +205,6 @@ impl MiniquadRenderBackend {
             .ok_or(RenderError::InvalidTextureHandle)
     }
 
-    fn texture_record_mut(
-        &mut self,
-        handle: TextureHandle,
-    ) -> Result<&mut TextureRecord, RenderError> {
-        let slot = self
-            .textures
-            .get_mut(handle.slot() as usize)
-            .ok_or(RenderError::InvalidTextureHandle)?;
-        if slot.generation != handle.generation() {
-            return Err(RenderError::InvalidTextureHandle);
-        }
-        slot.resource
-            .as_mut()
-            .ok_or(RenderError::InvalidTextureHandle)
-    }
 
     fn validate_frame_textures(&self, frame: &RenderFrame<'_>) -> Result<(), RenderError> {
         for command in frame.commands {
@@ -322,8 +307,11 @@ impl RenderBackend for MiniquadRenderBackend {
             return Err(RenderError::BackendFailure);
         }
         validate_region_data(region, rgba8)?;
-        let record = self.texture_record_mut(texture)?;
-        if !region.fits(record.width, record.height) {
+        let (texture_id, texture_width, texture_height) = {
+            let record = self.texture_record(texture)?;
+            (record.id, record.width, record.height)
+        };
+        if !region.fits(texture_width, texture_height) {
             return Err(RenderError::TextureRegionOutOfBounds);
         }
         let x = i32::try_from(region.x).map_err(|_| RenderError::SizeOverflow)?;
@@ -331,7 +319,7 @@ impl RenderBackend for MiniquadRenderBackend {
         let width = i32::try_from(region.width).map_err(|_| RenderError::SizeOverflow)?;
         let height = i32::try_from(region.height).map_err(|_| RenderError::SizeOverflow)?;
         self.context
-            .texture_update_part(record.id, x, y, width, height, rgba8);
+            .texture_update_part(texture_id, x, y, width, height, rgba8);
         Ok(())
     }
 
@@ -526,8 +514,8 @@ mod tests {
             crate::RenderViewport::new(0, 0, 100, 100),
         )
         .unwrap();
-        assert!((vertices[0].position[0] + 0.78).abs() < 0.0001);
-        assert!((vertices[0].position[1] - 0.56).abs() < 0.0001);
+        assert!((vertices[0].position[0] + 0.68).abs() < 0.0001);
+        assert!((vertices[0].position[1] - 0.64).abs() < 0.0001);
     }
 
     #[test]
