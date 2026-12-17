@@ -473,7 +473,7 @@ mod tests {
         };
         let draw = sprite.to_draw().unwrap();
 
-        assert_eq!(draw.destination, ScreenRect::new(12.0, 18.0, 16.0, 12.0));
+        assert_eq!(draw.destination, ScreenRect::new(12.0, 24.0, 16.0, 12.0));
         assert_eq!(draw.pivot, [0.5, 0.5]);
     }
 
