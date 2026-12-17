@@ -1,6 +1,6 @@
 # Plano 0 — Engine própria em Rust para Aposentadoria Armada
 
-**Estado:** etapas 0.1, 0.2 e 0.3 concluídas; 0.4 ativa. Subtarefa 0.4.1 (contrato RenderBackend e adaptador Miniquad) concluída no CI #49943048926; 0.4.2 é a próxima.
+**Estado:** etapas 0.1, 0.2 e 0.3 concluídas; 0.4.1–0.4.5 concluídas e validadas. Próxima subtarefa: 0.4.6 — câmera follow, bounds, zoom e conversão mundo/tela.
 **Branch de trabalho:** `refatoramento`
 **Branch preservada:** `main` (não modificar).
 **Produto:** engine 2D exclusiva para Aposentadoria Armada; sem editor visual ou interface de criação genérica.
@@ -170,7 +170,7 @@ Aceite: core/sim headless; limite por frame respeitado; hosts nativo/web usam o 
 - [x] 0.4.2 Carregar e desenhar textura/sprite com origem/pivô, escala e flip. Fechado no CI #49944182224.
 - [x] 0.4.3 Definir atlas e regiões nomeadas, validar metadados e limites. Fechado no CI #49946561103.
 - [x] 0.4.4 Implementar ordenação estável de sprites por camada/profundidade, preservando ordem de inserção nos empates. Fechado no CI #49947148107.
-- [~] 0.4.5 Implementar culling e batching de sprites sem reordenar comandos incompatíveis.
+- [x] 0.4.5 Implementar culling e batching de sprites sem reordenar comandos incompatíveis. Fechado no Engine CI #50071961077.
 - 0.4.3 Definir atlas e regiões nomeadas, validar metadados e limites.
 - 0.4.4 Implementar camadas, profundidade e ordenação estável.
 - 0.4.5 Implementar batching/culling medido.
@@ -199,6 +199,20 @@ Aceite: cena de teste com sprites e atlas reais, sem offsets mágicos, capturas 
 A inspeção dos 18 JSONs de runtime confirmou o formato real: raiz com `frames`, `meta` (compatível com Aseprite) e `spritekiln` (extensão própria). Cada asset é exportado como um PNG/JSON individual; não há um atlas global combinado. Todos os 18 usam `spritekiln.format=1`, `RGBA8888`, e atualmente não usam rotação nem trim. O formato registra retângulos de frame, sourceSize, spriteSourceSize, duração, pivot fracionário, direções, frameTags, animações, sockets e mapas normal/emissive. O parser será tolerante a campos adicionais para não bloquear metadados futuros, mas validará rigorosamente os campos que afetam geometria e caminhos.
 
 A ferramenta e os assets gerados permanecem fora do runtime; o engine consome metadados e imagens. O SVG `public/assets/farm-atlas.svg` é uma referência de arte, não o atlas runtime SpriteKiln. Nenhum produtor, workflow ou arquivo de arte foi modificado.
+
+
+### Resultado da subtarefa 0.4.5 — culling e batching ordenado (17/12/2026)
+
+- `SpriteRenderer` aplica culling no viewport após ordenar os comandos por layer/depth; sprites totalmente fora são descartados e sprites parcialmente visíveis permanecem.
+- Bounds de sprites rotacionados são calculados a partir dos quatro cantos transformados em torno do pivô; isso evita descartar um sprite que cruza a borda somente após a rotação.
+- O culling pode ser explicitamente desativado pelo chamador para diagnóstico e casos de uso que precisem manter comandos fora do viewport.
+- O backend Miniquad agrupa somente sprites consecutivos que usam a mesma textura, com limite de 256 sprites por batch. A ordem original é preservada entre grupos; não há reordenação global por textura que altere transparência ou sobreposição.
+- Testes cobrem interseção parcial, descarte fora da tela, bounds rotacionados, preservação da ordem dos sprites visíveis, desativação do culling e limites/compatibilidade de textura dos batches.
+- Engine CI [#50071961077](https://github.com/FelipeLopes001/Aposentadoria-armada/actions/runs/50071961077), commit `8844cb0ba069d64eed4bbcdf6240f43258369403`, conclusão `success`: fmt, Clippy, 60 testes, build nativo, cargo-deny, build WebAssembly, pacote HTML5, Chromium smoke e upload de evidências. O smoke confirmou WASM HTTP 200, viewport 960×540 → 640×720 e zero erros JavaScript.
+- Build HTML5 #566 estava em execução durante o registro desta atualização; Deploy Pages #546 concluiu com sucesso no mesmo commit.
+
+**Limite preservado:** o batching é por sequência contígua de textura, deliberadamente sem reordenar sprites incompatíveis. Não foi registrado benchmark comparativo de FPS/GPU nesta subtarefa; otimização baseada em medição de performance permanece no escopo 0.10. A validação atual comprova agrupamento funcional e regressões automatizadas, não ganho numérico de desempenho em hardware físico.
+
 
 ### 0.5 — Mundo e assets
 - 0.5.1 Definir coordenadas, tile size, grid e conversões.
