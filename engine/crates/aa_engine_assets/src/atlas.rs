@@ -468,6 +468,39 @@ mod tests {
     }
 
     #[test]
+    fn parses_every_checked_in_spritekiln_export() {
+        let exports: [&str; 18] = [
+            include_str!("../../../../public/assets/characters/protagonist/protagonist.json"),
+            include_str!("../../../../public/assets/environment/apple_tree/apple_tree.json"),
+            include_str!("../../../../public/assets/environment/cabin_body/cabin_body.json"),
+            include_str!("../../../../public/assets/environment/cabin_roof/cabin_roof.json"),
+            include_str!("../../../../public/assets/environment/dirt_path/dirt_path.json"),
+            include_str!("../../../../public/assets/environment/farm_mailbox/farm_mailbox.json"),
+            include_str!("../../../../public/assets/environment/farm_pickup/farm_pickup.json"),
+            include_str!("../../../../public/assets/environment/farm_tree/farm_tree.json"),
+            include_str!("../../../../public/assets/environment/farm_well/farm_well.json"),
+            include_str!("../../../../public/assets/environment/farm_workbench/farm_workbench.json"),
+            include_str!("../../../../public/assets/environment/fence_section/fence_section.json"),
+            include_str!("../../../../public/assets/environment/gate_section/gate_section.json"),
+            include_str!("../../../../public/assets/environment/grass_tile/grass_tile.json"),
+            include_str!("../../../../public/assets/environment/grass_tuft/grass_tuft.json"),
+            include_str!("../../../../public/assets/environment/grass_variant/grass_variant.json"),
+            include_str!("../../../../public/assets/environment/pine_tree/pine_tree.json"),
+            include_str!("../../../../public/assets/environment/rock_cluster/rock_cluster.json"),
+            include_str!("../../../../public/assets/environment/terrain_mound/terrain_mound.json"),
+        ];
+
+        for (index, json) in exports.into_iter().enumerate() {
+            let atlas = SpriteAtlas::parse_json(json)
+                .unwrap_or_else(|error| panic!("SpriteKiln export {index} failed: {error:?}"));
+            assert!(!atlas.regions.is_empty());
+            atlas
+                .validate_image_dimensions(atlas.width, atlas.height)
+                .unwrap();
+        }
+    }
+
+    #[test]
     fn parses_spritekiln_atlas_and_named_region() {
         let atlas = SpriteAtlas::parse_json(VALID_ATLAS).unwrap();
         assert_eq!(atlas.name, "hero");
