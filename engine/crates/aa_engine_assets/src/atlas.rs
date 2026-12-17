@@ -473,8 +473,7 @@ mod tests {
             .replace(
                 r#""size": {"w": 64, "h": 64}"#,
                 r#""size": {"w": 32, "h": 32}"#,
-            )
-            .replace(r#""frame_size": 64"#, r#""frame_size": 64"#);
+            );
         let atlas = SpriteAtlas::parse_json(&json).unwrap();
         let region = atlas.region("idle_s_0").unwrap();
         assert!(region.rotated && region.trimmed);
