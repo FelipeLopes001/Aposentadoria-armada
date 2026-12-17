@@ -6,7 +6,7 @@
 pub const CRATE_NAME: &str = "aa_engine_render";
 
 mod sprite;
-pub use sprite::{SpriteInstance, SpriteRenderer};
+pub use sprite::{SpriteInstance, SpriteOrder, SpriteRenderer};
 
 #[cfg(feature = "miniquad-backend")]
 pub mod miniquad_backend;
@@ -537,6 +537,50 @@ mod tests {
             .to_draw(),
             Err(RenderError::InvalidTextureRegion)
         );
+    }
+
+    #[test]
+    fn sprite_renderer_sorts_by_layer_then_depth_and_keeps_ties_stable() {
+        let mut backend = FakeBackend::default();
+        let texture = backend
+            .create_texture(TextureDescriptor::rgba8(8, 4), &[255; 8 * 4 * 4])
+            .unwrap();
+        let mut renderer = SpriteRenderer::default();
+
+        for (x, order) in [
+            (10.0, SpriteOrder { layer: 1, depth: 0 }),
+            (20.0, SpriteOrder { layer: 0, depth: 100 }),
+            (30.0, SpriteOrder { layer: 1, depth: 0 }),
+            (40.0, SpriteOrder { layer: 1, depth: -1 }),
+        ] {
+            renderer
+                .draw_sprite_with_order(
+                    SpriteInstance::new(
+                        texture,
+                        TextureRegion::new(0, 0, 8, 4),
+                        [x, 10.0],
+                    ),
+                    order,
+                )
+                .unwrap();
+        }
+
+        renderer
+            .render(
+                &mut backend,
+                RenderViewport::new(0, 0, 100, 100),
+                Color::BLACK,
+            )
+            .unwrap();
+        let (_, _, commands) = backend.last_frame.unwrap();
+        let positions: Vec<f32> = commands
+            .iter()
+            .map(|command| {
+                let RenderCommand::Sprite(sprite) = command;
+                sprite.destination.x
+            })
+            .collect();
+        assert_eq!(positions, vec![20.0, 40.0, 10.0, 30.0]);
     }
 
     #[test]

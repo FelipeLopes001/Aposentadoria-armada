@@ -93,17 +93,43 @@ impl SpriteInstance {
     }
 }
 
-/// Fila de comandos de sprite. A ordem de inserção é preservada nesta etapa;
-/// ordenação por camada/profundidade será introduzida em 0.4.4.
+/// Ordem de apresentação explícita. Valores menores são desenhados primeiro;
+/// empates preservam a ordem de inserção.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub struct SpriteOrder {
+    pub layer: i16,
+    pub depth: i32,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct QueuedSprite {
+    order: SpriteOrder,
+    command: RenderCommand,
+}
+
+/// Fila de comandos de sprite com ordenação estável por camada e profundidade.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SpriteRenderer {
-    commands: Vec<RenderCommand>,
+    commands: Vec<QueuedSprite>,
 }
 
 impl SpriteRenderer {
-    /// Adiciona uma instância depois de validar seu transform.
+    /// Adiciona um sprite na ordem padrão (camada 0, profundidade 0).
     pub fn draw_sprite(&mut self, sprite: SpriteInstance) -> Result<(), RenderError> {
-        self.commands.push(RenderCommand::Sprite(sprite.to_draw()?));
+        self.draw_sprite_with_order(sprite, SpriteOrder::default())
+    }
+
+    /// Adiciona um sprite com camada e profundidade explícitas.
+    /// Não infere depth da posição; o chamador escolhe a política de ordenação.
+    pub fn draw_sprite_with_order(
+        &mut self,
+        sprite: SpriteInstance,
+        order: SpriteOrder,
+    ) -> Result<(), RenderError> {
+        self.commands.push(QueuedSprite {
+            order,
+            command: RenderCommand::Sprite(sprite.to_draw()?),
+        });
         Ok(())
     }
 
@@ -122,18 +148,22 @@ impl SpriteRenderer {
         self.commands.is_empty()
     }
 
+    /// Retorna um snapshot ordenado, preservando inserção quando layer/depth empatam.
     #[must_use]
-    pub fn commands(&self) -> &[RenderCommand] {
-        &self.commands
+    pub fn commands(&self) -> Vec<RenderCommand> {
+        let mut ordered: Vec<&QueuedSprite> = self.commands.iter().collect();
+        ordered.sort_by_key(|queued| queued.order);
+        ordered.into_iter().map(|queued| queued.command).collect()
     }
 
-    /// Submete a fila atual ao backend sem alterar sua ordem.
+    /// Submete os comandos ordenados ao backend.
     pub fn render(
         &self,
         backend: &mut dyn RenderBackend,
         viewport: RenderViewport,
         clear_color: Color,
     ) -> Result<(), RenderError> {
-        backend.render_frame(&RenderFrame::new(viewport, clear_color, &self.commands))
+        let commands = self.commands();
+        backend.render_frame(&RenderFrame::new(viewport, clear_color, &commands))
     }
 }
