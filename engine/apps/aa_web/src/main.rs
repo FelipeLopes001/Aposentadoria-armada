@@ -4,13 +4,17 @@ use std::time::Duration;
 use std::time::Instant;
 
 use aa_engine_platform::FrameTimeTracker;
+use aa_engine_render::{
+    Color, RenderFrame, RenderViewport,
+    miniquad_backend::MiniquadRenderBackend,
+};
 use aa_game::GameRuntime;
-use miniquad::{EventHandler, GlContext, RenderingBackend, conf::Conf};
+use miniquad::{EventHandler, conf::Conf};
 
 const SUSPEND_GAP: Duration = Duration::from_secs(1);
 
 struct EngineShell {
-    context: GlContext,
+    renderer: MiniquadRenderBackend,
     runtime: GameRuntime,
     frame_time: FrameTimeTracker,
     #[cfg(not(target_arch = "wasm32"))]
@@ -47,8 +51,15 @@ impl EventHandler for EngineShell {
 
     fn draw(&mut self) {
         // Draw apenas apresenta; não avança relógio nem simulação.
-        self.context
-            .clear(Some((0.063, 0.078, 0.125, 1.0)), None, None);
+        let (width, height) = miniquad::window::screen_size();
+        let viewport = RenderViewport::new(0, 0, width.max(1.0) as u32, height.max(1.0) as u32);
+        self.renderer
+            .render_frame(&RenderFrame::new(viewport, Color::rgba(16, 20, 32, 255), &[]))
+            .expect("web renderer must present a valid frame");
+    }
+
+    fn quit_requested_event(&mut self) {
+        self.renderer.shutdown();
     }
 }
 
@@ -61,8 +72,10 @@ fn main() {
             ..Conf::default()
         },
         || {
+            let renderer = MiniquadRenderBackend::new(miniquad::window::new_rendering_backend())
+                .expect("web graphics backend must initialize");
             Box::new(EngineShell {
-                context: GlContext::new(),
+                renderer,
                 runtime: GameRuntime::new().expect("valid default engine configuration"),
                 frame_time: FrameTimeTracker::new(SUSPEND_GAP),
                 #[cfg(not(target_arch = "wasm32"))]

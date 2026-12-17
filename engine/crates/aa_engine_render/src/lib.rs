@@ -5,6 +5,9 @@
 
 pub const CRATE_NAME: &str = "aa_engine_render";
 
+#[cfg(feature = "miniquad-backend")]
+pub mod miniquad_backend;
+
 /// Identificador opaco de uma textura, protegido contra reciclagem de slots.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct TextureHandle {

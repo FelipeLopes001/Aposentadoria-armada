@@ -7,5 +7,6 @@ publish.workspace = true
 
 [dependencies]
 aa_engine_platform = { version = "0.1.0", path = "../../crates/aa_engine_platform" }
+aa_engine_render = { version = "0.1.0", path = "../../crates/aa_engine_render", features = ["miniquad-backend"] }
 aa_game = { version = "0.1.0", path = "../../crates/aa_game" }
 miniquad = "=0.4.11"
