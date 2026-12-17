@@ -158,8 +158,7 @@ impl MiniquadRenderBackend {
         );
         let mut indices = Vec::with_capacity(MAX_BATCH_SPRITES * 6);
         for sprite_index in 0..MAX_BATCH_SPRITES {
-            let base = u16::try_from(sprite_index * 4)
-                .expect("batch vertex indices fit in u16");
+            let base = u16::try_from(sprite_index * 4).expect("batch vertex indices fit in u16");
             indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
         }
         let index_buffer = context.new_buffer(
@@ -235,8 +234,8 @@ impl MiniquadRenderBackend {
             self.index_buffer,
             &[texture],
         );
-        let index_count = i32::try_from(vertices.len() / 4 * 6)
-            .expect("sprite batch index count fits in i32");
+        let index_count =
+            i32::try_from(vertices.len() / 4 * 6).expect("sprite batch index count fits in i32");
         self.context.draw(0, index_count, 1);
     }
 }
@@ -388,8 +387,10 @@ impl RenderBackend for MiniquadRenderBackend {
     }
 }
 
-
-fn sprite_batch_ranges(commands: &[RenderCommand], max_batch_sprites: usize) -> Vec<(usize, usize)> {
+fn sprite_batch_ranges(
+    commands: &[RenderCommand],
+    max_batch_sprites: usize,
+) -> Vec<(usize, usize)> {
     if max_batch_sprites == 0 {
         return Vec::new();
     }
