@@ -1,6 +1,6 @@
 # Tarefa ativa — Plano 0: Engine própria em Rust
 
-**Status:** etapas 0.1, 0.2 e 0.3 concluídas com CI verde. Próxima tarefa: 0.4.1 — contrato de renderização independente do backend.
+**Status:** etapas 0.1, 0.2 e 0.3 concluídas com CI verde. Etapa ativa: 0.4.1 — contrato de renderização independente do backend.
 **Branch:** `refatoramento` (não modificar `main`).
 **Plano:** [PLANO-0-ENGINE-RUST.md](PLANO-0-ENGINE-RUST.md)
 
@@ -40,13 +40,15 @@ Limite: FrameRunner produz plano e aplica lifecycle/orçamento; GameRuntime agor
 
 **Subtarefas da tarefa ativa 0.4.1:**
 - [x] 0.4.1.1 Inspecionar `aa_engine_render`, GDD e fronteiras atuais dos hosts.
-- [~] 0.4.1.2 Propor tipos de coordenadas, cores, pivôs, handles e contrato sem expor Miniquad; aguardando aprovação.
-- [ ] 0.4.1.3 Projetar/implementar trait `RenderBackend` e comandos mínimos para limpar, viewport e desenho 2D.
-- [ ] 0.4.1.4 Definir ciclo de vida e propriedade dos recursos gráficos no backend.
-- [ ] 0.4.1.5 Criar backend fake/headless e testes de contrato/ordem.
+- [x] 0.4.1.2 Aprovação do contrato: RenderFrame + RenderCommand::Sprite + TextureHandle generacional; coordenadas Y-down e filtro Nearest padrão.
+- [~] 0.4.1.3 Implementar trait `RenderBackend`, tipos neutros e comandos mínimos de sprite/viewport/clear.
+- [~] 0.4.1.4 Definir ciclo de vida explícito, validação de uploads/regiões e rejeição de handles obsoletos.
+- [~] 0.4.1.5 Criar backend fake/headless e testes de contrato/ordem; aguardando CI.
 - [ ] 0.4.1.6 Implementar adaptador Miniquad em desktop/WASM sem acoplar `aa_game` ao backend concreto.
 - [ ] 0.4.1.7 Rodar fmt, Clippy, testes, cargo-deny, builds e Chromium.
 - [ ] 0.4.1.8 Registrar ADR/limitações e fechar a subtarefa.
+
+**Implementação inicial:** `engine/crates/aa_engine_render/src/lib.rs` agora contém os tipos neutros, validação RGBA8, regiões, viewport, comandos de sprite, trait RenderBackend e FakeBackend de testes. Commit inicial: `b7b262359b10d8f536a4a479e93c1a60607add40`. A compilação e os testes ainda precisam ser confirmados pelo CI; o adaptador Miniquad permanece pendente.
 
 **Arquivos previstos:** `engine/crates/aa_engine_render/src/lib.rs` e módulos; adaptador privado Miniquad; testes e documentação.
 
