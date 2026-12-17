@@ -213,6 +213,13 @@ impl SpriteAtlas {
     pub fn region(&self, name: &str) -> Option<&AtlasRegion> {
         self.regions.get(name)
     }
+
+    /// Converte o pivô em pixels do frame para coordenadas normalizadas.
+    #[must_use]
+    pub fn pivot_normalized(&self) -> [f32; 2] {
+        let divisor = self.frame_size as f32;
+        [self.pivot[0] / divisor, self.pivot[1] / divisor]
+    }
 }
 
 fn object_field<'a>(
@@ -438,6 +445,24 @@ mod tests {
             "animations": {}
         }
     }"#;
+
+    #[test]
+    fn parses_real_checked_in_spritekiln_exports() {
+        const PROTAGONIST: &str =
+            include_str!("../../../../public/assets/characters/protagonist/protagonist.json");
+        const GRASS_TILE: &str =
+            include_str!("../../../../public/assets/environment/grass_tile/grass_tile.json");
+
+        let protagonist = SpriteAtlas::parse_json(PROTAGONIST).unwrap();
+        assert_eq!(protagonist.regions.len(), 112);
+        assert_eq!((protagonist.width, protagonist.height), (512, 1024));
+        assert_eq!(protagonist.normal_map.as_deref(), Some("protagonist_normal.png"));
+
+        let grass = SpriteAtlas::parse_json(GRASS_TILE).unwrap();
+        assert_eq!(grass.regions.len(), 1);
+        assert_eq!(grass.frame_size, 48);
+        assert_eq!(grass.pivot_normalized(), [0.5, 25.89 / 48.0]);
+    }
 
     #[test]
     fn parses_spritekiln_atlas_and_named_region() {
