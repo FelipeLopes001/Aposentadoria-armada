@@ -998,3 +998,8 @@ Fontes técnicas inspecionadas: [Miniquad RenderingBackend](https://github.com/n
 - A primeira tentativa do Build HTML5 teve falha intermitente no teste legado de colisão de foundation.spec.ts; retry sem alteração de código passou nos 11 testes. Nenhum arquivo legado foi alterado nesta etapa.
 
 **Limites:** culling atua em screen-space, antes da submissão ao backend. A conversão de mundo/câmera ainda não existe; o contrato Camera2D deve ser definido na 0.4.6 antes de modificar a entrada de SpriteRenderer.
+
+
+### 0.4.6.1–0.4.6.3 — proposta de Camera2D preparada (17/12/2026)
+
+O GDD menciona câmera na exploração e câmera/efeitos próprios em batalhas especiais, mas não define follow, clamp, zoom, rotação ou pixel snapping. Foi inspecionado o contrato atual de SpriteInstance/RenderViewport e preparada a proposta [PROPOSTA-CAMERA2D-0.4.6.md](PROPOSTA-CAMERA2D-0.4.6.md). Ela especifica Camera2D headless com centro em coordenadas de mundo, zoom uniforme positivo, conversões diretas/inversas e sem follow/clamp/rotação nesta primeira implementação. O zoom fracionário versus zoom inteiro/pixel-perfect foi explicitamente identificado como decisão do usuário. **Nenhum código de câmera será implementado até aprovação.**

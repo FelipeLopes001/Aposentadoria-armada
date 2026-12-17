@@ -67,8 +67,8 @@ Implementação validada no código de `aa_engine_render`:
 **Limite:** culling é feito em coordenadas de tela, antes do backend. Ainda não existe transformação de câmera/mundo; a próxima subtarefa 0.4.6 deve definir esse contrato antes de alterar SpriteInstance.
 
 **Próxima tarefa — 0.4.6: Camera2D e transformação mundo/tela.**
-- [~] 0.4.6.1 Levantar requisitos de câmera do GDD e contratos atuais de SpriteInstance/RenderViewport.
-- [ ] 0.4.6.2 Propor API Camera2D, semântica de centro/posição, zoom, rotação e viewport.
-- [ ] 0.4.6.3 Definir política de conversão world-space para screen-space e ordem de aplicação dos transforms.
-- [ ] 0.4.6.4 Apresentar a proposta para aprovação antes da implementação, pois os detalhes de comportamento ainda não foram aprovados.
-- [ ] 0.4.6.5 Implementar apenas após aprovação.
+- [x] 0.4.6.1 Levantar requisitos de câmera do GDD e contratos atuais de SpriteInstance/RenderViewport.
+- [x] 0.4.6.2 Propor API Camera2D, semântica de centro/posição, zoom e viewport.
+- [x] 0.4.6.3 Definir transformações mundo/tela e tela/mundo.
+- [~] 0.4.6.4 Aguardar aprovação da proposta [PROPOSTA-CAMERA2D-0.4.6.md](PROPOSTA-CAMERA2D-0.4.6.md) antes de implementar.
+- [ ] 0.4.6.5 Implementar e testar somente após aprovação.
